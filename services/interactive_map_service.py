@@ -51,8 +51,11 @@ def generate_interactive_weather_map_html(
         or os.getenv("OPENWEATHER_MAP_KEY") 
         or ""
     ).strip()
+    # The key comes only from the environment / Streamlit secrets, never from code.
+    # Without one, the OpenWeatherMap overlays fall back to empty tiles and the HUD
+    # keeps its default values; the base map and RainViewer radar still work.
     if not raw_key or raw_key.startswith("your_") or len(raw_key) != 32:
-        api_key = "da1582d9e132b07e3885c0c24ce41ecc"
+        api_key = ""
     else:
         api_key = raw_key
 
