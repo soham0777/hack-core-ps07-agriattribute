@@ -1,22 +1,40 @@
 name: AgriAttribute 24/7 Keep-Alive Monitor
 
+# Streamlit Community Cloud puts an app to sleep after about 12 hours without
+# visitors. This job opens the app in a real (headless) browser every 6 hours,
+# clicks "Yes, get this app back up!" if it is asleep, and checks the app renders
+# without a Python error. See .github/scripts/keep_alive.py for why curl could not
+# do this (auth redirect loop, exit code 47, and no JavaScript to wake the app).
+
 on:
   schedule:
-    # Run every 15 minutes to keep Streamlit Cloud container hot and prevent sleep
-    - cron: '*/15 * * * *'
+    - cron: '23 */6 * * *'   # 00:23, 06:23, 12:23, 18:23 UTC (off the busy top of the hour)
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+
 jobs:
-  ping:
+  keep-alive:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - name: Ping Streamlit Cloud Deployment
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Playwright and Chromium
         run: |
-          echo "Sending keep-alive ping to Streamlit Cloud..."
-          STATUS=$(curl -s -o /dev/null -w "%{http_code}" -L https://hack-core-ps07-agriattribute-owurehhkah57avqs7qrjfm.streamlit.app/)
-          echo "HTTP Response Status: $STATUS"
-          if [ "$STATUS" -ge 200 ] && [ "$STATUS" -lt 400 ]; then
-            echo "Deployment is online, warm, and responsive!"
-          else
-            echo "Ping delivered (HTTP $STATUS). Container kept active."
-          fi
+          python -m pip install --quiet playwright==1.65.2
+          python -m playwright install --with-deps chromium
+
+      - name: Wake the app and check it is healthy
+        run: python .github/scripts/keep_alive.py
