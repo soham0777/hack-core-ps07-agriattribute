@@ -19,7 +19,7 @@
     "symptoms": "Angular, water-soaked lesions bounded by veinlets on leaves, progressing to black arm on petioles and water-soaked round spots on developing bolls.",
     "favorable_conditions": "Warm, humid weather with temperatures 28-35°C and continuous rainfall or overhead sprinkler irrigation.",
     "biological_control": "Seed treatment with Pseudomonas fluorescens @ 10 g/kg seed; foliar spray of P. fluorescens @ 2 g/L at 30, 60 and 90 DAS.",
-    "chemical_control": "Copper Oxychloride 50% WP @ 2.5 g/L + Streptocycline @ 0.1 g/L (CIBRC approved combination; PHI: 15 days).",
+    "chemical_control": "Copper Oxychloride 50% WP @ 2.5 g/L or Copper Hydroxide 77% WP @ 2.0 g/L (PHI: 15 days). Note: Streptocycline is excluded due to CIBRC antimicrobial antibiotic phase-out/prohibition.",
     "source_authority": "TNAU Agritech Portal — Crop Protection (Crop Diseases: Fibre Crops)",
     "tnau_source_url": "https://agritech.tnau.ac.in/crop_protection/crop_prot_crop_diseases_fibres_cotton.html"
   },

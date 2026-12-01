@@ -1,46 +1,49 @@
 {
-  "audit_timestamp": "2026-09-09T15:34:14.873808Z",
-  "records_received": 1600,
-  "records_valid": 1600,
+  "audit_timestamp": "2026-12-01T16:01:06Z",
+  "is_synthetic": true,
+  "provenance_tier": "SYNTHETIC_BENCHMARK_SIMULATION",
+  "records_received": 2400,
+  "records_valid": 2400,
   "records_removed": 0,
   "missing_percentage": 0.0,
   "duplicate_count": 0,
   "outlier_count": 0,
-  "experiment_count": 800,
+  "experiment_count": 1200,
+  "negative_or_zero_lifts_count": 178,
   "years_distribution": {
-    "2021": 244,
-    "2022": 322,
-    "2023": 390,
-    "2024": 418,
-    "2025": 226
+    "2021": 402,
+    "2022": 472,
+    "2023": 604,
+    "2024": 560,
+    "2025": 362
   },
   "crops_distribution": {
-    "Mustard / Rapeseed": 158,
-    "Tur / Pigeon Pea (Arhar)": 154,
-    "Sugarcane": 148,
-    "Onion": 148,
-    "Wheat": 140,
-    "Tomato": 140,
-    "Chickpea (Gram / Chana)": 130,
-    "Soybean": 126,
-    "Groundnut (Peanut)": 124,
-    "Rice (Paddy)": 116,
-    "Maize": 114,
-    "Cotton": 102
+    "Soybean": 200,
+    "Cotton": 200,
+    "Wheat": 200,
+    "Rice (Paddy)": 200,
+    "Maize": 200,
+    "Groundnut (Peanut)": 200,
+    "Mustard / Rapeseed": 200,
+    "Chickpea (Gram / Chana)": 200,
+    "Tur / Pigeon Pea (Arhar)": 200,
+    "Tomato": 200,
+    "Onion": 200,
+    "Sugarcane": 200
   },
   "states_distribution": {
-    "Tamil Nadu": 244,
-    "Gujarat": 220,
-    "Madhya Pradesh": 210,
-    "Karnataka": 194,
-    "Uttar Pradesh": 186,
-    "Maharashtra": 184,
-    "Telangana": 182,
-    "Punjab": 180
+    "Gujarat": 334,
+    "Karnataka": 316,
+    "Tamil Nadu": 308,
+    "Punjab": 300,
+    "Madhya Pradesh": 296,
+    "Uttar Pradesh": 292,
+    "Maharashtra": 286,
+    "Telangana": 268
   },
   "treatment_breakdown": {
-    "control_plots": 800,
-    "treated_plots": 800
+    "control_plots": 1200,
+    "treated_plots": 1200
   },
-  "quality_status": "VALIDATED_PRODUCTION_QUALITY"
+  "quality_status": "SYNTHETIC_BENCHMARK_VALIDATED"
 }

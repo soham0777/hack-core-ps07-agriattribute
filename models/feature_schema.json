@@ -1,7 +1,12 @@
 {
-  "feature_schema_version": "2.1.0",
+  "feature_schema_version": "2.2.0",
   "target_column": "yield",
   "target_unit": "q/acre",
+  "nutrient_units": {
+    "nitrogen_kgha": "Available N (kg/ha, alkaline KMnO4)",
+    "phosphorus_kgha": "Available Elemental P (kg/ha, Olsen/Bray)",
+    "potassium_kgha": "Available Elemental K (kg/ha, NH4OAc)"
+  },
   "total_features": 36,
   "base_features": [
     "soil_organic_carbon",
