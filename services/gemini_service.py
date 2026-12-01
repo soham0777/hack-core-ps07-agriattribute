@@ -295,9 +295,10 @@ def ask_gemini_multimodal(
 
     api_key = _get_gemini_key()
     if api_key:
-        endpoint = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
+        endpoint = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+        req_headers = {**headers, "x-goog-api-key": api_key}
         try:
-            res = requests.post(endpoint, json=payload, headers=headers, timeout=30)
+            res = requests.post(endpoint, json=payload, headers=req_headers, timeout=30)
             if res.status_code == 200:
                 data = res.json()
                 reply = data.get("candidates", [{}])[0].get("content", {}).get("parts", [{}])[0].get("text", "")
@@ -353,9 +354,11 @@ def ask_gemini_agri_assistant(user_query: str, language: str = "English", contex
 def generate_voice_speech_html(text_to_speak: str, lang_code: str = "en-IN") -> str:
     """
     Browser Web Speech Synthesis widget — plays Gemini's advice aloud in native dialect.
+    Uses JSON encoding to eliminate JavaScript string injection risks.
     """
-    clean_text = text_to_speak.replace('"', '\\"').replace('\n', ' ')
-    clean_text = html_mod.escape(clean_text)
+    import json as _json_mod
+
+    js_text = _json_mod.dumps(str(text_to_speak or "")).replace("</", "<\\/")
 
     lang_tag = "en-IN"
     btn_label = "🔊 Listen to Advice"
@@ -385,6 +388,7 @@ def generate_voice_speech_html(text_to_speak: str, lang_code: str = "en-IN") -> 
         lang_tag = "bn-IN"
         btn_label = "🔊 পরামর্শ শুনুন"
 
+    js_lang = _json_mod.dumps(lang_tag)
     return f"""
 <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
     <button onclick="speakAgriText()" style="background:#059669; color:white; border:none;
@@ -402,8 +406,8 @@ def generate_voice_speech_html(text_to_speak: str, lang_code: str = "en-IN") -> 
         function speakAgriText() {{
             if ('speechSynthesis' in window) {{
                 window.speechSynthesis.cancel();
-                var msg = new SpeechSynthesisUtterance("{clean_text}");
-                msg.lang = "{lang_tag}";
+                var msg = new SpeechSynthesisUtterance({js_text});
+                msg.lang = {js_lang};
                 msg.rate = 0.92;
                 window.speechSynthesis.speak(msg);
             }} else {{
@@ -577,16 +581,19 @@ def render_gemini_chat_interface(
         resp_text = res.get("response", "")
         status_src = res.get("source", "Google Gemini 2.5 Flash")
 
+        safe_resp_html = html_mod.escape(resp_text)
+        safe_src_html = html_mod.escape(status_src)
+
         st.markdown(f"""
         <div style="background: #ffffff; border: 2px solid #10b981; border-radius: 14px; padding: 18px 22px; margin-top: 16px; box-shadow: 0 4px 16px rgba(16,185,129,0.08);">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px;">
                 <span style="font-size: 1.05rem; font-weight: 800; color: #065f46;">🌱 Field Agronomist Advisory Response</span>
                 <span style="background: #ecfdf5; border: 1px solid #86efac; color: #047857; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 12px;">
-                    {status_src}
+                    {safe_src_html}
                 </span>
             </div>
             <div style="font-size: 0.95rem; color: #0f172a; line-height: 1.6; white-space: pre-wrap;">
-{resp_text}
+{safe_resp_html}
             </div>
         </div>
         """, unsafe_allow_html=True)

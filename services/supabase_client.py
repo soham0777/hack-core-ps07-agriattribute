@@ -235,6 +235,18 @@ def log_season_journal_entry(field_data: dict) -> bool:
     """
     Logs farmer field outcomes to Supabase 'season_journal' table + local JSON ledger.
     """
+    import hashlib
+
+    attest_payload = "|".join([
+        str(field_data.get("farmer_id", "USER_FARMER_001")),
+        str(field_data.get("region", "Maharashtra & Vidarbha (Deccan)")),
+        str(field_data.get("crop_type", "Soybean")),
+        str(field_data.get("product_applied", "Syngenta Quantis")),
+        str(round(float(field_data.get("yield_actual_q_acre", 26.5)), 2)),
+        str(round(float(field_data.get("bio_attributed_lift", 3.8)), 2)),
+    ])
+    attest_hash = hashlib.sha256(attest_payload.encode("utf-8")).hexdigest()[:24]
+
     entry = {
         "created_at": field_data.get("created_at", datetime.now().isoformat()),
         "farmer_id": field_data.get("farmer_id", "USER_FARMER_001"),
@@ -248,7 +260,8 @@ def log_season_journal_entry(field_data: dict) -> bool:
         "yield_actual_q_acre": float(field_data.get("yield_actual_q_acre", 26.5)),
         "bio_attributed_lift": float(field_data.get("bio_attributed_lift", 3.8)),
         "net_profit_rs": float(field_data.get("net_profit_rs", 6970.0)),
-        "farmer_notes": field_data.get("farmer_notes", "Applied during flower initiation stage")
+        "farmer_notes": field_data.get("farmer_notes", "Applied during flower initiation stage"),
+        "kcc_attestation_hash": attest_hash,
     }
     
     # 1. Update local persistent ledger
@@ -428,21 +441,50 @@ def generate_farm_memory_csv_bytes(data_type: str = "journal") -> str:
 
 def calculate_lifetime_farm_analytics(history: list) -> dict:
     """
-    Design Thinking Feature: Aggregates historical logs into multi-season farm value metrics.
+    Aggregates historical season logs into empirical multi-season farm value metrics
+    and explicitly counts verified user records vs demonstration sample records.
     """
     if not history:
-        return {"total_seasons": 0, "lifetime_extra_yield_q": 0, "lifetime_net_profit_rs": 0, "avg_roi_multiplier": "3.2x"}
-        
+        return {
+            "total_seasons": 0,
+            "user_seasons": 0,
+            "sample_seasons": 0,
+            "lifetime_extra_yield_q": 0.0,
+            "lifetime_net_profit_rs": 0.0,
+            "calibration_index": "Insufficient Logs",
+            "climate_resilience_rating": "Pending Field Records",
+        }
+
     total_seasons = len(history)
-    lifetime_extra_yield = sum([float(h.get("bio_attributed_lift", 2.5)) for h in history])
-    lifetime_profit = sum([float(h.get("net_profit_rs", 8000)) for h in history])
-    
+    user_seasons = sum(1 for h in history if not bool(h.get("is_sample", True)))
+    sample_seasons = total_seasons - user_seasons
+    lifts = [float(h.get("bio_attributed_lift", 0.0) or 0.0) for h in history]
+    profits = [float(h.get("net_profit_rs", 0.0) or 0.0) for h in history]
+    yields = [max(0.1, float(h.get("yield_actual_q_acre", 1.0) or 1.0)) for h in history]
+
+    lifetime_extra_yield = sum(lifts)
+    lifetime_profit = sum(profits)
+    pos_rate = (sum(1 for l in lifts if l > 0) / total_seasons) * 100.0
+    mean_lift_share = (sum(l / y for l, y in zip(lifts, yields)) / total_seasons) * 100.0
+    calib_str = (
+        f"+{mean_lift_share:.1f}% Mean Yield Lift ({pos_rate:.0f}% Positive Seasons)"
+        if user_seasons > 0
+        else f"Demo Average +{mean_lift_share:.1f}% (Awaiting User Harvest Logs)"
+    )
+    rating_str = (
+        f"Verified ({user_seasons} Logged)"
+        if user_seasons >= 2 and pos_rate >= 60.0
+        else ("Preliminary User Tracking" if user_seasons == 1 else "Demonstration Baseline Only")
+    )
+
     return {
         "total_seasons": total_seasons,
+        "user_seasons": user_seasons,
+        "sample_seasons": sample_seasons,
         "lifetime_extra_yield_q": round(lifetime_extra_yield, 2),
         "lifetime_net_profit_rs": round(lifetime_profit, 0),
-        "calibration_index": "104% (High Bio-Responsiveness)",
-        "climate_resilience_rating": "Class A (Climate Resilient Practice)"
+        "calibration_index": calib_str,
+        "climate_resilience_rating": rating_str,
     }
 
 def generate_kcc_certificate_text(item: dict) -> str:
