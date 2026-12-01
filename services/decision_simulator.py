@@ -54,7 +54,9 @@ BIOLOGICAL_POTENTIAL_CEILINGS_Q_ACRE = {
     "Wheat": 36.0
 }
 
-# Optimal Fertilizer Benchmarks (ICAR State Recommended Doses in kg/ha for N-P-K)
+HA_TO_ACRE = 2.47105381
+
+# Optimal Fertilizer Benchmarks (ICAR State Recommended Application Doses in kg/ha for N-P2O5-K2O)
 ICAR_RECOMMENDED_NPK = {
     "Soybean": {"N": 30.0, "P": 60.0, "K": 40.0},
     "Cotton": {"N": 120.0, "P": 60.0, "K": 60.0},
@@ -68,6 +70,23 @@ ICAR_RECOMMENDED_NPK = {
     "Mustard / Rapeseed": {"N": 80.0, "P": 40.0, "K": 40.0},
     "Onion": {"N": 100.0, "P": 50.0, "K": 60.0},
     "Tomato": {"N": 120.0, "P": 80.0, "K": 60.0}
+}
+
+# Soil-test sufficiency targets in DAC&FW available nutrient units (kg/ha: KMnO4-N, Olsen elemental P, NH4OAc elemental K)
+# Distinct from fertilizer application doses above so soil feature overrides remain on the model's trained soil-test scale.
+SOIL_SUFFICIENCY_TARGET_KGHA = {
+    "Soybean": {"N": 260.0, "P": 24.0, "K": 280.0},
+    "Cotton": {"N": 290.0, "P": 25.0, "K": 290.0},
+    "Wheat": {"N": 290.0, "P": 25.0, "K": 280.0},
+    "Rice (Paddy)": {"N": 285.0, "P": 24.0, "K": 280.0},
+    "Maize": {"N": 295.0, "P": 25.0, "K": 285.0},
+    "Sugarcane": {"N": 325.0, "P": 28.0, "K": 310.0},
+    "Chickpea (Gram / Chana)": {"N": 250.0, "P": 24.0, "K": 270.0},
+    "Tur / Pigeon Pea (Arhar)": {"N": 250.0, "P": 24.0, "K": 270.0},
+    "Groundnut (Peanut)": {"N": 255.0, "P": 24.0, "K": 280.0},
+    "Mustard / Rapeseed": {"N": 275.0, "P": 24.0, "K": 275.0},
+    "Onion": {"N": 280.0, "P": 25.0, "K": 290.0},
+    "Tomato": {"N": 295.0, "P": 26.0, "K": 295.0},
 }
 
 
@@ -281,21 +300,19 @@ def calculate_practical_agronomic_optimum(
     df_current = field_ctx.to_feature_dataframe()
     curr_yield = safe_float(model.predict(df_current)[0], 24.0)
 
-    # 2. Fetch ICAR recommended benchmarks
-    icar_rec = ICAR_RECOMMENDED_NPK.get(crop, {"N": 120.0, "P": 60.0, "K": 40.0})
-    rec_n = icar_rec["N"]
-    rec_p = icar_rec["P"]
-    rec_k = icar_rec["K"]
-
+    # 2. Fetch soil-test sufficiency targets (DAC&FW available nutrient kg/ha) without cutting existing fertility
+    suff_target = SOIL_SUFFICIENCY_TARGET_KGHA.get(crop, {"N": 280.0, "P": 25.0, "K": 280.0})
     curr_n = field_ctx.nitrogen
     curr_p = field_ctx.phosphorus
     curr_k = field_ctx.potassium
+    rec_n = max(curr_n, suff_target["N"])
+    rec_p = max(curr_p, suff_target["P"])
+    rec_k = max(curr_k, suff_target["K"])
     price_per_q = field_ctx.crop_price
     fert_cost_per_kg = field_ctx.fertilizer_cost_per_kg
 
-    # 3. Simulate Mitscherlich-Baule diminishing returns across NPK adjustments
-    # Testing nutrient levels from 50% to 150% of recommended rate
-    n_ratios = np.linspace(0.5, 1.5, 11)
+    # 3. Simulate Mitscherlich-Baule diminishing returns across soil sufficiency upgrades
+    n_ratios = np.linspace(0.85, 1.35, 11)
     curve_data = []
     best_net_benefit = -1e9
     opt_n = curr_n
@@ -304,8 +321,8 @@ def calculate_practical_agronomic_optimum(
     opt_yield = curr_yield
 
     for r in n_ratios:
-        test_n = rec_n * r
-        # Simulate yield at this test fertilizer level
+        test_n = min(450.0, max(curr_n, suff_target["N"] * r))
+        # Simulate yield at this test soil nutrient sufficiency level
         df_test = field_ctx.to_feature_dataframe(
             nitrogen_override=test_n,
             phosphorus_override=rec_p,
@@ -317,8 +334,9 @@ def calculate_practical_agronomic_optimum(
         pred_y = min(pred_y, mgt_limited)
         
         delta_y = pred_y - curr_yield
-        delta_fert_kg = (test_n - curr_n) + (rec_p - curr_p) + (rec_k - curr_k)
-        delta_fert_cost = delta_fert_kg * fert_cost_per_kg
+        delta_fert_kg_ha = max(0.0, test_n - curr_n) + max(0.0, rec_p - curr_p) + max(0.0, rec_k - curr_k)
+        delta_fert_kg_acre = delta_fert_kg_ha / HA_TO_ACRE
+        delta_fert_cost = delta_fert_kg_acre * fert_cost_per_kg
         delta_rev = delta_y * price_per_q
         net_benef = delta_rev - delta_fert_cost
 
@@ -341,7 +359,9 @@ def calculate_practical_agronomic_optimum(
     yield_gap_management = max(0.0, mgt_limited - curr_yield)
     yield_gain_practical = max(0.0, opt_yield - curr_yield)
 
-    fert_cost_delta = ((opt_n - curr_n) + (opt_p - curr_p) + (opt_k - curr_k)) * fert_cost_per_kg
+    fert_cost_delta = (
+        (max(0.0, opt_n - curr_n) + max(0.0, opt_p - curr_p) + max(0.0, opt_k - curr_k)) / HA_TO_ACRE
+    ) * fert_cost_per_kg
     gross_gain = yield_gain_practical * price_per_q
     net_economic_benefit = gross_gain - fert_cost_delta
 
@@ -483,7 +503,10 @@ def simulate_5_scenarios(
     bio_pot = BIOLOGICAL_POTENTIAL_CEILINGS_Q_ACRE.get(crop, 32.0)
     mgt_ceiling = round(bio_pot * 0.85, 1)
 
-    icar_rec = ICAR_RECOMMENDED_NPK.get(crop, {"N": 120.0, "P": 60.0, "K": 40.0})
+    suff_target = SOIL_SUFFICIENCY_TARGET_KGHA.get(crop, {"N": 280.0, "P": 25.0, "K": 280.0})
+    opt_soil_n = min(450.0, max(field_ctx.nitrogen, suff_target["N"]) * fert_ratio)
+    opt_soil_p = min(50.0, max(field_ctx.phosphorus, suff_target["P"]))
+    opt_soil_k = min(480.0, max(field_ctx.potassium, suff_target["K"]))
 
     # SCENARIO 2: WITHOUT BIOLOGICAL (Counterfactual Untreated Baseline)
     df_untreated = field_ctx.to_feature_dataframe(bio_applied_override=False, bio_dosage_override=0.0)
@@ -500,29 +523,29 @@ def simulate_5_scenarios(
     # Modeled via balanced uptake efficiency and optimal timing
     df_bio_mgt = field_ctx.to_feature_dataframe(
         bio_applied_override=True,
-        bio_dosage_override=max(2.0, bio_dose),
+        bio_dosage_override=max(field_ctx.recommended_bio_dose, bio_dose),
         nitrogen_override=field_ctx.nitrogen * 1.08,
         temp_override=min(field_ctx.temp_c, 30.0) # Buffered thermal profile from microclimate
     )
     y_bio_mgt = min(safe_float(model.predict(df_bio_mgt)[0], 26.0), mgt_ceiling)
 
-    # SCENARIO 4: OPTIMIZED FERTILIZER (SHC Balanced NPK + Current Biological)
+    # SCENARIO 4: OPTIMIZED FERTILIZER (SHC Balanced NPK Sufficiency + Current Biological)
     df_opt_fert = field_ctx.to_feature_dataframe(
         bio_applied_override=field_ctx.bio_applied,
         bio_dosage_override=bio_dose,
-        nitrogen_override=icar_rec["N"] * fert_ratio,
-        phosphorus_override=icar_rec["P"],
-        potassium_override=icar_rec["K"]
+        nitrogen_override=opt_soil_n,
+        phosphorus_override=opt_soil_p,
+        potassium_override=opt_soil_k
     )
     y_opt_fert = min(safe_float(model.predict(df_opt_fert)[0], 28.0), mgt_ceiling)
 
     # SCENARIO 5: BEST REALISTIC PRACTICE (Balanced NPK + Optimal Biological + Good Management)
     df_best = field_ctx.to_feature_dataframe(
         bio_applied_override=True,
-        bio_dosage_override=2.0,
-        nitrogen_override=icar_rec["N"],
-        phosphorus_override=icar_rec["P"],
-        potassium_override=icar_rec["K"],
+        bio_dosage_override=field_ctx.recommended_bio_dose,
+        nitrogen_override=max(field_ctx.nitrogen, suff_target["N"]),
+        phosphorus_override=max(field_ctx.phosphorus, suff_target["P"]),
+        potassium_override=max(field_ctx.potassium, suff_target["K"]),
         temp_override=min(field_ctx.temp_c, 30.0)
     )
     y_best = min(safe_float(model.predict(df_best)[0], 30.0), mgt_ceiling)
@@ -530,12 +553,13 @@ def simulate_5_scenarios(
 
     # Helper to calculate financial metrics
     def calc_metrics(y_val, has_bio, bio_cost_val, n_applied, p_applied, k_applied, label, desc):
-        inc_y = max(0.0, y_val - y_untreated)
+        inc_y = y_val - y_untreated
         gross_rev = inc_y * crop_price
         
-        # Delta fertilizer cost vs current
-        fert_delta_kg = (n_applied - field_ctx.nitrogen) + (p_applied - field_ctx.phosphorus) + (k_applied - field_ctx.potassium)
-        f_cost = max(0.0, fert_delta_kg * fert_cost_kg) if fert_delta_kg > 0 else 0.0
+        # Delta fertilizer requirement vs current (kg/ha converted accurately to kg/acre)
+        fert_delta_kg_ha = max(0.0, n_applied - field_ctx.nitrogen) + max(0.0, p_applied - field_ctx.phosphorus) + max(0.0, k_applied - field_ctx.potassium)
+        fert_delta_kg_acre = fert_delta_kg_ha / HA_TO_ACRE
+        f_cost = max(0.0, fert_delta_kg_acre * fert_cost_kg) if fert_delta_kg_acre > 0 else 0.0
         
         total_input_cost = (bio_cost_val if has_bio else 0.0) + f_cost
         net_prof = gross_rev - total_input_cost
@@ -593,19 +617,19 @@ def simulate_5_scenarios(
             y_opt_fert,
             field_ctx.bio_applied,
             bio_cost,
-            icar_rec["N"] * fert_ratio,
-            icar_rec["P"],
-            icar_rec["K"],
+            opt_soil_n,
+            opt_soil_p,
+            opt_soil_k,
             "4. Optimized Fertilizer",
-            "SHC-calibrated balanced NPK nutrition"
+            "SHC-calibrated balanced NPK sufficiency"
         ),
         calc_metrics(
             y_best,
             True,
             best_bio_cost,
-            icar_rec["N"],
-            icar_rec["P"],
-            icar_rec["K"],
+            max(field_ctx.nitrogen, suff_target["N"]),
+            max(field_ctx.phosphorus, suff_target["P"]),
+            max(field_ctx.potassium, suff_target["K"]),
             "5. Best Realistic Practice",
             "Combined agronomic optimum (Nutrient + Bio + Management)"
         )
@@ -616,12 +640,24 @@ def simulate_5_scenarios(
     attribution["counterfactual_untreated_yield_q_acre"] = round(y_untreated, 2)
     attribution["current_treated_yield_q_acre"] = round(y_current, 2)
 
+    causal_analysis: Dict[str, Any] = {}
+    ood_warnings: List[Dict[str, Any]] = []
+    try:
+        from services.causal_engine import estimate_field_cate
+        causal_analysis = estimate_field_cate(field_ctx)
+        ood_warnings = causal_analysis.get("ood_warnings", [])
+    except Exception:
+        causal_analysis = {}
+        ood_warnings = []
+
     return {
         "scenarios": scenarios,
         "attribution": attribution,
         "crop_price_used": crop_price,
         "product_cost_used": bio_cost,
-        "evidence_level": "DECISION SIMULATION (5-SCENARIO COMPARISON)"
+        "causal_analysis": causal_analysis,
+        "ood_warnings": ood_warnings,
+        "evidence_level": "DECISION SIMULATION (5-SCENARIO + AIPW CAUSAL ENGINE)"
     }
 
 

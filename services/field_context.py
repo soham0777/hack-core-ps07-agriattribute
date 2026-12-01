@@ -99,22 +99,26 @@ ENCODED_COLUMNS = [
     "region_Tamil Nadu & Cauvery Delta", "region_Telangana & Andhra (Krishna Basin)"
 ]
 
-# Biological rate each crop was trained at (pipeline CROPS_METRICS). Every treated trial of a crop used
-# this single rate, so the model cannot resolve dose-response: any other value is outside its training
-# data (Soybean at 3.0 is routed to Sugarcane leaves and jumps ~10x). The model always sees this rate;
-# the farmer's actual dose only drives cost.
+# Registered India label rate (L/ha) each crop's model & simulations center on. Keeping model inference pinned
+# prevents spurious extrapolation when the user selects high/different label units, while dose cost still scales.
 TRAINED_BIO_DOSE = {
-    "Chickpea (Gram / Chana)": 1.5, "Cotton": 1.5, "Groundnut (Peanut)": 1.5, "Maize": 2.0,
-    "Mustard / Rapeseed": 1.5, "Onion": 2.0, "Rice (Paddy)": 2.0, "Soybean": 2.0,
-    "Sugarcane": 3.0, "Tomato": 2.5, "Tur / Pigeon Pea (Arhar)": 2.0, "Wheat": 1.5,
+    "Chickpea (Gram / Chana)": 1.0, "Cotton": 1.0, "Groundnut (Peanut)": 1.0, "Maize": 1.0,
+    "Mustard / Rapeseed": 1.5, "Onion": 1.5, "Rice (Paddy)": 2.0, "Soybean": 2.0,
+    "Sugarcane": 1.5, "Tomato": 2.0, "Tur / Pigeon Pea (Arhar)": 1.5, "Wheat": 1.0,
 }
 
-# Mean season rainfall (mm) of each crop's training trials. Stands in for season-to-date rainfall until a
-# rainfall feed is wired in; the previous flat 780 mm put every Rabi crop (max ~460 mm) out of range.
+# Mean season rainfall (mm) of each crop's training distribution (including Kharif/Rabi/Annual water regime).
+# Used as the fallback until live Open-Meteo/NASA seasonal cumulative rainfall is supplied.
 TRAINING_RAINFALL_NORMAL_MM = {
-    "Chickpea (Gram / Chana)": 170.0, "Cotton": 668.0, "Groundnut (Peanut)": 703.0, "Maize": 701.0,
-    "Mustard / Rapeseed": 165.0, "Onion": 169.0, "Rice (Paddy)": 672.0, "Soybean": 677.0,
-    "Sugarcane": 160.0, "Tomato": 164.0, "Tur / Pigeon Pea (Arhar)": 687.0, "Wheat": 172.0,
+    "Chickpea (Gram / Chana)": 157.0, "Cotton": 674.0, "Groundnut (Peanut)": 602.0, "Maize": 692.0,
+    "Mustard / Rapeseed": 152.0, "Onion": 175.0, "Rice (Paddy)": 992.0, "Soybean": 751.0,
+    "Sugarcane": 1190.0, "Tomato": 418.0, "Tur / Pigeon Pea (Arhar)": 724.0, "Wheat": 178.0,
+}
+
+SEASON_GDD_SCALE = {
+    "Chickpea (Gram / Chana)": 70.0, "Cotton": 72.0, "Groundnut (Peanut)": 64.0, "Maize": 64.0,
+    "Mustard / Rapeseed": 72.0, "Onion": 70.0, "Rice (Paddy)": 68.0, "Soybean": 62.0,
+    "Sugarcane": 92.0, "Tomato": 65.0, "Tur / Pigeon Pea (Arhar)": 78.0, "Wheat": 75.0,
 }
 
 
@@ -444,10 +448,18 @@ def build_field_context(
     w_source = str(ow_live.get("telemetry_source", "OpenWeatherMap Live Satellite"))
     is_live = (ow_live.get("status") == "LIVE")
 
-    heat_stress_days = 6 if temp_c > 35 else (4 if temp_c > 32 else 2)
-    cum_rain = TRAINING_RAINFALL_NORMAL_MM.get(proxy_crop, 700.0)
-    # Same temperature-to-GDD relation as the training data, so the two inputs stay consistent
-    gdd = round(min(2700.0, max(1200.0, temp_c * 65.0)), 1)
+    heat_stress_days = safe_int(
+        ow_live.get("season_heat_stress_days", 6 if temp_c > 35 else (4 if temp_c > 32 else 2)),
+        2,
+    )
+    cum_rain = safe_float(
+        ow_live.get("season_rainfall_mm"),
+        TRAINING_RAINFALL_NORMAL_MM.get(proxy_crop, 700.0),
+    )
+    if cum_rain <= 0:
+        cum_rain = TRAINING_RAINFALL_NORMAL_MM.get(proxy_crop, 700.0)
+    gdd_default = round(min(3100.0, max(1050.0, temp_c * SEASON_GDD_SCALE.get(proxy_crop, 65.0))), 1)
+    gdd = safe_float(ow_live.get("season_gdd"), gdd_default)
 
     # 4. MCII Hyperlocal Telemetry
     mcii_active = False
@@ -487,7 +499,22 @@ def build_field_context(
         lon=lon,
         crop=crop,
         proxy_crop=proxy_crop,
-        season="Kharif" if crop in ["Soybean", "Cotton", "Rice (Paddy)", "Maize", "Tur / Pigeon Pea (Arhar)"] else "Rabi",
+        season=(
+            "Annual"
+            if crop == "Sugarcane"
+            else (
+                "Kharif"
+                if crop in [
+                    "Soybean",
+                    "Cotton",
+                    "Rice (Paddy)",
+                    "Maize",
+                    "Groundnut (Peanut)",
+                    "Tur / Pigeon Pea (Arhar)",
+                ]
+                else "Rabi"
+            )
+        ),
         crop_stage=resolved_stage,
         soc=round(soc_pct, 2),
         ph=round(ph, 2),
@@ -519,22 +546,22 @@ def build_field_context(
         mcii_soil_temp_c=soil_temp,
         mcii_solar_rad=solar_rad,
         mcii_leaf_wetness_pct=leaf_wet,
-        peak_ndvi=0.76,
-        ndwi_moisture_proxy=0.42,
-        satellite_source="Sentinel-2 L2A / MODIS Satellite Imagery",
+        peak_ndvi=kwargs.pop("peak_ndvi", 0.68),
+        ndwi_moisture_proxy=kwargs.pop("ndwi_moisture_proxy", 0.42),
+        satellite_source=kwargs.pop("satellite_source", "Synthetic Canopy Baseline (0.68 Nominal; No Live Sentinel-2 Token)"),
         management_quality=management_quality,
         irrigation_type=irrigation_type,
         treatment_timing="Optimal (Early Morning / High Humidity)",
         disease_pressure="Low / Monitored",
         bio_applied=bio_applied,
-        bio_product="Syngenta Quantis (Biostimulant)",
+        bio_product=kwargs.pop("bio_product", "Syngenta Quantis (Biostimulant)"),
         bio_dosage_l_ha=bio_dosage,
-        target_mechanism="Abiotic Heat & Drought Stress Priming",
+        target_mechanism=kwargs.pop("target_mechanism", "Abiotic Heat & Drought Stress Priming"),
         crop_price=real_price,
         msp=msp,
         price_vs_msp_delta=delta,
         product_cost_per_ha=kwargs.pop("product_cost_per_ha", 1200.0),
-        fertilizer_cost_per_kg=6.50,
+        fertilizer_cost_per_kg=kwargs.pop("fertilizer_cost_per_kg", 22.0),
         market_source=str(source_status),
         **kwargs
     )
