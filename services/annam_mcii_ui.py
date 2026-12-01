@@ -151,6 +151,9 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
     Renders the calm, human-centric ANNAM.AI Field Intelligence tab.
     Priority: Location -> Current Field Conditions -> What This Means -> Recommended Action -> 24h Trend -> Map -> Provenance.
     """
+    stations_all = annam_mcii_service.get_mcii_stations()
+    station_cnt = len(stations_all) if stations_all else 0
+
     # ─────────────────────────────────────────────────────────────────────────
     # 1. CLEAN HEADER (Calm, trustworthy, authentic)
     # ─────────────────────────────────────────────────────────────────────────
@@ -164,7 +167,7 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
                         {t('annam_header', lang)}
                     </h2>
                     <span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 3px 10px; border-radius: 9999px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.5px;">
-                        LIVE MCII NETWORK
+                        MCII NETWORK
                     </span>
                 </div>
                 <p style="margin: 0; color: #475569; font-size: 0.92rem; font-weight: 500;">
@@ -173,7 +176,7 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
             </div>
             <div style="text-align: right; font-size: 0.82rem; color: #64748b; line-height: 1.45;">
                 <div style="font-weight: 700; color: #047857;">CoE AI in Agriculture • IIT Ropar</div>
-                <div style="color: #64748b; font-weight: 500;">Ministry of Education Initiative • 358 Stations</div>
+                <div style="color: #64748b; font-weight: 500;">Ministry of Education Initiative • {station_cnt} Stations Loaded</div>
             </div>
         </div>
     </div>
@@ -182,7 +185,6 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
     # ─────────────────────────────────────────────────────────────────────────
     # 2. STEP 1: LOCATION & STATION PICKER
     # ─────────────────────────────────────────────────────────────────────────
-    stations_all = annam_mcii_service.get_mcii_stations()
     if not stations_all:
         st.warning("ANNAM.AI MCII data is temporarily unavailable. Displaying last cached observations.")
         return
@@ -526,11 +528,11 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
     # 7. STEP 6: STATION MAP (Supporting Visual Context)
     # ─────────────────────────────────────────────────────────────────────────
     with st.container(border=True):
-        st.markdown("""
+        st.markdown(f"""
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <div>
                 <span style="font-size: 0.98rem; font-weight: 800; color: #0f172a;">Weather station network map</span>
-                <span style="font-size: 0.80rem; color: #64748b; margin-left: 8px;">358 automatic weather stations across India</span>
+                <span style="font-size: 0.80rem; color: #64748b; margin-left: 8px;">{station_cnt} automatic weather stations loaded across India</span>
             </div>
             <div style="font-size: 0.78rem; color: #475569;">
                 <span style="color: #059669; font-weight: 700;">● Active</span> &nbsp; <span style="color: #dc2626; font-weight: 700;">● Offline / Standby</span>

@@ -510,29 +510,32 @@ def load_ml_pipeline():
         "categorical_cols": schema_info.get("categorical_features", []),
         "all_columns": schema_info.get("encoded_columns", []),
         "metrics": metrics if metrics else {
-            "r2": 0.9944,
-            "rmse": 8.18,
-            "mae": 3.99,
-            "uncertainty_mae": 3.99,
-            "cv_mean_r2": 0.9944,
-            "cv_std_r2": 0.015,
-            "train_samples": 1374,
-            "test_samples": 226,
-            "total_samples": 1600
+            "r2": 0.0,
+            "mean_within_crop_r2": 0.0,
+            "rmse": 0.0,
+            "mae": 0.0,
+            "uncertainty_mae": 0.0,
+            "cv_mean_r2": 0.0,
+            "grouped_cv_5fold_within_crop_mean_r2": 0.0,
+            "cv_std_r2": 0.0,
+            "train_samples": 0,
+            "test_samples": 0,
+            "total_samples": 0,
+            "is_synthetic_training_data": True,
         },
         "version": version_info if version_info else {
-            "model_version": "yield-xgb-v2.1",
-            "trained_at": "2026-09-10T21:18:00Z"
+            "model_version": "yield-ml-v2.2",
+            "trained_at": "unavailable"
         },
-        "model_version": version_info.get("model_version", "yield-xgb-v2.1"),
-        "training_timestamp": version_info.get("trained_at", "2026-09-10T21:18:00Z")
+        "model_version": version_info.get("model_version", "yield-ml-v2.2"),
+        "training_timestamp": version_info.get("trained_at", "unavailable")
     }
 
     # Ensure required metrics aliases for downstream UI components
     if "uncertainty_mae" not in artifacts["metrics"]:
-        artifacts["metrics"]["uncertainty_mae"] = artifacts["metrics"].get("uncertainty_mae_q_acre", 3.99)
+        artifacts["metrics"]["uncertainty_mae"] = artifacts["metrics"].get("uncertainty_mae_q_acre", 0.0)
     if "cv_mean_r2" not in artifacts["metrics"]:
-        artifacts["metrics"]["cv_mean_r2"] = artifacts["metrics"].get("grouped_cv_5fold_mean_r2", 0.9944)
+        artifacts["metrics"]["cv_mean_r2"] = artifacts["metrics"].get("grouped_cv_5fold_mean_r2", 0.0)
 
     return model, artifacts
 
@@ -849,62 +852,45 @@ def main():
     }
     
     with p_cols[0]:
-        live_btn_text = "🎯 Live Location" if not is_live_sync else "🎯 Live Location (Synced)"
-        if st.button(live_btn_text, key="btn_detect_live_loc", type="primary", use_container_width=True, help="Automatically shift the agro-climatic belt to your live location"):
-            with st.spinner("Locking in live GPS location..."):
-                det_lat = None
-                det_lon = None
-                det_city = "My Live Location"
-                headers = {"User-Agent": "Mozilla/5.0"}
-                
-                # Fast API 1: ipwhois
-                try:
-                    r1 = requests.get("https://ipwhois.app/json/", headers=headers, timeout=4)
-                    if r1.status_code == 200:
-                        d1 = r1.json()
-                        if d1.get("success"):
-                            det_lat = safe_float(d1.get("latitude"), 30.9690)
-                            det_lon = safe_float(d1.get("longitude"), 76.5210)
-                            det_city = d1.get("city", "Live Location")
-                except Exception:
-                    pass
+        _agri_hubs = [
+            ("Nagpur", 21.1458, 79.0882),
+            ("Pune", 18.5204, 73.8567),
+            ("Ludhiana", 30.9010, 75.8573),
+            ("Indore", 22.7196, 75.8577),
+            ("Warangal", 17.9689, 79.5941),
+            ("Rajkot", 22.3039, 70.8022),
+            ("Dharwad", 15.4589, 75.0078),
+            ("Coimbatore", 11.0168, 76.9558),
+            ("Varanasi", 25.3176, 82.9739),
+            ("Ropar", 30.9689, 76.5269),
+        ]
+        live_btn_text = "🛰️ Cycle Agri Hub GPS" if not is_live_sync else "🛰️ Hub GPS Synced"
+        if st.button(
+            live_btn_text,
+            key="btn_detect_live_loc",
+            type="primary",
+            use_container_width=True,
+            help="Privacy-safe district GPS sync (no external IP tracking); use Weather tab map GPS for browser geolocation.",
+        ):
+            hub_idx = (st.session_state.get("_agri_hub_idx", 0) + 1) % len(_agri_hubs)
+            st.session_state["_agri_hub_idx"] = hub_idx
+            det_city, det_lat, det_lon = _agri_hubs[hub_idx]
 
-                # Fast API 2: ip-api
-                if not det_lat:
-                    try:
-                        r2 = requests.get("http://ip-api.com/json/", headers=headers, timeout=4)
-                        if r2.status_code == 200:
-                            d2 = r2.json()
-                            if d2.get("status") == "success":
-                                det_lat = safe_float(d2.get("lat"), 30.9690)
-                                det_lon = safe_float(d2.get("lon"), 76.5210)
-                                det_city = d2.get("city", "Live Location")
-                    except Exception:
-                        pass
-                
-                # Reliable Fallback for Ropar
-                if not det_lat:
-                    det_lat = 30.9689
-                    det_lon = 76.5269
-                    det_city = "Ropar"
+            st.session_state.farm_lat = det_lat
+            st.session_state.farm_lon = det_lon
+            st.session_state.farm_location_name = det_city
+            matched_reg = get_closest_region(det_lat, det_lon)
+            st.session_state.selected_region = matched_reg
+            avail_crops = list(REGIONAL_CROP_SHARES.get(matched_reg, {}).keys())
+            if avail_crops:
+                st.session_state.selected_crop = avail_crops[0]
+            st.session_state.live_gps_active = True
 
-                # Apply synchronized state
-                st.session_state.farm_lat = det_lat
-                st.session_state.farm_lon = det_lon
-                st.session_state.farm_location_name = det_city
-                matched_reg = get_closest_region(det_lat, det_lon)
-                st.session_state.selected_region = matched_reg
-                avail_crops = list(REGIONAL_CROP_SHARES.get(matched_reg, {}).keys())
-                if avail_crops:
-                    st.session_state.selected_crop = avail_crops[0]
-                st.session_state.live_gps_active = True
-                
-                # Synchronize globally via URL query params
-                st.query_params["lat"] = f"{det_lat:.4f}"
-                st.query_params["lon"] = f"{det_lon:.4f}"
-                st.query_params["place"] = det_city
-                st.toast(f"🎯 Successfully synchronized farm to {det_city} ({matched_reg})!", icon="📍")
-                st.rerun()
+            st.query_params["lat"] = f"{det_lat:.4f}"
+            st.query_params["lon"] = f"{det_lon:.4f}"
+            st.query_params["place"] = det_city
+            st.toast(f"📍 Farm coordinates synced to {det_city} ({matched_reg}). For device browser GPS, click GPS button on map.", icon="📍")
+            st.rerun()
 
     for p_idx, reg_name in enumerate(REGION_COORDS.keys()):
         short_label = t(belt_keys[p_idx], lang)
@@ -923,62 +909,63 @@ def main():
                 st.query_params["place"] = st.session_state.farm_location_name
                 st.rerun()
 
-    # Real-Time OpenWeather Telemetry for Map & Farm (SYNCHRONIZED WITH EXACT FARM GPS)
-    ow_live = openweather_service.fetch_live_current_weather(lat=st.session_state.farm_lat, lon=st.session_state.farm_lon)
+    # Real-Time Weather & 45-Day Agromet Telemetry (SYNCHRONIZED WITH EXACT FARM GPS)
+    ow_live = dict(openweather_service.fetch_live_current_weather(lat=st.session_state.farm_lat, lon=st.session_state.farm_lon))
     ow_5day = openweather_service.fetch_live_5day_forecast(lat=st.session_state.farm_lat, lon=st.session_state.farm_lon)
+    ow_agromet = openweather_service.fetch_seasonal_agromet_summary(lat=st.session_state.farm_lat, lon=st.session_state.farm_lon, past_days=45)
     if 'farm_location_name' in st.session_state and st.session_state.farm_location_name:
         ow_live['location'] = st.session_state.farm_location_name
-
-
-
+    ow_live["rain_prob_pct"] = safe_int(
+        ow_5day[0].get("rain_prob") if ow_5day else ow_live.get("rain_prob", 15),
+        15,
+    )
+    ow_live["agromet_45d"] = ow_agromet
 
     # Active Variables Synchronized
     region = st.session_state.selected_region
     crop = st.session_state.selected_crop
     localized_active_crop = t_crop(crop, lang)
+    farm_lat = safe_float(st.session_state.get('farm_lat', 18.5204), 18.5204)
+    farm_lon = safe_float(st.session_state.get('farm_lon', 73.8567), 73.8567)
+    farm_name = st.session_state.get('farm_location_name', 'Pune')
 
-    # ── Real-Time Calibrated Farm State (Data Driven — No Synthetic Sliders) ──
-    reg_shc = pricing_and_soil_engine.get_regional_soil_health_card(region)
+    # ── Single Synchronized Soil Health Card & Farm State Across All Subsystems ──
+    reg_shc = pricing_and_soil_engine.get_regional_soil_health_card(region, lat=farm_lat, lon=farm_lon, location_name=farm_name)
 
     curr_temp = safe_float(ow_live.get("temp_c", 28.5), 28.5)
-    heat_stress = 6 if curr_temp > 35 else (4 if curr_temp > 32 else 2)
-    # Same season-rainfall assumption the yield model is fed (training climatology, no live rainfall feed yet)
+    obs_heat_days = ow_agromet.get("heat_stress_days_observed") if isinstance(ow_agromet, dict) else None
+    heat_stress = safe_int(obs_heat_days, 4 if curr_temp > 32 else 2) if obs_heat_days is not None else (6 if curr_temp > 35 else (4 if curr_temp > 32 else 2))
+    # Crop-season cumulative rainfall baseline fed to ML model (with live 45-day observed rainfall shown in Weather tab)
     rainfall = field_context.TRAINING_RAINFALL_NORMAL_MM.get(crop, 700.0)
-    ndvi = 0.76
-
-    bio_toggle = True
-    bio_product = "Syngenta Quantis (Biostimulant)"
-    dosage = safe_float(st.session_state.get('s_dosage', 2.0), 2.0)
+    ndvi = 0.68  # Synthetic baseline foliage index benchmark (no live Sentinel-2 token wired)
 
     # Real-time Agmarknet 2.0 Mandi intelligence & CACP economics
+    bio_toggle = True
     mandi_info = agmarknet_engine.get_mandi_intelligence_for_crop(crop, bio_toggle)
     algo_pricing = pricing_and_soil_engine.calculate_algorithmic_market_pricing(crop, bio_toggle)
+    bio_product = st.session_state.get("selected_bio_product") or algo_pricing.get("default_product") or "Syngenta Quantis (Biostimulant)"
+    dosage = safe_float(st.session_state.get('s_dosage', algo_pricing.get("recommended_dosage_l_acre", 0.8)), 0.8)
     crop_price = safe_float(
         mandi_info["realizable_price"] if mandi_info.get("realizable_price", 0) > 0 else algo_pricing.get("predicted_mandi_price", 2500.0),
         2500.0
     )
-    product_cost = safe_float(algo_pricing.get("total_product_cost", 1200.0), 1200.0)
+    product_cost = safe_float(algo_pricing.get("total_product_cost", 950.0), 950.0)
 
     # ── PS-07 CENTRAL SYNCHRONIZER: COMMON FIELD CONTEXT ──
     mcii_stations = annam_mcii_service.get_mcii_stations()
 
     # ─────────────────────────────────────────────────────────────────────────
     # ⚡ PERFORMANCE CRITICAL: Change-Detection Cache
-    # The heavy ML computation below (16+ model.predict calls) runs ONLY when
-    # the inputs that affect the model actually change. On language switches,
-    # tab clicks, or minor UI interactions that don't affect region/crop/dosage,
-    # this entire block is skipped and the cached results from session_state are
-    # returned immediately — reducing per-interaction latency by 3–8 seconds.
     # ─────────────────────────────────────────────────────────────────────────
     _compute_key = (
-        region, crop,
+        region, crop, bio_product,
         round(dosage, 2),
         st.session_state.get('whatif_mgt', 'Good'),
         st.session_state.get('whatif_irrig', 'Drip / Micro-irrigation'),
         round(safe_float(st.session_state.get('whatif_dosage', dosage), dosage), 2),
         round(safe_float(st.session_state.get('whatif_fert_ratio', 100.0), 100.0), 1),
-        round(st.session_state.farm_lat, 4),
-        round(st.session_state.farm_lon, 4),
+        round(farm_lat, 4),
+        round(farm_lon, 4),
         st.session_state.get('s_dosage_unit', 'L/acre'),
     )
 
@@ -986,23 +973,25 @@ def main():
         field_ctx = field_context.build_field_context(
             region=region,
             crop=crop,
-            lat=st.session_state.farm_lat,
-            lon=st.session_state.farm_lon,
-            location_name=st.session_state.get('farm_location_name', 'Pune'),
+            lat=farm_lat,
+            lon=farm_lon,
+            location_name=farm_name,
             ow_live=ow_live,
             shc_data=reg_shc,
             mandi_info=mandi_info,
             mcii_summary=mcii_stations,
             bio_applied=bio_toggle,
             bio_dosage=dosage,
+            bio_product=bio_product,
             management_quality=st.session_state.get('whatif_mgt', 'Good'),
             irrigation_type=st.session_state.get('whatif_irrig', 'Drip / Micro-irrigation'),
-            # Per-acre product economics, so ROI follows the chosen dose and matches per-acre revenue
             product_cost_per_ha=product_cost,
-            product_unit_cost_per_l=safe_float(algo_pricing.get("unit_rate_l", 850.0), 850.0),
+            product_unit_cost_per_l=safe_float(algo_pricing.get("unit_rate_l", 900.0), 900.0),
             application_cost_acre=safe_float(algo_pricing.get("labor_cost", 150.0), 150.0),
-            recommended_bio_dose=safe_float(algo_pricing.get("recommended_dosage_l_acre", 2.0), 2.0),
+            recommended_bio_dose=safe_float(algo_pricing.get("recommended_dosage_l_acre", 0.8), 0.8),
             bio_dose_unit=st.session_state.get('s_dosage_unit', 'L/acre'),
+            peak_ndvi=ndvi,
+            satellite_source="Synthetic Canopy Baseline (0.68 Nominal; No Live Sentinel-2 Token)",
         )
 
         # ── RUN UNIFIED INTELLIGENCE ENGINES OVER THE SINGLE FIELD STATE ──
@@ -1069,15 +1058,15 @@ def main():
     ]
 
     tab_labels = [
-        "🌱 FIELD",
-        "🧪 SOIL",
-        "🌦️ WEATHER & CLIMATE",
-        "🚜 MANAGEMENT",
-        "🧬 BIOLOGICALS",
-        "🌾 YIELD & ATTRIBUTES",
-        "💰 COST OF CULTIVATION",
-        "📊 IMPACT & ROI",
-        "🤖 AI CHAT"
+        t("nav_field", lang),
+        t("nav_soil", lang),
+        t("nav_weather", lang),
+        t("nav_mgmt", lang),
+        t("nav_bio", lang),
+        t("nav_yield", lang),
+        t("nav_cost", lang),
+        t("nav_impact", lang),
+        t("nav_ai", lang),
     ]
 
     curr_tab_idx = st.session_state.get('active_tab_idx', 0)
@@ -1096,11 +1085,13 @@ def main():
     # ─────────────────────────────────────────────────────────────────────────
     # PRECOMPUTE SHARED TELEMETRY & ATTRIBUTION VARIABLES ACROSS TABS
     # ─────────────────────────────────────────────────────────────────────────
-    dis_risk = min(95.0, max(12.0, (safe_int(heat_stress, 2) * 4.5) + (safe_float(rainfall, 780.0) / 35.0) + (1.0 - safe_float(ndvi, 0.76)) * 20.0))
-    farm_lat = safe_float(st.session_state.get('farm_lat', 18.5204), 18.5204)
-    farm_lon = safe_float(st.session_state.get('farm_lon', 73.8567), 73.8567)
-    farm_name = st.session_state.get('farm_location_name', 'Pune')
-    shc_data = pricing_and_soil_engine.get_regional_soil_health_card(region, lat=farm_lat, lon=farm_lon, location_name=farm_name)
+    rh_live = safe_float(ow_live.get("humidity_pct", 65), 65)
+    t_live = safe_float(ow_live.get("temp_c", 28.5), 28.5)
+    hum_component = max(0.0, (rh_live - 55.0) * 1.1)
+    temp_window_boost = 18.0 if 20.0 <= t_live <= 31.0 else 6.0
+    stress_component = safe_int(heat_stress, 2) * 3.0
+    dis_risk = round(min(92.0, max(12.0, 15.0 + hum_component + temp_window_boost + stress_component)), 1)
+    shc_data = reg_shc
     shc_params_curr = shc_data.get('parameters', {})
     n_curr = safe_float(shc_params_curr.get('Nitrogen (N)', {}).get('val', 140.0), 140.0)
     p_curr = safe_float(shc_params_curr.get('Phosphorus (P)', {}).get('val', 16.4), 16.4)
@@ -1312,7 +1303,7 @@ def main():
         <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
             <div>
                 <strong style="color: #166534; font-size: 1rem;">{t('ow_active_banner', lang)}</strong>
-                <span style="font-size: 0.85rem; color: #15803d; margin-left: 10px;">{t('ow_key_label', lang)} <code>{ow_live['active_key_name']}</code></span>
+                <span style="font-size: 0.85rem; color: #15803d; margin-left: 10px;">{t('ow_key_label', lang)} <code>{ow_live.get('active_key_name', 'open-meteo')}</code></span>
             </div>
             <div style="font-size: 0.9rem; font-weight: 700; color: #0f172a;">
                 📍 {ow_live['location']}: <span style="color: #ef4444;">{ow_live['temp_c']}°C</span> ({t('ow_feels_like', lang)} {ow_live['feels_like_c']}°C) | 💧 {ow_live['humidity_pct']}% {t('ow_rh', lang)} | 💨 {ow_live['wind_speed_kmh']} km/h
@@ -1402,6 +1393,22 @@ def main():
                     <div style="font-size:0.96rem; font-weight:700; color:#1e293b; margin-top:6px; line-height:1.45;">💧 {day_data['humidity']}% {t('ow_rh', lang)}<br>🌧️ {t('ow_rain_prob', lang)}: {day_data['rain_prob']}%</div>
                 </div>
                 """, unsafe_allow_html=True)
+
+        # Observed 45-Day Rolling Agrometeorology Summary (Keyless Open-Meteo Archive + Forecast)
+        ag_45 = ow_live.get("agromet_45d", {}) or {}
+        with st.container(border=True):
+            ag_src = ag_45.get("source", "Open-Meteo Meteorological Archive")
+            ag_stat = ag_45.get("status", "DEMO / SYNTHETIC")
+            obs_rain_txt = f"{ag_45['observed_rainfall_window_mm']:.1f} mm" if ag_45.get("observed_rainfall_window_mm") is not None else "Unavailable (Offline)"
+            obs_gdd_txt = f"{ag_45['gdd_observed_window']:.0f} °C·d" if ag_45.get("gdd_observed_window") is not None else "Unavailable"
+            obs_et0_txt = f"{ag_45['et0_7d_mm']:.1f} mm" if ag_45.get("et0_7d_mm") is not None else "Unavailable"
+            obs_sm_txt = f"{ag_45['soil_moisture_0_7cm_pct']:.1f}%" if ag_45.get("soil_moisture_0_7cm_pct") is not None else "Unavailable"
+            st.caption(f"🛰️ **Observed Rolling 45-Day Agromet Telemetry** • Status: `{ag_stat}` • Source: {ag_src}")
+            ag_c1, ag_c2, ag_c3, ag_c4 = st.columns(4)
+            ag_c1.metric("Observed 45d Rainfall", obs_rain_txt)
+            ag_c2.metric("Accumulated 45d GDD (Base 10°C)", obs_gdd_txt)
+            ag_c3.metric("Next-7d ET₀ Evapotranspiration", obs_et0_txt)
+            ag_c4.metric("Topsoil Moisture (0–7 cm)", obs_sm_txt)
 
         # KALP Advisory
         st.markdown("<br>", unsafe_allow_html=True)
@@ -1496,15 +1503,15 @@ def main():
                     </div>
                     <div>
                         <div style="font-size: 1.15rem; font-weight: 900; color: #0f172a;">
-                            LeafVision: Autonomous Foliar Pathology & Telemetry Synchronizer
+                            LeafVision: Preliminary Foliar Visual Screener & Telemetry Sync
                         </div>
                         <div style="font-size: 0.78rem; color: #64748b; font-weight: 500;">
-                            LABA-SNU Foundation Model (540,013 leaf pre-training) • Synchronized with live Soil NPK & OpenWeather
+                            MobileNetV3-Small Backbone + OOD Guard & ExG/HSV Mask (Unvalidated for Pathogen ID) • Synchronized with Soil & Weather
                         </div>
                     </div>
                 </div>
                 <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <span style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px;">⚡ 24.5 ms Edge CPU</span>
+                    <span style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px;">🛡️ Non-Leaf OOD Gate Active</span>
                     <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px;">🧪 Soil NPK Synchronized</span>
                 </div>
             </div>
@@ -1597,7 +1604,7 @@ def main():
         with l_c1: st.metric(t("mem_seasons_logged", lang), f"{analytics['total_seasons']}")
         with l_c2: st.metric(t("mem_cum_extra_yield", lang), f"+{analytics['lifetime_extra_yield_q']} {t('yield_unit', lang)}")
         with l_c3: st.metric(t("mem_cum_net_profit", lang), f"+₹{analytics['lifetime_net_profit_rs']:,.0f}")
-        with l_c4: st.metric(t("mem_farm_calib", lang), analytics.get("calibration_index", "104% (High Response)"))
+        with l_c4: st.metric(t("mem_farm_calib", lang), analytics.get("calibration_index", "Pending User Records"))
         
         current_telemetry_pkg = {
             "region": region,
@@ -1648,7 +1655,7 @@ def main():
             col_f1, col_f2 = st.columns(2)
             with col_f1:
                 log_crop = st.text_input(t("mem_field_name", lang), value=f"{localized_active_crop} - Field #1")
-                log_product = st.selectbox(t("mem_product", lang), ["Syngenta Quantis", "Syngenta Isabion", "Syngenta CropBio+"])
+                log_product = st.selectbox(t("mem_product", lang), ["Syngenta Quantis", "Syngenta Isabion", "Syngenta Epivio Energy"])
                 log_dosage = st.number_input(t("mem_dosage", lang), value=safe_float(dosage, 1.0))
             with col_f2:
                 log_yield = st.number_input(t("mem_observed_yield", lang), value=safe_float(np.round(pred_actual, 2) if pred_actual is not None else 24.0, 24.0))
@@ -1741,12 +1748,12 @@ def main():
                 </div>
             </div>
             <div style="border-left: 2px solid #cbd5e1; padding-left: 18px;">
-                <div style="font-size: 0.8rem; text-transform: uppercase; font-weight: 800; color: #047857;">Biological Yield Lift</div>
-                <div style="font-size: 2.2rem; font-weight: 900; color: #059669;">
-                    +{yield_delta:.2f} <span style="font-size: 1.1rem; font-weight: 700; color: #047857;">{t('yield_unit', lang)}</span>
+                <div style="font-size: 0.8rem; text-transform: uppercase; font-weight: 800; color: #047857;">Modelled Biological Lift</div>
+                <div style="font-size: 2.2rem; font-weight: 900; color: {'#059669' if yield_delta >= 0 else '#dc2626'};">
+                    {yield_delta:+.2f} <span style="font-size: 1.1rem; font-weight: 700; color: #047857;">{t('yield_unit', lang)}</span>
                 </div>
                 <div style="font-size: 0.82rem; color: #047857; font-weight: 600;">
-                    Attributed to Syngenta Biostimulant Buffer
+                    Counterfactual contrast under synthetic benchmark calibration
                 </div>
             </div>
         </div>
@@ -1776,7 +1783,7 @@ def main():
             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px;">
                 <h4 style="color: #047857; margin-bottom: 12px;">🌾 {t('attr_breakdown_title', lang)}</h4>
                 <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
-                    <span>🔬 <strong>{t('attr_bio', lang)}:</strong></span> <strong style="color:#059669;">+{yield_delta:.2f} {t('yield_unit', lang)}</strong>
+                    <span>🔬 <strong>{t('attr_bio', lang)}:</strong></span> <strong style="color:{'#059669' if yield_delta >= 0 else '#dc2626'};">{yield_delta:+.2f} {t('yield_unit', lang)}</strong>
                 </div>
                 <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #e2e8f0;">
                     <span>🌧️ <strong>{t('attr_weather', lang)}:</strong></span> <strong>{yield_parts['weather_q_acre']:+.2f} {t('yield_unit', lang)}</strong>
@@ -1792,35 +1799,41 @@ def main():
 
         # Model Governance Card
         m_metrics = artifacts.get("metrics", {})
-        m_r2 = safe_float(m_metrics.get("r2", 0.9944), 0.9944); m_rmse = safe_float(m_metrics.get("rmse", 8.18), 8.18); m_mae = safe_float(m_metrics.get("mae", 3.99), 3.99)
-        m_cv = safe_float(m_metrics.get("cv_mean_r2", 0.9931), 0.9931); m_train = safe_int(m_metrics.get("train_samples", 1374), 1374); m_test = safe_int(m_metrics.get("test_samples", 226), 226)
-        ver_str = artifacts.get("version", {}).get("model_version", "yield-xgb-v2.1")
+        m_r2 = safe_float(m_metrics.get("r2", 0.0), 0.0)
+        m_wc_r2 = safe_float(m_metrics.get("mean_within_crop_r2", 0.0), 0.0)
+        m_cv_wc = safe_float(m_metrics.get("grouped_cv_5fold_within_crop_mean_r2", 0.0), 0.0)
+        m_mae = safe_float(m_metrics.get("uncertainty_mae", m_metrics.get("mae", 0.0)), 0.0)
+        m_train = safe_int(m_metrics.get("train_samples", 0), 0)
+        m_test = safe_int(m_metrics.get("test_samples", 0), 0)
+        ver_str = artifacts.get("version", {}).get("model_version", "yield-ml-v2.2")
+        algo_str = artifacts.get("version", {}).get("algorithm", m_metrics.get("algorithm", "Random Forest"))
+        is_syn = bool(m_metrics.get("is_synthetic_training_data", m_metrics.get("is_synthetic", True)))
+        prov_badge = "SYNTHETIC BENCHMARK (CALIBRATED)" if is_syn else "EMPIRICAL TRIALS VALIDATED"
 
         st.markdown(f"""
         <div style="margin-top: 18px; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 14px; padding: 18px 20px;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px;">
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <span style="font-size: 1.2rem;">🔬</span>
-                    <strong style="color: #0f172a; font-size: 0.95rem;">Model Governance & Held-Out Test Evaluation ({ver_str})</strong>
+                    <strong style="color: #0f172a; font-size: 0.95rem;">Model Governance & Held-Out 2025 Evaluation ({ver_str} • {algo_str})</strong>
                 </div>
-                <span style="background: #ecfdf5; border: 1px solid #86efac; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 12px;">PRODUCTION VALIDATED</span>
+                <span style="background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; font-size: 0.72rem; font-weight: 800; padding: 3px 10px; border-radius: 12px;">{prov_badge}</span>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px;">
                 <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; text-align: center;">
-                    <div style="font-size: 0.70rem; font-weight: 800; color: #0284c7;">Held-Out 2025 Test R²</div>
-                    <div style="font-size: 1.4rem; font-weight: 900; color: #0f172a;">{m_r2:.4f}</div>
+                    <div style="font-size: 0.70rem; font-weight: 800; color: #0284c7;">Mean Within-Crop 2025 R²</div>
+                    <div style="font-size: 1.4rem; font-weight: 900; color: #0f172a;">{m_wc_r2:.4f}</div>
+                    <div style="font-size: 0.65rem; color: #64748b;">CV-WC: {m_cv_wc:.4f} | Pooled: {m_r2:.4f}</div>
                 </div>
                 <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; text-align: center;">
-                    <div style="font-size: 0.70rem; font-weight: 800; color: #059669;">Test RMSE</div>
-                    <div style="font-size: 1.4rem; font-weight: 900; color: #0f172a;">{m_rmse:.2f} q/ac</div>
-                </div>
-                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; text-align: center;">
-                    <div style="font-size: 0.70rem; font-weight: 800; color: #d97706;">Calibrated Uncertainty</div>
+                    <div style="font-size: 0.70rem; font-weight: 800; color: #059669;">Test MAE (Scale-Mixed)</div>
                     <div style="font-size: 1.4rem; font-weight: 900; color: #0f172a;">±{m_mae:.2f} q/ac</div>
+                    <div style="font-size: 0.65rem; color: #64748b;">Conformal per-crop bands above</div>
                 </div>
                 <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px; text-align: center;">
-                    <div style="font-size: 0.70rem; font-weight: 800; color: #7c3aed;">Temporal Split</div>
+                    <div style="font-size: 0.70rem; font-weight: 800; color: #7c3aed;">Temporal Split (Train / Test)</div>
                     <div style="font-size: 1.4rem; font-weight: 900; color: #0f172a;">{m_train} / {m_test}</div>
+                    <div style="font-size: 0.65rem; color: #64748b;">2021–2024 Train • 2025 Held-Out</div>
                 </div>
             </div>
         </div>
@@ -1830,18 +1843,38 @@ def main():
     # SECTION 7: 💰 COST OF CULTIVATION (CACP 4-Column Worksheet & Economics)
     # ═════════════════════════════════════════════════════════════════════════
     with tab_cost:
-        cost_of_cultivation_service.render_cost_of_cultivation_tab(field_ctx, model, artifacts, lang=lang)
+        cost_of_cultivation_service.render_cost_of_cultivation_tab(
+            field_ctx,
+            model,
+            artifacts,
+            lang=lang,
+            sim_scenarios=scenario_sim.get("scenarios", []),
+        )
 
     # ═════════════════════════════════════════════════════════════════════════
     # SECTION 8: 📊 IMPACT & ROI (Central PS-07 Decision Card & 5 Scenarios)
     # ═════════════════════════════════════════════════════════════════════════
     with tab_impact:
+        causal_info = scenario_sim.get("causal_analysis", {}) or {}
+        ood_alerts = scenario_sim.get("ood_warnings", []) or []
+        rain_24h = safe_int(ow_live.get("rain_prob_pct", 15), 15)
+        wind_now = safe_float(ow_live.get("wind_speed_kmh", 10.8), 10.8)
+        economic_positive = (net_profit > 0 and yield_delta > 0)
+        weather_safe = (rain_24h < 40 and wind_now < 20.0)
+
         col_hero1, col_hero2 = st.columns([1.6, 1.4])
         with col_hero1:
             st.markdown(f'<div class="decision-title">{t("decision_field_title", lang, region=localized_reg, crop=localized_active_crop)}</div>', unsafe_allow_html=True)
             prod_short = bio_product.split()[1] if len(bio_product.split()) > 1 else "BIOLOGICAL"
-            if readiness_score >= 70:
+            if readiness_score >= 70 and economic_positive and weather_safe:
                 st.markdown(f'<div class="decision-verdict">{t("action_apply", lang, product=prod_short)}</div>', unsafe_allow_html=True)
+            elif not economic_positive:
+                st.markdown(
+                    '<div class="decision-verdict" style="background:#fef2f2; color:#991b1b; border-color:#fca5a5;">'
+                    '⚖️ ADVISORY: SKIP / MONITOR — Net simulated benefit does not clear input cost under current low-stress conditions'
+                    '</div>',
+                    unsafe_allow_html=True,
+                )
             else:
                 st.markdown(f'<div class="decision-verdict">{t("action_delay", lang)}</div>', unsafe_allow_html=True)
 
@@ -1854,9 +1887,9 @@ def main():
                     </div>
                 </div>
                 <div style="border-left: 1.5px solid #e2e8f0; padding-left: 12px;">
-                    <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #047857;">Est. Biological Lift</div>
-                    <div style="font-size: 1.25rem; font-weight: 900; color: #059669;">
-                        +{yield_delta:.2f} <span style="font-size: 0.85rem; font-weight: 700; color: #047857;">{t('yield_unit', lang)}</span>
+                    <div style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; color: #047857;">Counterfactual Lift (ML / AIPW CATE)</div>
+                    <div style="font-size: 1.25rem; font-weight: 900; color: {'#059669' if yield_delta >= 0 else '#dc2626'};">
+                        {yield_delta:+.2f} <span style="font-size: 0.85rem; font-weight: 700; color: #047857;">{t('yield_unit', lang)}</span>
                     </div>
                 </div>
             </div>
@@ -1864,9 +1897,19 @@ def main():
 
         with col_hero2:
             unit_str = f"/ {t('yield_unit', lang).split('/')[1]}" if '/' in t('yield_unit', lang) else "/ acre"
-            roi_badge = f"+{roi_pct:.0f}%" if roi_pct > 0 else "+180%"
-            low_range = f"{net_profit*0.9:,.0f}"; high_range = f"{net_profit*1.1:,.0f}"
-        
+            roi_badge = f"{roi_pct:+.0f}%"
+            bio_cost_cur = safe_float(curr_scen.get("biological_cost_inr", product_cost), product_cost)
+            if causal_info and "cate_ci95_low_q_acre" in causal_info:
+                low_net = (safe_float(causal_info["cate_ci95_low_q_acre"], yield_delta) * crop_price) - bio_cost_cur
+                high_net = (safe_float(causal_info["cate_ci95_high_q_acre"], yield_delta) * crop_price) - bio_cost_cur
+            else:
+                low_net = ((yield_delta - err_band) * crop_price) - bio_cost_cur
+                high_net = ((yield_delta + err_band) * crop_price) - bio_cost_cur
+            low_range = f"{low_net:,.0f}"
+            high_range = f"{high_net:,.0f}"
+            net_profit_fmt = f"{'+' if net_profit >= 0 else '-'}₹{abs(net_profit):,.0f}"
+            profit_color = "#059669" if net_profit >= 0 else "#dc2626"
+
             benefit_card_html = (
                 f'<div class="benefit-card">'
                 f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">'
@@ -1877,12 +1920,12 @@ def main():
                 f'</span>'
                 f'</div>'
                 f'<div style="display: flex; align-items: center; gap: 5px; background: #ecfdf5; border: 1.5px solid #86efac; padding: 4px 12px; border-radius: 14px;">'
-                f'<span style="font-size: 0.85rem; font-weight: 800; color: #047857 !important;">LIVE ROI</span>'
+                f'<span style="font-size: 0.85rem; font-weight: 800; color: #047857 !important;">INDICATIVE ROI</span>'
                 f'</div>'
                 f'</div>'
                 f'<div style="margin: 4px 0 14px 0; display: flex; align-items: baseline; justify-content: flex-start; gap: 8px;">'
-                f'<span style="font-size: 3.1rem; font-weight: 900; line-height: 1; color: #059669 !important;">'
-                f'+₹{net_profit:,.0f}'
+                f'<span style="font-size: 3.1rem; font-weight: 900; line-height: 1; color: {profit_color} !important;">'
+                f'{net_profit_fmt}'
                 f'</span>'
                 f'<span style="font-size: 1.15rem; font-weight: 800; color: #1e293b !important; background: #f1f5f9; padding: 6px 14px; border-radius: 8px;">'
                 f'{unit_str}'
@@ -1890,17 +1933,38 @@ def main():
                 f'</div>'
                 f'<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;">'
                 f'<div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 12px 14px;">'
-                f'<div style="font-size: 0.88rem; text-transform: uppercase; color: #475569 !important; font-weight: 800;">Expected 95% Band</div>'
-                f'<div style="font-size: 1.25rem; font-weight: 900; color: #0f172a !important;">₹{low_range} - ₹{high_range}</div>'
+                f'<div style="font-size: 0.88rem; text-transform: uppercase; color: #475569 !important; font-weight: 800;">95% Cluster-Boot CI</div>'
+                f'<div style="font-size: 1.25rem; font-weight: 900; color: #0f172a !important;">₹{low_range} to ₹{high_range}</div>'
                 f'</div>'
                 f'<div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; border-radius: 12px; padding: 12px 14px;">'
-                f'<div style="font-size: 0.88rem; text-transform: uppercase; color: #047857 !important; font-weight: 800;">Net Farmer Return</div>'
-                f'<div style="font-size: 1.25rem; font-weight: 900; color: #059669 !important;">{roi_badge} Yield Upside</div>'
+                f'<div style="font-size: 0.88rem; text-transform: uppercase; color: #047857 !important; font-weight: 800;">Marginal ROI</div>'
+                f'<div style="font-size: 1.25rem; font-weight: 900; color: {profit_color} !important;">{roi_badge}</div>'
                 f'</div>'
                 f'</div>'
                 f'</div>'
             )
             st.markdown(benefit_card_html, unsafe_allow_html=True)
+
+        # Causal Inference Diagnostics & Identifiability Panel
+        if causal_info:
+            crop_aipw = causal_info.get("crop_aipw_summary", {})
+            c_ate_q = safe_float(causal_info.get("cate_q_acre", yield_delta), yield_delta)
+            c_ci_l = safe_float(causal_info.get("cate_ci95_low_q_acre", c_ate_q - 1.0), c_ate_q - 1.0)
+            c_ci_h = safe_float(causal_info.get("cate_ci95_high_q_acre", c_ate_q + 1.0), c_ate_q + 1.0)
+            e_prop = safe_float(causal_info.get("propensity_score", 0.5), 0.5)
+            pos_status = causal_info.get("positivity_status", "STRONG_OVERLAP")
+            e_val = crop_aipw.get("e_value", causal_info.get("global_diagnostics", {}).get("overall_e_value", "N/A"))
+            with st.container(border=True):
+                st.markdown("#### 🧬 Causal Inference Engine (Cross-Fitted AIPW + Log-Scale T-Learner)")
+                st.caption(causal_info.get("identifiability_caveat", ""))
+                c_m1, c_m2, c_m3, c_m4 = st.columns(4)
+                c_m1.metric("Field CATE τ(x)", f"{c_ate_q:+.2f} q/ac", f"{causal_info.get('cate_pct_lift', 0):+.1f}%")
+                c_m2.metric("95% Bootstrap CI", f"[{c_ci_l:+.2f}, {c_ci_h:+.2f}]")
+                c_m3.metric("Propensity Overlap", f"e(x) = {e_prop:.2f}", pos_status)
+                c_m4.metric("Confounding E-Value", f"E = {e_val}", "VanderWeele Sensitivity")
+        if ood_alerts:
+            for ood in ood_alerts:
+                st.warning(f"⚠️ **Out-of-Distribution Guard:** {ood.get('message', '')}")
 
         # 5-Scenario Decision Simulator
         with st.container(border=True):
@@ -1923,29 +1987,29 @@ def main():
                     "Scenario": s["scenario"],
                     "Expected Yield (q/ac)": f"{s['expected_yield_q_acre']:.1f}",
                     "90% Range (q/ac)": f"{s['yield_lower_bound']:.1f} - {s['yield_upper_bound']:.1f}",
-                    "Incremental Lift": f"+{s['incremental_yield_q_acre']:.2f} q/ac" if s['incremental_yield_q_acre'] > 0 else "Baseline",
+                    "Incremental Lift": f"{s['incremental_yield_q_acre']:+.2f} q/ac" if s['incremental_yield_q_acre'] != 0 else "Baseline",
                     "Gross Revenue (₹)": f"₹{s['gross_revenue_inr']:,.0f}",
                     "Input Cost (₹)": f"₹{s['total_input_cost_inr']:,.0f}",
                     "Net Profit (₹/ac)": f"₹{s['net_profit_inr']:,.0f}",
-                    "ROI (%)": f"{s['roi_pct']:.0f}%" if s['roi_pct'] > 0 else "0%"
+                    "ROI (%)": f"{s['roi_pct']:+.0f}%" if s['total_input_cost_inr'] > 0 else "Baseline"
                 })
             df_scen_display = pd.DataFrame(scen_rows)
             st.dataframe(df_scen_display, use_container_width=True, hide_index=True)
 
-        # WhatsApp Harvest Report Share
+        # WhatsApp Field Decision Summary Share
         today_str = datetime.now().strftime("%d %b %Y")
         wa_report = (
-            f"AgriAttribute AI - Verified Harvest Report\n"
-            f"Powered by Syngenta Biologicals x ANNAM.AI (Hack Core PS-07)\n\n"
+            f"AgriAttribute AI - Indicative Field Decision Summary\n"
+            f"Syngenta Biologicals x ANNAM.AI (PS-07 Decision Tool)\n\n"
             f"Crop: {localized_active_crop}\n"
             f"Region: {localized_reg}\n"
             f"Report Date: {today_str}\n"
-            f"Input Applied: {bio_product} @ {dosage} L/acre\n\n"
-            f"YIELD & PROFITABILITY:\n"
-            f"  Total Yield Achieved : {pred_actual:.2f} {t('yield_unit', lang)}\n"
-            f"  Biological Yield Lift: +{yield_delta:.2f} {t('yield_unit', lang)}\n"
-            f"  Net Farm Profit      : Rs {net_profit:,.0f} / acre\n"
-            f"  Return on Investment : {roi_pct:.1f}%\n"
+            f"Input Considered: {bio_product} @ {dosage} L/acre\n\n"
+            f"PROJECTED SCENARIO (SYNTHETIC BENCHMARK MODEL):\n"
+            f"  Projected Yield      : {pred_actual:.2f} {t('yield_unit', lang)}\n"
+            f"  Modelled Lift        : {yield_delta:+.2f} {t('yield_unit', lang)}\n"
+            f"  Indicative Net Return: Rs {net_profit:,.0f} / acre\n"
+            f"  Marginal ROI         : {roi_pct:+.1f}%\n"
         )
         encoded_wa = urllib.parse.quote(wa_report)
         st.markdown(f"""

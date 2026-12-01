@@ -57,7 +57,7 @@ CACP_ITEMIZED_DATASET: Dict[str, Dict[str, Dict[str, Dict[str, Any]]]] = {
                 "interest_working_cap": 1093.0, "miscellaneous": 197.0,
                 "rental_owned_land": 14217.0, "rent_leased_land": 1558.0,
                 "land_revenue": 0.0, "depreciation": 202.0, "interest_fixed_cap": 1492.0,
-                "yield_q_ha": 10.40, "msp_q": 5300.0,
+                "yield_q_ha": 10.40, "msp_q": 5708.0,
                 "table_ref": "Table 5.6(h) & Annex 5.6", "page_ref": "Page 142",
                 "state": "Maharashtra"
             },
@@ -71,7 +71,7 @@ CACP_ITEMIZED_DATASET: Dict[str, Dict[str, Dict[str, Dict[str, Any]]]] = {
                 "interest_working_cap": 1000.0, "miscellaneous": 180.0,
                 "rental_owned_land": 13200.0, "rent_leased_land": 1200.0,
                 "land_revenue": 10.0, "depreciation": 220.0, "interest_fixed_cap": 1410.0,
-                "yield_q_ha": 10.36, "msp_q": 5300.0,
+                "yield_q_ha": 10.36, "msp_q": 5708.0,
                 "table_ref": "Table 5.1 & Table 5.5", "page_ref": "Page 126",
                 "state": "All-India Weighted"
             }
@@ -87,7 +87,7 @@ CACP_ITEMIZED_DATASET: Dict[str, Dict[str, Dict[str, Dict[str, Any]]]] = {
                 "interest_working_cap": 1400.0, "miscellaneous": 300.0,
                 "rental_owned_land": 24500.0, "rent_leased_land": 2100.0,
                 "land_revenue": 15.0, "depreciation": 850.0, "interest_fixed_cap": 1935.0,
-                "yield_q_ha": 38.50, "msp_q": 2425.0,
+                "yield_q_ha": 38.50, "msp_q": 2585.0,
                 "table_ref": "Table 5.5 (Rabi 2026-27)", "page_ref": "Page 115",
                 "state": "Punjab"
             },
@@ -101,7 +101,7 @@ CACP_ITEMIZED_DATASET: Dict[str, Dict[str, Dict[str, Dict[str, Any]]]] = {
                 "interest_working_cap": 1300.0, "miscellaneous": 250.0,
                 "rental_owned_land": 23500.0, "rent_leased_land": 1800.0,
                 "land_revenue": 12.0, "depreciation": 800.0, "interest_fixed_cap": 1838.0,
-                "yield_q_ha": 37.20, "msp_q": 2425.0,
+                "yield_q_ha": 37.20, "msp_q": 2585.0,
                 "table_ref": "Table 5.1 & Table 5.5", "page_ref": "Page 118",
                 "state": "All-India Weighted"
             }
@@ -117,7 +117,7 @@ CACP_ITEMIZED_DATASET: Dict[str, Dict[str, Dict[str, Dict[str, Any]]]] = {
                 "interest_working_cap": 1600.0, "miscellaneous": 400.0,
                 "rental_owned_land": 24200.0, "rent_leased_land": 2100.0,
                 "land_revenue": 10.0, "depreciation": 450.0, "interest_fixed_cap": 2140.0,
-                "yield_q_ha": 10.54, "msp_q": 7521.0,
+                "yield_q_ha": 10.54, "msp_q": 8267.0,
                 "table_ref": "Table 5.1 & Table 5.6(b)", "page_ref": "Page 134",
                 "state": "Maharashtra"
             }
@@ -133,7 +133,7 @@ CACP_ITEMIZED_DATASET: Dict[str, Dict[str, Dict[str, Dict[str, Any]]]] = {
                 "interest_working_cap": 1350.0, "miscellaneous": 350.0,
                 "rental_owned_land": 21500.0, "rent_leased_land": 1900.0,
                 "land_revenue": 15.0, "depreciation": 550.0, "interest_fixed_cap": 1735.0,
-                "yield_q_ha": 29.31, "msp_q": 2450.0,
+                "yield_q_ha": 29.31, "msp_q": 2441.0,
                 "table_ref": "Table 5.1 & Table 5.6(a)", "page_ref": "Page 130",
                 "state": "All-India Weighted"
             }
@@ -149,7 +149,7 @@ CACP_ITEMIZED_DATASET: Dict[str, Dict[str, Dict[str, Dict[str, Any]]]] = {
                 "interest_working_cap": 1100.0, "miscellaneous": 250.0,
                 "rental_owned_land": 18500.0, "rent_leased_land": 1400.0,
                 "land_revenue": 10.0, "depreciation": 380.0, "interest_fixed_cap": 1460.0,
-                "yield_q_ha": 26.50, "msp_q": 2350.0,
+                "yield_q_ha": 26.50, "msp_q": 2410.0,
                 "table_ref": "Table 5.1 & Table 5.6(g)", "page_ref": "Page 141",
                 "state": "Karnataka"
             }
@@ -165,7 +165,7 @@ CACP_ITEMIZED_DATASET: Dict[str, Dict[str, Dict[str, Dict[str, Any]]]] = {
                 "interest_working_cap": 1093.0, "miscellaneous": 197.0,
                 "rental_owned_land": 14217.0, "rent_leased_land": 1558.0,
                 "land_revenue": 0.0, "depreciation": 202.0, "interest_fixed_cap": 1492.0,
-                "yield_q_ha": 10.36, "msp_q": 5300.0,
+                "yield_q_ha": 10.36, "msp_q": 5708.0,
                 "table_ref": "Table 5.1 & Table 5.5", "page_ref": "Page 126",
                 "state": "All-India Weighted"
             }
@@ -355,27 +355,48 @@ def compute_cost_concepts(itemized_costs: Dict[str, float]) -> Dict[str, float]:
 # STREAMLIT UI RENDERER (Clean 4-Column Economic Worksheet Design)
 # ============================================================================
 
-def render_cost_of_cultivation_tab(field_ctx: Any, model: Any, artifacts: Any, lang: str = "English") -> None:
+def render_cost_of_cultivation_tab(
+    field_ctx: Any,
+    model: Any,
+    artifacts: Any,
+    lang: str = "English",
+    sim_scenarios: Optional[List[Dict[str, Any]]] = None,
+) -> None:
     """
     Renders the human-centric, CACP-compliant Cost of Cultivation module.
-    Inherits active crop context from Agmarknet 2.0.
+    Inherits active crop context from Agmarknet 2.0 and ML/causal scenario projections.
     """
-    # Safe defensive extraction of field context attributes — NEVER crash
+    # Compute genuine model-backed 5-scenario forecasts if caller didn't pass cached scenarios
+    computed_scenarios = sim_scenarios or []
+    if not computed_scenarios and model is not None:
+        try:
+            from services import decision_simulator
+            sim_out = decision_simulator.simulate_5_scenarios(field_ctx, model)
+            computed_scenarios = sim_out.get("scenarios", [])
+        except Exception:
+            computed_scenarios = []
+
+    untreated_s = next((s for s in computed_scenarios if "2." in s.get("scenario", "")), None)
+    current_s = next((s for s in computed_scenarios if "1." in s.get("scenario", "")), None)
+
     crop_name = getattr(field_ctx, 'crop', 'Soybean')
     region_name = getattr(field_ctx, 'region', 'Maharashtra & Vidarbha (Deccan)')
+    default_base_y = safe_float(untreated_s.get("expected_yield_q_acre"), 20.0) if untreated_s else 20.0
     pred_yield_val = safe_float(
-        getattr(field_ctx, 'predicted_yield_baseline', getattr(field_ctx, 'predicted_yield', 24.0)),
-        24.0
+        getattr(field_ctx, 'predicted_yield_baseline', getattr(field_ctx, 'predicted_yield', default_base_y)),
+        default_base_y,
     )
     mandi_price_val = safe_float(
         getattr(field_ctx, 'mandi_price', getattr(field_ctx, 'crop_price', 5499.0)),
         5499.0
     )
-    bio_cost_val = safe_float(
-        getattr(field_ctx, 'treatment_cost', getattr(field_ctx, 'product_cost_per_ha', 1200.0)),
-        1200.0
-    )
-    bio_delta_val = safe_float(getattr(field_ctx, 'biological_yield_lift', 3.8), 3.8)
+    if hasattr(field_ctx, "product_cost_per_acre"):
+        default_bio_cost = safe_float(field_ctx.product_cost_per_acre(), 950.0)
+    else:
+        default_bio_cost = safe_float(getattr(field_ctx, 'product_cost_per_ha', 1200.0), 1200.0) / HA_TO_ACRE
+    bio_cost_val = safe_float(getattr(field_ctx, 'treatment_cost', default_bio_cost), default_bio_cost)
+    default_bio_delta = safe_float(current_s.get("incremental_yield_q_acre"), 1.2) if current_s else 1.2
+    bio_delta_val = safe_float(getattr(field_ctx, 'biological_yield_lift', default_bio_delta), default_bio_delta)
 
     from services.localization import t
 
@@ -685,50 +706,46 @@ def render_cost_of_cultivation_tab(field_ctx: Any, model: Any, artifacts: Any, l
         </div>
         """, unsafe_allow_html=True)
 
-        scenarios = [
-            {
-                "name": "Current Practice",
-                "yield": pred_yield_val * 0.92,
-                "gvo": (pred_yield_val * 0.92) * sel_price,
-                "cost": cost_per_acre,
-                "net": ((pred_yield_val * 0.92) * sel_price) - cost_per_acre,
-                "inc_yield": 0.0, "inc_net": 0.0, "roi": 0.0
-            },
-            {
-                "name": "Without Biological (Counterfactual Control)",
-                "yield": pred_yield_val,
-                "gvo": gross_revenue_acre,
-                "cost": cost_per_acre,
-                "net": net_return_acre,
-                "inc_yield": 0.0, "inc_net": 0.0, "roi": 0.0
-            },
-            {
-                "name": "With Syngenta Biological (Recommended)",
-                "yield": pred_yield_val + bio_delta_val,
-                "gvo": (pred_yield_val + bio_delta_val) * sel_price,
-                "cost": cost_per_acre + bio_cost_val,
-                "net": ((pred_yield_val + bio_delta_val) * sel_price) - (cost_per_acre + bio_cost_val),
-                "inc_yield": bio_delta_val, "inc_net": inc_net_benefit_acre, "roi": bio_roi_pct
-            },
-            {
-                "name": "Biological + Good Management",
-                "yield": (pred_yield_val + bio_delta_val) * 1.05,
-                "gvo": ((pred_yield_val + bio_delta_val) * 1.05) * sel_price,
-                "cost": (cost_per_acre * 0.92) + bio_cost_val,
-                "net": (((pred_yield_val + bio_delta_val) * 1.05) * sel_price) - ((cost_per_acre * 0.92) + bio_cost_val),
-                "inc_yield": bio_delta_val * 1.05, "inc_net": (((pred_yield_val + bio_delta_val) * 1.05) * sel_price) - ((cost_per_acre * 0.92) + bio_cost_val) - net_return_acre,
-                "roi": ((((pred_yield_val + bio_delta_val) * 1.05) * sel_price) - ((cost_per_acre * 0.92) + bio_cost_val) - net_return_acre) / bio_cost_val * 100.0 if bio_cost_val > 0 else 0.0
-            },
-            {
-                "name": "Best Practical Scenario",
-                "yield": (pred_yield_val + bio_delta_val) * 1.10,
-                "gvo": ((pred_yield_val + bio_delta_val) * 1.10) * sel_price,
-                "cost": (cost_per_acre * 0.95) + bio_cost_val,
-                "net": (((pred_yield_val + bio_delta_val) * 1.10) * sel_price) - ((cost_per_acre * 0.95) + bio_cost_val),
-                "inc_yield": bio_delta_val * 1.10, "inc_net": (((pred_yield_val + bio_delta_val) * 1.10) * sel_price) - ((cost_per_acre * 0.95) + bio_cost_val) - net_return_acre,
-                "roi": ((((pred_yield_val + bio_delta_val) * 1.10) * sel_price) - ((cost_per_acre * 0.95) + bio_cost_val) - net_return_acre) / bio_cost_val * 100.0 if bio_cost_val > 0 else 0.0
-            }
-        ]
+        if computed_scenarios and len(computed_scenarios) >= 2:
+            scenarios = []
+            for s_item in computed_scenarios:
+                s_yield = safe_float(s_item.get("expected_yield_q_acre"), pred_yield_val)
+                s_gvo = s_yield * sel_price
+                s_extra_input = safe_float(s_item.get("total_input_cost_inr"), 0.0)
+                s_total_cost = cost_per_acre + s_extra_input
+                s_net = s_gvo - s_total_cost
+                s_inc_y = s_yield - pred_yield_val
+                s_inc_net = s_net - net_return_acre
+                s_roi = (s_inc_net / s_extra_input * 100.0) if s_extra_input > 0 else 0.0
+                scenarios.append({
+                    "name": s_item.get("scenario", "Scenario"),
+                    "yield": s_yield,
+                    "gvo": s_gvo,
+                    "cost": s_total_cost,
+                    "net": s_net,
+                    "inc_yield": s_inc_y,
+                    "inc_net": s_inc_net,
+                    "roi": s_roi,
+                })
+        else:
+            scenarios = [
+                {
+                    "name": "Without Biological (Counterfactual Control)",
+                    "yield": pred_yield_val,
+                    "gvo": gross_revenue_acre,
+                    "cost": cost_per_acre,
+                    "net": net_return_acre,
+                    "inc_yield": 0.0, "inc_net": 0.0, "roi": 0.0
+                },
+                {
+                    "name": "With Syngenta Biological (Recommended)",
+                    "yield": pred_yield_val + bio_delta_val,
+                    "gvo": (pred_yield_val + bio_delta_val) * sel_price,
+                    "cost": cost_per_acre + bio_cost_val,
+                    "net": ((pred_yield_val + bio_delta_val) * sel_price) - (cost_per_acre + bio_cost_val),
+                    "inc_yield": bio_delta_val, "inc_net": inc_net_benefit_acre, "roi": bio_roi_pct
+                },
+            ]
 
         scen_rows = []
         for s in scenarios:
@@ -738,9 +755,9 @@ def render_cost_of_cultivation_tab(field_ctx: Any, model: Any, artifacts: Any, l
                 "Gross Revenue (₹/acre)": f"₹{s['gvo']:,.0f}",
                 "Total Cost (₹/acre)": f"₹{s['cost']:,.0f}",
                 "Net Return (₹/acre)": f"₹{s['net']:,.0f}",
-                "Incremental Yield": f"+{s['inc_yield']:.2f} qtl" if s['inc_yield'] > 0 else "Baseline",
-                "Incremental Net Benefit (₹)": f"+₹{s['inc_net']:,.0f}" if s['inc_net'] > 0 else "Baseline",
-                "Biological ROI (%)": f"{s['roi']:.0f}%" if s['roi'] > 0 else "-"
+                "Incremental Yield": f"{s['inc_yield']:+.2f} qtl" if abs(s['inc_yield']) > 1e-4 else "Baseline",
+                "Incremental Net Benefit (₹)": f"₹{s['inc_net']:+,.0f}" if abs(s['inc_net']) > 1e-4 else "Baseline",
+                "Input ROI (%)": f"{s['roi']:.0f}%" if s['roi'] != 0 else "-"
             })
         st.dataframe(pd.DataFrame(scen_rows), use_container_width=True, hide_index=True)
 

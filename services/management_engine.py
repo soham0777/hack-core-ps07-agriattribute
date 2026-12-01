@@ -311,9 +311,9 @@ CROP_MANAGEMENT_BENCHMARKS: Dict[str, Dict[str, Any]] = {
         "recommended_irrigation": "Sub-surface Drip / Furrow (15-20 days interval)",
         "major_weeds_window": "First 90-120 days until canopy closure",
         "target_diseases": ["Red Rot (Colletotrichum falcatum)", "Smut", "Early Shoot Borer"],
-        "recommended_bio_product": "Syngenta CropBio+",
-        "recommended_bio_dose_l_acre": 3.0,
-        "recommended_bio_stage": "Formative / Active Tillering Phase",
+        "recommended_bio_product": "Syngenta Quantis",
+        "recommended_bio_dose_l_acre": 0.6,
+        "recommended_bio_stage": "Formative / Active Tillering Phase (1500 ml/ha)",
         "source": "ICAR-Indian Institute of Sugarcane Research (IISR), Lucknow"
     },
     "Onion": {
@@ -854,10 +854,12 @@ def render_management_tab_ui(
     season_name = getattr(field_ctx, 'season', 'Kharif')
     location_name = getattr(field_ctx, 'location_name', 'Pune')
     
+    # Always resolve crop agronomic defaults outside first-init branch so reruns (e.g. language switches) never raise UnboundLocalError
+    b_defaults = get_crop_management_defaults(crop_name)
+    rec_npk = b_defaults.get("rec_npk_kg_acre", {"N": 48.0, "P": 24.0, "K": 16.0})
+
     # Initialize / retrieve profile from session state
     if "mgmt_profile" not in st.session_state or st.session_state.get("_last_mgmt_crop") != crop_name:
-        b_defaults = get_crop_management_defaults(crop_name)
-        rec_npk = b_defaults.get("rec_npk_kg_acre", {"N": 48.0, "P": 24.0, "K": 16.0})
         
         # Clear widget state keys so Streamlit form widgets immediately reset to new crop defaults
         for k in [
@@ -1155,7 +1157,7 @@ def render_management_tab_ui(
                 from services.biological_catalog_service import get_all_products
                 all_bio_prods = [p.product_name for p in get_all_products()]
             except Exception:
-                all_bio_prods = ["Megafol®", "YieldON®", "Quantis®", "Isabion®", "CropBio+®", "Epivio® Energy", "Talete®", "Viva®", "Vixeran®", "Taegro® 370g", "KRIBHCO Liquid Consortia (NPK)"]
+                all_bio_prods = ["Megafol®", "YieldON®", "Quantis®", "Isabion®", "Epivio® Energy", "Talete®", "Viva®", "Vixeran®", "Taegro® 370g", "KRIBHCO Liquid Consortia (NPK)"]
             
             curr_bio = st.session_state.get("selected_bio_product", profile.bio_product)
             matched_bio = next((p for p in all_bio_prods if p.lower().startswith(curr_bio.split()[0].lower()) or curr_bio.lower() in p.lower()), all_bio_prods[0])

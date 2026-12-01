@@ -161,41 +161,41 @@ def get_mandi_intelligence_for_crop(crop_name: str, has_biological: bool = True)
     date_d2 = col_p_d2.replace("Price on", "").replace("price on", "").strip() or "04 Sep 2026"
 
     if match.empty:
-        # Fallback to standard benchmarks
-        msp_fb = 4892.0
-        p_fb = 5210.0
+        # Fallback to official 2026-27 MSP & snapshot archive values
+        msp_fb = 5708.0
+        p_fb = 5500.0
         return {
-            "status": "DEMO / SYNTHETIC",
-            "source_state": "DEMO / SYNTHETIC",
+            "status": "HISTORICAL SNAPSHOT ARCHIVE",
+            "source_state": "HISTORICAL SNAPSHOT ARCHIVE",
             "commodity": crop_name,
             "group": "Agricultural Produce",
             "msp": msp_fb,
             "latest_price": p_fb,
-            "price_d1": 5150.0,
-            "price_d2": 5080.0,
-            "price_31_aug": 5150.0,
-            "price_30_aug": 5080.0,
+            "price_d1": 5763.5,
+            "price_d2": 6184.6,
+            "price_31_aug": 5763.5,
+            "price_30_aug": 6184.6,
             "date_latest": date_latest,
             "date_d1": date_d1,
             "date_d2": date_d2,
-            "price_change_3d": 70.0,
-            "momentum_tag": "📈 Bullish (+₹70/q in 72h)",
-            "latest_arrival_mt": 1250.0,
-            "arrival_d1": 1400.0,
-            "arrival_d2": 900.0,
-            "arrival_31_aug": 1400.0,
-            "arrival_30_aug": 900.0,
+            "price_change_3d": round(p_fb - 6184.6, 1),
+            "momentum_tag": f"📉 Snapshot Delta (04–06 Sep 2026): -₹{abs(p_fb - 6184.6):.0f}/q",
+            "latest_arrival_mt": 289.8,
+            "arrival_d1": 2337.0,
+            "arrival_d2": 604.6,
+            "arrival_31_aug": 2337.0,
+            "arrival_30_aug": 604.6,
             "price_vs_msp_delta": round(p_fb - msp_fb, 1),
             "price_vs_msp_pct": round(((p_fb - msp_fb) / msp_fb) * 100, 1),
             "quality_premium": round(p_fb * 0.035, 1) if has_biological else 0.0,
             "quality_premium_pct": 3.5,
             "quality_premium_type": "Modelled / Assumption",
-            "quality_premium_label": "+3.5% Modelled Quality Premium (Bolder Grain Test Weight)",
+            "quality_premium_label": "+3.5% Modelled Quality Assumption (Not Guaranteed Auction Premium)",
             "realizable_price": round(p_fb * 1.035, 1) if has_biological else p_fb,
-            "market_verdict": "🟢 MANDI TRADING ABOVE MSP",
-            "action_advice": "Steady mandi demand. Fair time to sell harvest.",
-            "source_citation": "Official Agmarknet 2.0 (agmarknet.gov.in) — Report Snapshot (06-Sep-2026)",
-            "disclaimer": "Mandi price data represents official Agmarknet 2.0 wholesale spot reports. Quality auction premium is a modeled estimate based on trial test weight."
+            "market_verdict": "⚠️ SNAPSHOT ARCHIVE: NEAR / SLIGHTLY BELOW 2026-27 MSP",
+            "action_advice": "Verify live e-NAM / state APMC board prices before dispatch; static snapshot reflects 04–06 Sep 2026 archive.",
+            "source_citation": "Archived Snapshot — Agmarknet 2.0 (agmarknet.gov.in, 04–06 Sep 2026)",
+            "disclaimer": "Archived 3-day mandi snapshot (04–06 Sep 2026), not live intraday market feeds. +3.5% quality premium is an unverified economic scenario assumption."
         }
         
     row = match.iloc[0]
@@ -231,18 +231,18 @@ def get_mandi_intelligence_for_crop(crop_name: str, has_biological: bool = True)
         market_verdict = f"🥕 PERISHABLE VEGETABLE (Free Mandi Price)"
         action_advice = "Daily spot market driven by terminal mandi arrival volume."
 
-    # 3-Day Momentum Trend
+    # 3-Day Snapshot Delta (04-06 Sep 2026 archive, not live intraday feed)
     price_change_3d = round(p_latest - p_d2, 1)
     if price_change_3d > 0:
-        momentum_tag = f"📈 Bullish (+₹{price_change_3d}/q in 72h)"
+        momentum_tag = f"📈 Snapshot Firming (+₹{price_change_3d}/q, {date_d2}→{date_latest})"
     elif price_change_3d < 0:
-        momentum_tag = f"📉 Softening (-₹{abs(price_change_3d)}/q in 72h)"
+        momentum_tag = f"📉 Snapshot Softening (-₹{abs(price_change_3d)}/q, {date_d2}→{date_latest})"
     else:
-        momentum_tag = f"➡️ Stable (Flat across 72h)"
+        momentum_tag = f"➡️ Snapshot Flat ({date_d2}→{date_latest})"
 
     return {
-        "status": "DEMO / SYNTHETIC",
-        "source_state": "DEMO / SYNTHETIC",
+        "status": f"HISTORICAL SNAPSHOT ARCHIVE ({date_d2}–{date_latest})",
+        "source_state": f"HISTORICAL SNAPSHOT ARCHIVE ({date_d2}–{date_latest})",
         "commodity": agmark_name,
         "group": row.get("commodity_group", "Agricultural Produce"),
         "msp": msp,
@@ -266,12 +266,12 @@ def get_mandi_intelligence_for_crop(crop_name: str, has_biological: bool = True)
         "quality_premium": quality_premium,
         "quality_premium_pct": 3.5,
         "quality_premium_type": "Modelled / Assumption",
-        "quality_premium_label": "+3.5% Modelled Quality Premium (Bolder Grain Test Weight)",
+        "quality_premium_label": "+3.5% Modelled Quality Assumption (Verify Local Auction Grade)",
         "realizable_price": realizable_price,
         "market_verdict": market_verdict,
         "action_advice": action_advice,
-        "source_citation": "Official Agmarknet 2.0 (agmarknet.gov.in) — Report Snapshot (06-Sep-2026)",
-        "disclaimer": "Mandi price data represents official Agmarknet 2.0 wholesale spot reports. Quality auction premium is a modeled estimate based on trial test weight."
+        "source_citation": f"Archived Snapshot — Agmarknet 2.0 (agmarknet.gov.in, {date_d2} to {date_latest})",
+        "disclaimer": f"Static 3-day Agmarknet snapshot archive ({date_d2}–{date_latest}), not live intraday mandi prices. The +3.5% quality premium is an indicative scenario assumption."
     }
 
 @cache_agmark

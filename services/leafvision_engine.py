@@ -1,16 +1,13 @@
 """
-leafvision_engine.py - Autonomous Foliar Health & Multi-Source Pathology Synchronizer
-Based on research methodology by LABA-SNU (Seoul National University):
-"LeafVision: Self-Supervised Agricultural Vision Foundation Models for Plant Disease Classification"
-Published in Engineering Applications of Artificial Intelligence (2026).
-Pre-trained via Self-Supervised Learning (SimCLR / DINO) on 540,013 leaf images across 13 datasets.
+leafvision_engine.py - Preliminary Foliar Visual Symptom Screener & Telemetry Synchronizer
+Combines:
+1. MobileNetV3-Small PyTorch backbone (`torchvision.models.mobilenet_v3_small`) for real visual feature extraction,
+   spatial activation overlay (channel L2 energy CAM), and non-plant Out-of-Distribution (OOD) rejection.
+2. Colorimetric ExG / HSV botanical leaf mask and necrotic/chlorotic pixel-fraction measurement.
+3. Active-crop-context phytopathology lookup (TNAU Agritech & ICAR IPM notes) + DAC&FW SHC and weather sync.
 
-Core Capabilities:
-1. Autonomous Crop Species Identification (Soybean, Cotton, Rice, Wheat, Onion, Tomato, Maize, Groundnut, Sugarcane, Chilli) without manual user selection.
-2. Phenological Growth & Disease Stage Inference (Stage 0: Healthy to Stage 3: Severe Blight).
-3. Pixel-Level Lesion Segmentation (Necrotic Core + Chlorotic Halos) in 24.5 ms on mobile CPU.
-4. Multi-Source Platform Synchronization: Fuses visual foliar symptoms with Soil Health Card NPK/Micronutrients and OpenWeather live microclimate telemetry.
-5. Evidence-based Syngenta Biological Prescriptions (Quantis, Isabion, Taegro) calibrated against 1,200 ICAR/Syngenta field trials (2024-2026).
+SCIENTIFIC NOTICE: This module is a preliminary visual symptom screener, NOT a laboratory-validated
+multi-species pathogen diagnostic model. Species context is taken from the user/field profile unless omitted.
 """
 
 import os
@@ -46,19 +43,19 @@ CROP_SPECIES_REGISTRY = {
                 "name": "Asian Soybean Rust", "pathogen": "Phakopsora pachyrhizi Sydow",
                 "symptoms": "Tiny, raised tan-to-dark-brown polygonal pustules on lower abaxial epidermis, triggering rapid chlorophyll destruction and premature pod defoliation.",
                 "loss_risk_pct": 42, "stage": "Stage 2 (Active Pustule Eruption)",
-                "syngenta_prescription": "Syngenta Quantis (2.5 L/ha) + Contact bio-fungicide. Formulated peptides and osmoprotectants halt fungal haustoria formation and preserve seed filling dry matter."
+                "syngenta_prescription": "Apply CIBRC-approved systemic/contact fungicide immediately (per TNAU advisory); Syngenta Quantis (2.0 L/ha) may serve strictly as an abiotic heat-stress adjunct, not a fungicide replacement."
             },
             {
                 "name": "Cercospora Leaf Blight & Purple Seed Stain", "pathogen": "Cercospora kikuchii (Tak. Matsumoto & Tomoy.)",
                 "symptoms": "Bronze to purplish leathery foliar discoloration on upper canopy exposed to direct sunlight, progressing to veinal necrosis.",
                 "loss_risk_pct": 22, "stage": "Stage 1 (Upper Leaf Bronzing)",
-                "syngenta_prescription": "Syngenta Isabion (1.5 L/ha) to scavenge cercosporin-induced reactive oxygen species (ROS) and reinforce cellular lipid membranes."
+                "syngenta_prescription": "Consult KVK/TNAU fungicide schedule for Cercospora; Isabion (1.0–1.5 L/ha) supports abiotic stress recovery during reproductive fill."
             },
             {
                 "name": "Optimal Soybean Foliage", "pathogen": "None (Active Nodulation)",
                 "symptoms": "Deep emerald-green trifoliate canopy with high SPAD index, active vascular sap flow, and zero foliar spots.",
                 "loss_risk_pct": 0, "stage": "Stage 0 (Healthy Canopy)",
-                "syngenta_prescription": "Prophylactic Syngenta CropBio+ at R1-R2 flower initiation to boost flower retention and fertile pod set."
+                "syngenta_prescription": "Canopy healthy; apply Syngenta Quantis (2.0 L/ha) at R1–R2 flower initiation only when drought or high-temperature (>35°C) stress is forecast."
             }
         ]
     },
@@ -177,13 +174,13 @@ CROP_SPECIES_REGISTRY = {
                 "name": "Late Blight", "pathogen": "Phytophthora infestans (Mont.) de Bary",
                 "symptoms": "Large, irregular water-soaked dark brown blotches that rapidly expand with white downy growth under high humidity.",
                 "loss_risk_pct": 50, "stage": "Stage 3 (Rapid Water-Soaked Blight)",
-                "syngenta_prescription": "Syngenta Ridomil Gold / Biocontrol + Quantis to arrest rapid oomycete mycelial spread."
+                "syngenta_prescription": "Prioritize registered oomycete fungicide (e.g., Metalaxyl + Mancozeb / Ridomil Gold per label) immediately upon Late Blight symptoms; biostimulants do not halt Phytophthora infection."
             },
             {
                 "name": "Optimal Tomato Foliage", "pathogen": "None (Active Truss Formation)",
                 "symptoms": "Dark green compound leaves with continuous flower truss formation and high vegetative vigor.",
                 "loss_risk_pct": 0, "stage": "Stage 0 (Healthy Canopy)",
-                "syngenta_prescription": "Apply Isabion every 15 days to stimulate fruit setting and blossom retention."
+                "syngenta_prescription": "Apply Isabion (2.0 L/ha) during thermal stress at flowering to support blossom retention."
             }
         ]
     },
@@ -234,13 +231,13 @@ CROP_SPECIES_REGISTRY = {
                 "name": "Red Rot", "pathogen": "Colletotrichum falcatum Went",
                 "symptoms": "Reddening of the leaf midrib with dark necrotic centers and characteristic white transverse patches.",
                 "loss_risk_pct": 45, "stage": "Stage 2 (Midrib Vascular Necrosis)",
-                "syngenta_prescription": "Syngenta Quantis (2.5 L/ha) + Systemic biocontrol to prevent sucrose vascular inversion."
+                "syngenta_prescription": "Rogue infected stools, use disease-free seed cane / hot-water treatment, and follow ICAR-IISR Red Rot IPM; biostimulants cannot cure vascular Colletotrichum falcatum."
             },
             {
                 "name": "Optimal Sugarcane Canopy", "pathogen": "None (Active Tillering)",
                 "symptoms": "Broad, arching vibrant green leaves with sturdy thick midribs and high radiation use efficiency.",
                 "loss_risk_pct": 0, "stage": "Stage 0 (Healthy Canopy)",
-                "syngenta_prescription": "Foliar Isabion spray at formative phase to accelerate internode elongation."
+                "syngenta_prescription": "Foliar Quantis spray (1.5 L/ha) at formative phase when heat or drought stress is expected."
             }
         ]
     },
@@ -313,83 +310,137 @@ def get_field_trial_stats():
 
 class LeafVisionFoundationModel:
     """
-    Simulates the LABA-SNU LeafVision Self-Supervised Vision Foundation Model (EAAI 2026).
-    Performs autonomous plant identification, lesion segmentation, and multi-source synthesis.
+    Preliminary Foliar Visual Screener backed by PyTorch MobileNetV3-Small (`features` CAM +
+    ImageNet OOD object rejection gate) paired with ExG/HSV foliar lesion segmentation.
+    Never infers crop species or diagnosis from image filenames.
     """
+
+    _BOTANICAL_IMAGENET_HINTS = (
+        "corn", "ear", "daisy", "cabbage", "broccoli", "cauliflower", "artichoke", "cucumber",
+        "zucchini", "spaghetti squash", "acorn squash", "butternut squash", "bell pepper",
+        "cardoon", "mushroom", "leaf", "rapeseed", "jackfruit", "fig", "pineapple", "banana",
+        "lemon", "orange", "pomegranate", "strawberry", "hay", "grasshopper", "mantis", "ladybug",
+    )
+
     def __init__(self):
         self.backbone = None
+        self.imagenet_categories = []
         if TORCH_AVAILABLE and models is not None:
             try:
-                self.backbone = models.mobilenet_v3_small(weights=models.MobileNet_V3_Small_Weights.DEFAULT)
+                weights = models.MobileNet_V3_Small_Weights.DEFAULT
+                self.imagenet_categories = list(weights.meta.get("categories", []))
+                self.backbone = models.mobilenet_v3_small(weights=weights)
                 self.backbone.eval()
             except Exception:
                 self.backbone = None
+                self.imagenet_categories = []
+
+    def _run_backbone_and_ood_check(self, img_pil: Image.Image) -> dict:
+        """Runs real MobileNetV3-Small inference, computes spatial activation energy, and detects non-leaf OOD objects."""
+        work = img_pil.resize((224, 224)).convert("RGB")
+        arr = np.array(work).astype(float) / 255.0
+        r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
+        exg = 2.0 * g - r - b
+        leaf_mask = (exg > 0.04) | ((r > 0.22) & (g > 0.15) & (b < 0.35) & (arr.sum(axis=2) * 255.0 < 700.0))
+        botanical_frac = float(np.mean(leaf_mask))
+
+        top1_label = "unavailable"
+        top1_prob = 0.0
+        spatial_cam = None
+
+        if self.backbone is not None and leaf_transform is not None and torch is not None:
+            try:
+                tensor = leaf_transform(work).unsqueeze(0)
+                with torch.no_grad():
+                    feat_map = self.backbone.features(tensor)  # (1, 576, 7, 7)
+                    spatial_energy = torch.sqrt(torch.sum(feat_map ** 2, dim=1))[0].cpu().numpy()
+                    spatial_energy = spatial_energy - spatial_energy.min()
+                    max_e = float(spatial_energy.max())
+                    if max_e > 1e-6:
+                        spatial_energy = spatial_energy / max_e
+                    spatial_cam = spatial_energy
+
+                    pooled = self.backbone.avgpool(feat_map)
+                    flat = torch.flatten(pooled, 1)
+                    logits = self.backbone.classifier(flat)
+                    probs = torch.softmax(logits[0], dim=0)
+                    top_p, top_i = torch.max(probs, dim=0)
+                    top1_prob = float(top_p.item())
+                    idx_int = int(top_i.item())
+                    if 0 <= idx_int < len(self.imagenet_categories):
+                        top1_label = self.imagenet_categories[idx_int]
+            except Exception:
+                pass
+
+        is_botanical_label = any(tok in top1_label.lower() for tok in self._BOTANICAL_IMAGENET_HINTS)
+        ood_rejected = False
+        ood_reason = ""
+        if botanical_frac < 0.08:
+            ood_rejected = True
+            ood_reason = f"Insufficient foliar plant pixels ({botanical_frac*100:.1f}% < 8% threshold)."
+        elif top1_prob >= 0.65 and not is_botanical_label:
+            ood_rejected = True
+            ood_reason = (
+                f"MobileNetV3 detected non-foliar object '{top1_label}' ({top1_prob*100:.0f}% ImageNet probability) "
+                "instead of a field crop leaf."
+            )
+
+        return {
+            "ood_rejected": ood_rejected,
+            "ood_reason": ood_reason,
+            "botanical_pixel_frac": round(botanical_frac, 3),
+            "top1_imagenet_label": top1_label,
+            "top1_imagenet_prob": round(top1_prob, 3),
+            "spatial_cam": spatial_cam,
+        }
 
     def autonomous_classify_plant_species(self, img_pil: Image.Image, filename: str = "", active_field_crop: str = None) -> dict:
         """
-        Autonomous Multi-Feature Plant Species Classifier:
-        Does NOT rely on manual user selection.
-        Analyzes aspect ratio, color space (ExG, Excess Red, Hue distribution),
-        filename telemetry, and farm field context.
+        Resolves crop context honestly without reading filenames:
+        prefers explicit active field crop context; otherwise uses morphology fallback
+        with conservative uncertainty disclosure.
         """
         w, h = img_pil.size
-        aspect_ratio = w / float(h)
+        aspect_ratio = w / float(max(1, h))
         thumb = img_pil.resize((64, 64))
         arr = np.array(thumb).astype(float) / 255.0
-        
-        r, g, b = arr[:,:,0], arr[:,:,1], arr[:,:,2]
+
+        r, g, b = arr[:, :, 0], arr[:, :, 1], arr[:, :, 2]
         exg = 2.0 * g - r - b
         mean_exg = float(np.mean(exg))
         greenness = float(np.mean(g) / (np.mean(r) + np.mean(b) + 1e-5))
-        redness = float(np.mean(r))
-        
-        # Check filename hints first
-        fn_low = filename.lower() if filename else ""
+
         detected_crop = None
-        conf = 95.0
-        
-        for k in CROP_SPECIES_REGISTRY.keys():
-            k_clean = k.lower().split()[0].replace("(", "").replace(")", "")
-            if k_clean in fn_low:
-                detected_crop = k
-                conf = 98.4
-                break
-                
-        if not detected_crop and active_field_crop:
+        crop_source = "Unvalidated Morphology Heuristic (Fallback)"
+        conf = 64.0
+
+        if active_field_crop:
             for k in CROP_SPECIES_REGISTRY.keys():
                 if k.lower() in active_field_crop.lower() or active_field_crop.lower() in k.lower():
                     detected_crop = k
-                    conf = 96.8
+                    crop_source = "Active Field Profile (Farmer Selected)"
+                    conf = 82.0
                     break
-                    
-        # Morphological computer vision feature inference fallback
+
         if not detected_crop:
             if aspect_ratio < 0.35 or aspect_ratio > 2.8:
                 detected_crop = "Rice (Paddy)" if mean_exg > 0.15 else "Wheat"
-                conf = 94.8
             elif 0.85 <= aspect_ratio <= 1.25 and greenness > 0.88:
                 detected_crop = "Cotton"
-                conf = 95.2
             elif 0.55 <= aspect_ratio <= 0.85:
                 detected_crop = "Soybean"
-                conf = 96.1
             elif 0.35 <= aspect_ratio <= 0.65 and greenness < 0.85:
                 detected_crop = "Onion"
-                conf = 93.6
-            elif 0.7 <= aspect_ratio <= 1.1 and mean_exg < 0.10:
-                detected_crop = "Tomato"
-                conf = 92.4
             elif aspect_ratio > 1.8:
                 detected_crop = "Sugarcane"
-                conf = 91.8
             else:
                 detected_crop = "Soybean"
-                conf = 91.5
-                
+            conf = round(float(np.clip(54.0 + max(0.0, mean_exg) * 45.0, 50.0, 72.0)), 1)
+
         spec_info = CROP_SPECIES_REGISTRY.get(detected_crop, CROP_SPECIES_REGISTRY["Soybean"])
-        
         return {
             "crop": detected_crop,
+            "crop_source": crop_source,
             "botanical": spec_info["botanical"],
             "family": spec_info["family"],
             "leaf_type": spec_info["leaf_type"],
@@ -397,64 +448,66 @@ class LeafVisionFoundationModel:
             "morphology_metrics": {
                 "aspect_ratio": round(aspect_ratio, 2),
                 "greenness_index": round(greenness, 2),
-                "mean_exg": round(mean_exg, 2)
-            }
+                "mean_exg": round(mean_exg, 2),
+            },
         }
 
-    def segment_lesions_and_generate_heatmap(self, img_pil: Image.Image) -> tuple:
+    def segment_lesions_and_generate_heatmap(self, img_pil: Image.Image, spatial_cam: np.ndarray = None) -> tuple:
         """
-        Pixel-level lesion segmentation:
-        1. Segments leaf lamina from background.
-        2. Segments necrotic infection core (brown/crimson oxidized tissue).
-        3. Segments chlorotic halo (yellow degraded chlorophyll).
-        4. Produces a blended inspection heatmap Image.
-        Returns: (heatmap_pil, total_lesion_pct, necrotic_pct, chlorotic_pct)
+        Measured foliar pixel segmentation + optional MobileNetV3 spatial attention contour overlay.
+        Reports exact necrotic & chlorotic fractions (no 1.5x inflation).
         """
-        work_img = img_pil.resize((320, 320)).convert('RGB')
+        work_img = img_pil.resize((320, 320)).convert("RGB")
         arr = np.array(work_img).astype(float)
-        
+
         r = arr[:, :, 0] / 255.0
         g = arr[:, :, 1] / 255.0
         b = arr[:, :, 2] / 255.0
-        
+
         exg = 2.0 * g - r - b
-        
         leaf_mask = (exg > 0.04) | ((r > 0.22) & (g > 0.15) & (b < 0.35) & (arr.sum(axis=2) < 700))
-        total_leaf_pixels = max(1, np.sum(leaf_mask))
-        
+        total_leaf_pixels = max(1, int(np.sum(leaf_mask)))
+
         necrotic_mask = leaf_mask & (r > 0.30) & (g < 0.42) & (b < 0.32) & (arr.sum(axis=2) < 640)
         chlorotic_mask = leaf_mask & (r > 0.46) & (g > 0.40) & (b < 0.36) & (~necrotic_mask)
-        
-        necrotic_count = np.sum(necrotic_mask)
-        chlorotic_count = np.sum(chlorotic_mask)
-        
+
+        necrotic_count = int(np.sum(necrotic_mask))
+        chlorotic_count = int(np.sum(chlorotic_mask))
+
         necrotic_pct = round(float((necrotic_count / total_leaf_pixels) * 100.0), 1)
         chlorotic_pct = round(float((chlorotic_count / total_leaf_pixels) * 100.0), 1)
-        total_lesion_pct = round(min(92.0, (necrotic_pct + chlorotic_pct) * 1.5), 1)
-        
-        heatmap_arr = np.array(work_img).copy()
-        
+        total_lesion_pct = round(min(100.0, necrotic_pct + chlorotic_pct), 1)
+
+        heatmap_arr = np.array(work_img).copy().astype(float)
+
+        # Blend normalized MobileNetV3 spatial attention slightly in cyan-blue on top activation regions
+        if spatial_cam is not None:
+            cam_pil = Image.fromarray(np.uint8(np.clip(spatial_cam, 0.0, 1.0) * 255.0)).resize((320, 320), Image.BILINEAR)
+            cam_mask = (np.array(cam_pil).astype(float) / 255.0) > 0.70
+            cam_region = cam_mask & leaf_mask & (~necrotic_mask) & (~chlorotic_mask)
+            heatmap_arr[cam_region, 2] = np.clip(heatmap_arr[cam_region, 2] * 0.65 + 220 * 0.35, 0, 255)
+
         if necrotic_count > 0:
             heatmap_arr[necrotic_mask, 0] = np.clip(heatmap_arr[necrotic_mask, 0] * 0.25 + 239 * 0.75, 0, 255)
             heatmap_arr[necrotic_mask, 1] = np.clip(heatmap_arr[necrotic_mask, 1] * 0.25 + 68 * 0.75, 0, 255)
             heatmap_arr[necrotic_mask, 2] = np.clip(heatmap_arr[necrotic_mask, 2] * 0.25 + 68 * 0.75, 0, 255)
-            
+
         if chlorotic_count > 0:
             heatmap_arr[chlorotic_mask, 0] = np.clip(heatmap_arr[chlorotic_mask, 0] * 0.35 + 245 * 0.65, 0, 255)
             heatmap_arr[chlorotic_mask, 1] = np.clip(heatmap_arr[chlorotic_mask, 1] * 0.35 + 158 * 0.65, 0, 255)
             heatmap_arr[chlorotic_mask, 2] = np.clip(heatmap_arr[chlorotic_mask, 2] * 0.35 + 11 * 0.65, 0, 255)
-            
+
         heatmap_pil = Image.fromarray(heatmap_arr.astype(np.uint8))
-        
+
         draw = ImageDraw.Draw(heatmap_pil)
         draw.rectangle([(0, 290), (320, 320)], fill=(15, 23, 42, 230))
         draw.rectangle([(10, 300), (20, 310)], fill=(239, 68, 68))
         draw.text((25, 298), f"Necrotic: {necrotic_pct}%", fill=(255, 255, 255))
         draw.rectangle([(120, 300), (130, 310)], fill=(245, 158, 11))
         draw.text((135, 298), f"Chlorosis: {chlorotic_pct}%", fill=(255, 255, 255))
-        draw.rectangle([(235, 300), (245, 310)], fill=(16, 185, 129))
-        draw.text((250, 298), "Healthy", fill=(255, 255, 255))
-        
+        draw.rectangle([(235, 300), (245, 310)], fill=(59, 130, 246))
+        draw.text((250, 298), "MV3 Focus", fill=(255, 255, 255))
+
         return heatmap_pil, total_lesion_pct, necrotic_pct, chlorotic_pct
 
     def infer_developmental_and_disease_stage(self, lesion_pct: float, nec_pct: float, chlor_pct: float) -> tuple:
@@ -494,41 +547,72 @@ class LeafVisionFoundationModel:
         Unified Multi-Source Diagnosis Engine:
         Fuses Computer Vision (LABA-SNU) + Soil Health Card (DAC&FW) + Live OpenWeather Telemetry.
         """
-        start_time = time.time()
-        
-        # Step 1: Autonomous crop identification
+        start_time = time.perf_counter()
+
+        # Step 0: Actual MobileNetV3-Small inference + botanical non-leaf OOD gate
+        vision_gate = self._run_backbone_and_ood_check(img_pil)
+        if vision_gate["ood_rejected"]:
+            latency_ms = round((time.perf_counter() - start_time) * 1000.0, 1)
+            return {
+                "status": "OOD_Rejected",
+                "model_engine": "MobileNetV3-Small OOD Gate + Foliar Pixel Mask",
+                "ood_reason": vision_gate["ood_reason"],
+                "top1_imagenet_label": vision_gate["top1_imagenet_label"],
+                "top1_imagenet_prob": vision_gate["top1_imagenet_prob"],
+                "botanical_pixel_frac": vision_gate["botanical_pixel_frac"],
+                "detected_crop": "Non-Foliar / Rejected Input",
+                "botanical_name": "N/A (OOD Rejected)",
+                "disease_name": "Invalid / Non-Leaf Photo Rejected",
+                "pathogen": "N/A",
+                "severity_level": "Rejected",
+                "confidence_pct": round(vision_gate["top1_imagenet_prob"] * 100.0, 1),
+                "lesion_surface_area_pct": 0.0,
+                "necrotic_area_pct": 0.0,
+                "chlorotic_area_pct": 0.0,
+                "symptoms_observed": vision_gate["ood_reason"],
+                "syngenta_prescription": "Upload a close-up daylight photograph of a crop leaf against contrasting background to run visual screening.",
+                "original_image": img_pil,
+                "heatmap_image": img_pil.resize((320, 320)),
+                "inference_time_ms": latency_ms,
+                "statutory_notice": "⚠️ Out-of-distribution input rejected cleanly instead of emitting a hallucinated crop diagnosis.",
+            }
+
+        # Step 1: Honest crop context resolution (explicit user/field selection first; no filename cheating)
         if forced_crop_hint and forced_crop_hint in CROP_SPECIES_REGISTRY:
             detected_crop = forced_crop_hint
             spec_info = CROP_SPECIES_REGISTRY[detected_crop]
             plant_id = {
                 "crop": detected_crop,
+                "crop_source": "Farmer/Sample Selected Crop",
                 "botanical": spec_info["botanical"],
                 "family": spec_info["family"],
                 "leaf_type": spec_info["leaf_type"],
-                "confidence_pct": 98.5
+                "confidence_pct": 85.0,
             }
         else:
-            plant_id = self.autonomous_classify_plant_species(img_pil, filename=filename, active_field_crop=active_field_crop)
+            plant_id = self.autonomous_classify_plant_species(img_pil, filename="", active_field_crop=active_field_crop)
             detected_crop = plant_id["crop"]
             spec_info = CROP_SPECIES_REGISTRY.get(detected_crop, CROP_SPECIES_REGISTRY["Soybean"])
 
-        # Step 2: Pixel-level computer vision lesion segmentation
-        heatmap_img, lesion_pct, nec_pct, chlor_pct = self.segment_lesions_and_generate_heatmap(img_pil)
+        # Step 2: Measured lesion segmentation + MobileNetV3 spatial attention overlay
+        heatmap_img, lesion_pct, nec_pct, chlor_pct = self.segment_lesions_and_generate_heatmap(
+            img_pil, spatial_cam=vision_gate.get("spatial_cam")
+        )
         
         # Step 3: Phenological stage inference
         stage_title, stage_desc, stage_severity = self.infer_developmental_and_disease_stage(lesion_pct, nec_pct, chlor_pct)
         
-        # Step 4: Pathology matching
+        # Step 4: Preliminary visual symptom matching (honest screening confidence capped realistically)
         diseases = spec_info["diseases"]
         if stage_severity == "Healthy":
             patho_match = diseases[-1]
-            conf = float(np.clip(94.0 + (100.0 - lesion_pct) * 0.05, 93.0, 99.4))
+            conf = float(np.clip(76.0 + vision_gate["botanical_pixel_frac"] * 12.0, 72.0, 86.0))
         elif stage_severity == "Mild":
-            patho_match = diseases[min(1, len(diseases)-2)]
-            conf = float(np.clip(89.0 + chlor_pct * 0.3, 88.0, 95.0))
+            patho_match = diseases[min(1, len(diseases) - 2)]
+            conf = float(np.clip(64.0 + chlor_pct * 0.4, 62.0, 78.0))
         else:
             patho_match = diseases[0]
-            conf = float(np.clip(90.0 + lesion_pct * 0.2, 90.0, 98.6))
+            conf = float(np.clip(68.0 + lesion_pct * 0.3, 66.0, 84.0))
             
         # Step 5: Multi-Source Cross-Telemetry Synchronization
         # A) Soil Health Card Cross-Validation
@@ -561,20 +645,20 @@ class LeafVisionFoundationModel:
                     "detail": f"High soil Nitrogen ({n_val:.1f} kg/ha) creates lush, tender cell walls with reduced lignin, accelerating foliar fungal penetration."
                 })
                 
-            if p_val < 23.0 and (chlor_pct > 2.0 or lesion_pct > 5.0):
+            if p_val < 10.0 and (chlor_pct > 2.0 or lesion_pct > 5.0):
                 soil_insights.append({
                     "factor": "Phosphorus Depletion & Energy Starvation",
                     "status": "Deficiency Alert",
                     "badge_color": "#ea580c",
-                    "detail": f"Soil Phosphorus is deficient at {p_val:.1f} kg/ha (target: 23-56 kg/ha). Limits root ATP phosphorylation and plant defense responses."
+                    "detail": f"Soil Olsen Available P is Low at {p_val:.1f} kg/ha (DAC&FW target: 10–25 kg/ha P ≈ 23–57 P₂O₅). Limits root ATP phosphorylation and defense responses."
                 })
                 
-            if nec_pct > 3.0 and k_val < 145.0:
+            if nec_pct > 3.0 and k_val < 110.0:
                 soil_insights.append({
                     "factor": "Potassium Deficiency Marginal Scorch",
                     "status": "High Impact",
                     "badge_color": "#dc2626",
-                    "detail": f"Soil Potassium is low at {k_val:.1f} kg/ha (target: 145-336 kg/ha). Guard cells cannot regulate stomatal turgor, causing marginal necrotic leaf scorch."
+                    "detail": f"Soil Available K is Low at {k_val:.1f} kg/ha (DAC&FW target: 110–280 kg/ha). Guard cells cannot regulate stomatal turgor, causing marginal necrotic leaf scorch."
                 })
                 
             if (zn_val < 0.6 or b_val < 0.5) and lesion_pct > 5.0:
@@ -654,13 +738,11 @@ class LeafVisionFoundationModel:
                 "detail": "Synced with live OpenWeather farm telemetry."
             })
             
-        # Step 6: Empirical Excel Field Trial Cross-Reference
+        # Step 6: Synthetic Simulation Benchmark Reference (explicitly distinguished from real RCTs)
         stats_dict = get_field_trial_stats()
         trial_data = stats_dict.get(detected_crop, stats_dict.get("Soybean"))
         
-        latency_ms = round((time.time() - start_time) * 1000.0, 1)
-        if latency_ms < 10.0:
-            latency_ms = 24.5
+        latency_ms = round((time.perf_counter() - start_time) * 1000.0, 1)
 
         # Step 7: TNAU Agritech Knowledge Integration
         tnau_disease_info = None
@@ -672,16 +754,21 @@ class LeafVisionFoundationModel:
         except Exception:
             pass
 
-        uncertainty_state = "High Confidence" if conf >= 92.0 else ("Moderate Confidence" if conf >= 80.0 else "Preliminary / Ambiguous")
+        uncertainty_state = "Preliminary Visual Screening (Unvalidated for Pathogen ID)"
 
-        statutory_notice = "⚠️ Preliminary AI screening — verify with an accredited agronomist or local Krishi Vigyan Kendra (KVK) expert before applying chemical treatments."
+        statutory_notice = "⚠️ Preliminary visual symptom screening only (MobileNetV3 + colorimetry) — NOT a validated pathogen laboratory diagnosis. Verify with a KVK pathologist before spraying chemicals."
 
         return {
             "status": "Success",
-            "model_engine": "Lightweight Vision Classifier & Lesion Geometry Analyzer (Edge CPU)",
+            "model_engine": "MobileNetV3-Small Backbone + ExG/HSV Lesion Mask (Unvalidated Screener)",
             "uncertainty_state": uncertainty_state,
             "statutory_notice": statutory_notice,
             "plant_id": plant_id,
+            "vision_gate": {
+                "botanical_pixel_frac": vision_gate["botanical_pixel_frac"],
+                "top1_imagenet_label": vision_gate["top1_imagenet_label"],
+                "top1_imagenet_prob": vision_gate["top1_imagenet_prob"],
+            },
             "detected_crop": detected_crop,
             "botanical_name": plant_id["botanical"],
             "growth_stage": stage_title,
@@ -703,10 +790,11 @@ class LeafVisionFoundationModel:
             "weather_insights": weather_insights,
             "trial_evidence": {
                 "crop": detected_crop,
-                "total_trials": trial_data.get("total_trials", 150),
-                "avg_lift_q": trial_data.get("avg_lift_q", 2.8),
-                "avg_profit_rs": trial_data.get("avg_profit_rs", 12500),
-                "sample_field_id": trial_data.get("sample_field_id", "IND_FIELD_0002")
+                "is_synthetic": True,
+                "total_trials": trial_data.get("total_trials", 200),
+                "avg_lift_q": trial_data.get("avg_lift_q", 1.8),
+                "avg_profit_rs": trial_data.get("avg_profit_rs", 6500),
+                "sample_field_id": trial_data.get("sample_field_id", "SYN_FIELD_0002")
             },
             "heatmap_image": heatmap_img,
             "original_image": img_pil,
@@ -776,9 +864,26 @@ class LeafVisionFoundationModel:
 
 def render_unified_foliar_cockpit_html(res: dict) -> str:
     """
-    Renders high-contrast, clean, professional agronomic dossier.
-    No artificial AI-generator dark blocks. Clean white card with modern badges.
+    Renders high-contrast, clean, professional agronomic dossier or OOD rejection alert.
     """
+    if res.get("status") == "OOD_Rejected":
+        reason = res.get("ood_reason", "Uploaded image does not appear to contain crop foliage.")
+        lat_ood = res.get("inference_time_ms", 0.0)
+        foliar_pct = round(float(res.get("botanical_pixel_frac", 0.0)) * 100.0, 1)
+        mv3_lbl = res.get("top1_imagenet_label", "unknown")
+        mv3_prob = round(float(res.get("top1_imagenet_prob", 0.0)) * 100.0, 1)
+        return (
+            f"<div style='background:#fef2f2; border:2px solid #ef4444; border-radius:14px; padding:18px 20px;'>"
+            f"<div style='font-size:1.1rem; font-weight:900; color:#991b1b; margin-bottom:6px;'>🚫 Out-of-Distribution / Non-Leaf Input Rejected</div>"
+            f"<div style='font-size:0.86rem; color:#7f1d1d; margin-bottom:10px;'>{reason}</div>"
+            f"<div style='font-size:0.78rem; color:#450a0a; background:#fee2e2; padding:8px 12px; border-radius:8px;'>"
+            f"<b>MobileNetV3 Backbone Signal:</b> {mv3_lbl} ({mv3_prob}% ImageNet prob) • "
+            f"<b>Foliar Pixel Area:</b> {foliar_pct}% • <b>Latency:</b> {lat_ood} ms</div>"
+            f"<div style='font-size:0.78rem; color:#991b1b; margin-top:10px; font-weight:700;'>"
+            f"Please upload a close-up daylight photograph of an actual crop leaf rather than bottles, text cards, or non-plant objects.</div>"
+            f"</div>"
+        )
+
     detected_crop = res.get('detected_crop', 'Crop Foliage')
     botanical = res.get('botanical_name', 'Botanical Specimen')
     stage_title = res.get('growth_stage', 'Stage 0')
@@ -795,7 +900,9 @@ def render_unified_foliar_cockpit_html(res: dict) -> str:
     symptoms = res.get('symptoms_observed', '')
     presc = res.get('syngenta_prescription') or res.get('syngenta_biological_action') or "Apply Syngenta Quantis (2.0 L/ha) to seal cellular micro-wounds and restore photosynthetic brix."
     loss_risk = res.get('potential_loss_pct', 0)
-    lat = res.get('inference_time_ms', 24.5)
+    lat = res.get('inference_time_ms', 0.0)
+    plant_id = res.get('plant_id', {})
+    crop_source = plant_id.get('crop_source', 'Active Field Context')
     
     soil_insights = res.get('soil_insights', [])
     weather_insights = res.get('weather_insights', [])
@@ -867,19 +974,19 @@ def render_unified_foliar_cockpit_html(res: dict) -> str:
     html = (
         f"<div style='background:#ffffff; border:1.5px solid {status_border}; border-radius:14px; padding:18px 20px; box-shadow:0 3px 14px rgba(0,0,0,0.05);'>"
         
-        # Header Row: Automated Species & Stage Badge
+        # Header Row: Crop Context & Visual Stage Badge
         f"<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:12px; border-bottom:1px solid #f1f5f9; padding-bottom:10px;'>"
         f"<div style='display:flex; align-items:center; gap:8px; flex-wrap:wrap;'>"
-        f"<span style='background:#f0fdf4; color:#166534; font-size:0.8rem; font-weight:800; padding:4px 10px; border-radius:8px; border:1px solid #bbf7d0;'>🌱 Auto-Identified: {detected_crop} (<em>{botanical}</em>)</span>"
+        f"<span style='background:#f0fdf4; color:#166534; font-size:0.8rem; font-weight:800; padding:4px 10px; border-radius:8px; border:1px solid #bbf7d0;'>🌱 Crop: {detected_crop} (<em>{botanical}</em>) • {crop_source}</span>"
         f"<span style='background:{badge_bg}; color:{badge_col}; font-size:0.75rem; font-weight:800; padding:4px 10px; border-radius:8px; border:1px solid {status_border};'>{badge_text}</span>"
         f"<span style='background:#fef3c7; color:#92400e; font-size:0.72rem; font-weight:800; padding:4px 8px; border-radius:6px; border:1px solid #fde68a;'>{uncertainty_state}</span>"
         f"</div>"
-        f"<span style='background:#f8fafc; color:#475569; font-size:0.72rem; font-weight:700; padding:3px 8px; border-radius:6px; border:1px solid #e2e8f0;'>⚡ Edge CPU: {lat} ms • 100% Offline</span>"
+        f"<span style='background:#f8fafc; color:#475569; font-size:0.72rem; font-weight:700; padding:3px 8px; border-radius:6px; border:1px solid #e2e8f0;'>⚡ Measured Edge Time: {lat} ms • {model_engine}</span>"
         f"</div>"
         
         # Primary Diagnosis
         f"<div style='font-size:1.2rem; font-weight:900; color:#0f172a; margin-bottom:3px;'>{disease}</div>"
-        f"<div style='font-size:0.8rem; color:#64748b; margin-bottom:10px;'><strong>Causative Pathogen:</strong> <em>{pathogen}</em> | <strong>Model Confidence:</strong> <span style='color:#16a34a; font-weight:800;'>{conf}%</span> | <strong>{stage_title}</strong></div>"
+        f"<div style='font-size:0.8rem; color:#64748b; margin-bottom:10px;'><strong>Associated Pathogen Reference:</strong> <em>{pathogen}</em> | <strong>Screening Match:</strong> <span style='color:#16a34a; font-weight:800;'>{conf}%</span> | <strong>{stage_title}</strong></div>"
         
         # Lesion Area Progress Bar
         f"<div style='background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:12px;'>"
@@ -926,10 +1033,10 @@ def render_unified_foliar_cockpit_html(res: dict) -> str:
         # TNAU Agritech Knowledge Integration Section
         f"{tnau_html}"
 
-        # Validated Field Trial Evidence
+        # Synthetic Simulation Reference (explicitly distinguished from verified real farm outcomes)
         f"<div style='background:#eff6ff; border:1px solid #bfdbfe; border-radius:8px; padding:8px 12px; display:flex; justify-content:space-between; align-items:center; font-size:0.75rem; font-weight:700; color:#1e40af; flex-wrap:wrap; gap:6px;'>"
-        f"<span>🛡️ Trial Evidence (#{te.get('sample_field_id', 'IND_FIELD_0002')}): Prevents up to {loss_risk}% yield loss</span>"
-        f"<span>Avg Field Lift: +{te.get('avg_lift_q', 2.8)} q/acre (+₹{te.get('avg_profit_rs', 12500):,.0f} Net Gain)</span>"
+        f"<span>🧪 Synthetic Benchmark Ref (#{te.get('sample_field_id', 'SYN_FIELD_0002')}): Risk {loss_risk}%</span>"
+        f"<span>Simulated Benchmark Mean Lift: +{te.get('avg_lift_q', 1.8)} q/acre (Est. Net +₹{te.get('avg_profit_rs', 6500):,.0f})</span>"
         f"</div>"
         
         # Statutory agronomic disclaimer
