@@ -13,6 +13,9 @@ venv/
 .venv/
 assets/biologicals_raw/
 data/all_biological_texts.txt
+data/processed/
+data/training/
+data/metadata/
 
 .trae/
 _test_*.py

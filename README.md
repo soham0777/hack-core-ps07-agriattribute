@@ -1,212 +1,138 @@
-# AgriAttribute
+# AgriAttribute AI — Causal Agronomic Decision & Yield Attribution Platform
 
-> **Biological Yield Attribution & Farmer Decision Platform**  
-> Built for **Syngenta Biologicals & ANNAM.AI — Hack Core 2026** (Problem Statement 07)  
-> **Team:** Team 15 BHOOMI  
-> **Members:** Soham Kadu ([@soham0777](https://github.com/soham0777)), Bhakti Ajay Kadam ([@Bhakti2709](https://github.com/Bhakti2709)), Singireddy Prabhumitrareddy ([@prabhumitra123-debug](https://github.com/prabhumitra123-debug))  
-> **Target Organization:** [annam-iitrpr](https://github.com/annam-iitrpr)  
-> **Current Repository:** [annam-iitrpr/hack-core-ps07-agriattribute](https://github.com/annam-iitrpr/hack-core-ps07-agriattribute)  
+> **"Before you act, know why. After you act, know whether it worked."**
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=annam-iitrpr/hack-core-ps07-agriattribute&branch=main&mainModule=app.py)
+**Authoritative Fork / PR Target:** `soham0777/hack-core-ps07-agriattribute`  
+**Hack Core 2026 Problem Statement 07:** *Syngenta Biologicals × ANNAM.AI (IIT Ropar) — Team 15 BHOOMI*
+
+AgriAttribute AI is a Streamlit-based agricultural decision-support platform designed for Indian smallholder farmers across 9 regional Indian languages (`en`, `hi`, `mr`, `pa`, `te`, `gu`, `kn`, `ta`, `bn`). It combines yield modeling, counterfactual treatment-effect estimation, 12-parameter Soil Health Card diagnostics, keyless Open-Meteo agrometeorology, Leaflet weather radar, and CACP cost-of-cultivation economics while explicitly distinguishing **synthetic model benchmarks** from verified farmer field trials.
 
 ---
 
-### 🚀 Zero-Setup Live Cloud Access
-The platform is 100% cloud-ready and deployed as a stable production application. You do not need to install Python, configure environments, or run local servers:
+## Key Scientific & Engineering Principles
 
-- **Official Public Live Demo:** [https://agriattribute-ai.streamlit.app](https://agriattribute-ai.streamlit.app)
-- **Deploy Your Own Instance:** [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=annam-iitrpr/hack-core-ps07-agriattribute&branch=main&mainModule=app.py)
+1. **Strict Separation of Prediction vs. Causation**
+   - **Predictive Yield & Attribution (`RandomForestRegressor` + sequential counterfactual/TreeSHAP decomposition):** Estimates harvest yield (`q/acre`) and decomposes differences relative to crop averages.
+   - **Counterfactual Treatment Effect (`services/causal_engine.py` — `causal-aipw-v2.2`):** Uses cross-fitted **Doubly Robust (AIPW)** estimation and a **log-scale T-learner** with cluster-robust standard errors grouped by `experiment_id`, propensity overlap diagnostics (`e(x)`), **VanderWeele–Ding E-Value sensitivity analysis**, and percentile **Out-of-Distribution (OOD)** feature guards.
+2. **Scale-Aware Multi-Crop Evaluation**
+   - Pooled regression metrics across crops spanning `7.8 q/ac` (Tur) to `380 q/ac` (Sugarcane) inflate pooled $R^2$ (`0.994` even for a per-crop mean baseline!). Models in `pipeline/offline_training_pipeline.py` are benchmarked on **Mean Within-Crop Held-Out 2025 $R^2$**, 5-fold GroupKFold CV, and Leave-One-Region-Out (LORO) Spatial CV against a `Crop_Mean_Baseline` and `Log_Ridge` benchmark.
+3. **Explicit Provenance & Honest Uncertainty**
+   - `data/field_trials.csv` (`n = 2,400` rows, `1,200` paired plots across 2021–2025) is explicitly labeled **`SYNTHETIC_BENCHMARK_SIMULATION`** (`is_synthetic = True`), calibrated to public DAC&FW/ICAR/IMD/CCEA benchmarks with uncensored non-positive plot realizations retained (`178` treated plots `<= 0` difference).
+   - Static **Agmarknet 2.0** (`04–06 Sep 2026`) prices are labeled as historical snapshot archives; **LeafVision** runs PyTorch `MobileNetV3-Small` inference with a non-leaf OOD rejection gate (rejecting bottles, cards, and blank inputs) and is clearly scoped as an **unvalidated preliminary visual symptom screener**.
+4. **Security & Privacy Hardening**
+   - Zero client-side API keys embedded in browser HTML/JS (weather radar map uses keyless Open-Meteo HTTPS & RainViewer tiles).
+   - No server-side IP geolocation (`ipwhois` / HTTP `ip-api` removed).
+   - Streamlit XSRF & CORS protection enabled (`enableXsrfProtection = true`, `enableCORS = true`), escaped LLM HTML/Web Speech outputs, and CIBRC/FCO regulatory alignment (Streptocycline and unverified `CropBio+` removed).
 
-#### 🔐 Streamlit Cloud Secrets Configuration
-If deploying your own instance, add the following to your Streamlit App Advanced Settings (Secrets):
-```toml
-# AgriAttribute AI - Production Secrets
-GEMINI_API_KEY = "your_gemini_api_key_here"
-OPENWEATHER_API_KEY = "your_openweather_api_key_here"
-OPENWEATHER_MAPS_KEY = "your_openweather_api_key_here"
-SUPABASE_URL = "your_supabase_url_here"
-SUPABASE_PUB_KEY = "your_supabase_anon_key_here"
+---
+
+## System Architecture
+
+```mermaid
+flowchart TB
+    UI["Streamlit UI (`app.py`, 9 Localized Tabs x 9 Languages)"]
+    FC["Central Field Synchronizer (`services/field_context.py`)"]
+    ML["Yield Model (`models/model.pkl` - Tuned RF, `yield-ml-v2.2`)"]
+    CE["Causal Engine (`services/causal_engine.py` - Cross-Fitted AIPW + Log T-Learner)"]
+    DS["5-Scenario Decision & CACP Simulator (`decision_simulator.py`, `cost_of_cultivation_service.py`)"]
+    AG["Live Agromet & Radar (`openweather_service.py` + `interactive_map_service.py` via Open-Meteo/RainViewer)"]
+    LV["Visual Symptom Screener (`leafvision_engine.py` - MobileNetV3 OOD Gate + ExG/HSV Mask)"]
+    SOIL["Soil & Market Engines (`pricing_and_soil_engine.py`, `soil_reference_resolver.py`, `agmarknet_engine.py`)"]
+    DB["Persistence Ledger (`supabase_client.py` + `docs/supabase_schema.sql`)"]
+
+    UI --> FC
+    AG --> FC
+    SOIL --> FC
+    FC --> ML
+    FC --> CE
+    ML --> DS
+    CE --> DS
+    DS --> UI
+    LV --> UI
+    UI --> DB
 ```
-*(Note: If API keys are omitted, the platform falls back to cached telemetry without crashing.)*
-
-## The Problem We Wanted to Solve
-
-Indian farmers are increasingly adopting biological crop inputs (like Syngenta Quantis or Isabion) to combat climate stress, erratic monsoons, and extreme heatwaves. However, at harvest time, one critical question remains unanswered:
-
-> *"Did my yield improve because of the biological product I paid for, or was it just favorable monsoon rain and good soil?"*
-
-Traditional agricultural apps either give generic advice or dump raw statistical charts that make little sense to a farmer standing in a field with a budget smartphone. We built **AgriAttribute** to solve this: a fast, touch-friendly, multilingual platform that mathematically isolates the biological yield boost from weather and soil factors, connects directly with live APMC mandi prices and government MSP benchmarks, and translates complex data science into plain language and actionable rupees per acre.
 
 ---
 
-## Key Features
+## Verified Quantitative Benchmarks (`yield-ml-v2.2` & `causal-aipw-v2.2`)
 
-### 1. Today's Field Decisions & Weather
-- **Live Local Weather:** Real-time temperature, humidity, wind velocity, and cloud cover powered by OpenWeatherMap with automatic 3-key failover to prevent downtime.
-- **Spray Safety Window:** Automatically evaluates wind shear to warn farmers if spraying biologicals would cause droplet drift or if conditions are optimal (< 15 km/h).
-- **Interactive District Map:** Interactive Leaflet map showing local weather radar overlays, crop distribution, and district contingency baselines.
-- **5-Day Agro-Met Forecast:** Daily expected highs, lows, and precipitation probabilities so farmers can plan irrigation and applications in advance.
+### 1. Yield Prediction Benchmark (2021–2024 Train `n=2,038` / Held-Out 2025 Test `n=362`)
 
-### 2. Counterfactual Yield & ROI Calculator
-- **"Act vs. Do Nothing" Comparison:** Compares predicted harvest with biological treatment against an untreated control field under the exact same weather and soil conditions.
-- **SHAP Causal Attribution:** Uses an XGBoost regressor ($R^2 = 0.998$) with SHAP TreeExplainer to decompose yield into four clear slices:
-  - Biological boost ($\Delta Y$)
-  - Monsoon weather contribution
-  - Baseline soil fertility
-  - Base regional yield
-- **Plain-Language Financials:** Calculates gross revenue gain, product cost, net profit (₹/acre), and ROI percentage.
-- **1-Click WhatsApp Sharing & PDF:** Farmers can share their ROI summary directly on WhatsApp with local farmer groups or download a printable A4 advisory report.
+| Candidate Model | Held-Out Pooled $R^2$ | **Mean Within-Crop $R^2$** | 5-Fold Group CV Within-Crop $R^2$ | LORO Spatial Within-Crop $R^2$ | Notes |
+| --- | :---: | :---: | :---: | :---: | --- |
+| `Dummy_Mean` (Global) | `-0.0143` | `-3996.64` | — | — | Ignores crop species |
+| `Crop_Mean_Baseline` | `0.9940` | `-0.0634` | — | — | Explains cross-crop scale only |
+| `Ridge_Linear` | `0.9896` | `-89.97` | — | — | Dominated by Sugarcane residuals |
+| `XGBoost` (Unweighted) | `0.9890` | `-137.04` | `-12.62` | `-22.32` | Fails on low-yield crops (`8–11 q/ac`) |
+| `Log_Ridge` (Scale-Invariant) | `0.9969` | `0.3853` | — | — | Strong log-linear benchmark (`med 0.438`) |
+| **`Random_Forest` (Selected)** | **`0.9972`** | **`0.3921`** | **`0.3991 ± 0.023`** | **`0.3089`** | Selected: native `TreeSHAP` + positive $R^2$ across all 12 crops |
 
-### 3. ANNAM.AI MCII Integrated Agmarknet 2.0 Marketplace
-- **Live APMC Spot Prices:** Real wholesale prices across 24 major Indian commodities (Soybean, Cotton, Paddy, Wheat, Mustard, Onion, etc.).
-- **Government MSP Comparison:** Flags whether current mandi prices are trading at a premium or discount relative to the official CACP 2024–25 Minimum Support Price.
-- **Sell vs. Hold Recommendations:** Evaluates 72-hour price momentum to help farmers decide whether to sell at the local mandi immediately or hold stock under warehouse receipts.
+### 2. Causal Effect Estimation (`services/causal_engine.py`)
 
-### 4. Leaf Disease Scanner (LeafVision)
-- **Fast CPU Diagnosis:** Optimized vision foundation model that diagnoses leaf diseases in under 30 ms on standard CPU hardware without requiring an expensive cloud GPU.
-- **Visual Lesion Segmentation:** Highlights infected areas, calculates chlorosis and necrotic tissue percentages, and estimates potential crop loss.
-- **Balanced Prescriptions:** Recommends both approved chemical interventions (CIBRC dosage ratios) and regenerative biological pathways (*Trichoderma viride*, *Pseudomonas fluorescens*, Neem oil).
-- **Built-in Sample Gallery:** Includes pre-loaded leaf samples (Soybean, Cotton, Rice, Onion, Healthy) for demonstration and testing.
-
-### 5. Soil Health Card & Fertilizer Calculator
-- **DAC&FW Soil Standards:** Calibrated with the Indian Government's 12-parameter Soil Health Card standards across 5 major agro-climatic zones (Deccan Vertisols, Indo-Gangetic Alluvium, Red Soils, etc.).
-- **Bag-Level Fertilizer Plan:** Recommends exact bag quantities of Urea, DAP, and MOP tailored to the farmer's target yield, helping reduce chemical over-application while restoring microbial health.
-
-### 6. Farm Journal & Multilingual AI Assistant
-- **Cloud Farm Memory:** Synchronizes field logs, diagnostic history, and application records with a Supabase PostgreSQL cloud database.
-- **Export to Excel:** Generates a clean, multi-sheet `.xlsx` spreadsheet for farm bookkeeping or loan applications.
-- **Multimodal AI Assistant:** Powered by Google Gemini 2.5 Flash. Farmers can ask questions by typing, speaking via voice note, or uploading a field photo. Works in English, Hindi, Marathi, and Telugu.
-
----
-
-## Practical Engineering Decisions
-
-During development, we made several conscious engineering trade-offs based on real-world farming constraints:
-
-1. **Why we built an Adaptive Device View Mode:**  
-   Budget Android smartphones are the primary device used in rural India. Farmers often struggle to read small 13-14px fonts in bright outdoor sunlight. We implemented an adaptive typography engine right at the top of the interface:
-   - `📱 Mobile Phone (Large Font)`: Scales base fonts to 18.5px, increases button heights to 56px, and enlarges navigation tabs to 60px for easy thumb taps.
-   - `💻 Laptop / Desktop`: Standard compact desktop view.
-   - `📟 Tablet Mode`: Balanced 17px view for field extension workers with tablets.
-
-2. **Why we implemented 3-Key API Failover for Weather:**  
-   Free-tier weather APIs frequently hit rate limits during hackathons and testing. Instead of letting the app fail, `openweather_service.py` automatically detects HTTP 429 or connection timeouts and seamlessly rotates through a pool of 3 distinct API keys with zero user disruption.
-
-3. **Edge Vision over Cloud Vision:**  
-   Cellular connectivity in agricultural fields can be intermittent. Rather than sending heavy image payloads to expensive cloud GPU endpoints, we optimized our foliar diagnosis pipeline to run locally on the CPU in under 30 ms.
-
-4. **Zero-Sidebar, Touch-First Interface:**  
-   Sidebars on mobile devices often collapse into a hamburger menu that non-technical users struggle to find. We moved all critical controls—Device Mode, Language Selector, Location, and Navigation Tabs—into the main full-width flow so everything is visible and accessible in one glance.
+- **Global Cross-Fitted AIPW ATE:** `+5.194 q/ac` (95% cluster-robust CI: `[4.555, 5.832]`, grouped across `1,200` experiment clusters), matching simulated paired lift truth (`5.194 q/ac`).
+- **Global Relative Lift:** `+7.18%` | **VanderWeele E-Value:** `2.57` | **Propensity Overlap (`[0.10, 0.90]`):** `100.0%` (`Max SMD = 0.0`).
+- **Held-Out Relative Lift Correlation (`Log T-Learner`):** `r = 0.348` (`RMSE = 7.698 q/ac`) vs unweighted RF S-learner (`r = 0.227`, `RMSE = 9.53 q/ac`).
 
 ---
 
 ## Tech Stack
 
-- **Frontend & App Engine:** Python 3.10+, Streamlit (custom responsive CSS, Plotly charts, Leaflet GIS)
-- **Machine Learning & Attribution:** XGBoost Regressor, SHAP (TreeExplainer), Scikit-Learn
-- **Computer Vision:** PyTorch / Torchvision, Pillow (lesion color masking, HSV thresholding)
-- **Multilingual AI:** Google Gemini 2.5 Flash API (multimodal audio/image reasoning)
-- **Cloud Database:** Supabase (PostgreSQL 15 + PostGIS)
-- **Data & APIs:** OpenWeatherMap REST API, Agmarknet daily mandi feeds, DAC&FW Soil Health Card benchmarks, CACP MSP 2024-25 gazette data
-- **Export Engines:** FPDF2 (printable A4 PDF dossiers), OpenPyXL (multi-sheet Excel workbooks), WhatsApp deep-linking
+- **Frontend / Serving:** Streamlit (`1.x`), Plotly, Leaflet + OpenStreetMap / Esri / RainViewer / Open-Meteo
+- **ML / Causal / Vision:** scikit-learn, XGBoost, SHAP (`TreeExplainer`), PyTorch + TorchVision (`MobileNetV3-Small`), Pandas, PyArrow, NumPy
+- **Backend / AI / Export:** Supabase PostgreSQL (`supabase-py`), Google Gemini 2.5 Flash REST API, `fpdf2`, `xlsxwriter`
+- **Quality & CI:** `pytest`, `ruff`, `.github/workflows/ci.yml`
 
 ---
 
-## Project Structure
+## Installation & Configuration
 
-```text
-hack-core-ps07-agriattribute/
-├── app.py                         # Main Streamlit application (Tabs 1 to 6)
-├── localization.py                # Translations for English, Hindi, Marathi, Telugu
-├── openweather_service.py         # Resilient weather engine with 3-key failover
-├── gemini_service.py              # Multimodal Gemini 2.5 assistant (voice, text, image)
-├── leafvision_engine.py           # On-device leaf disease diagnosis & lesion analysis
-├── agmarknet_engine.py            # Mandi wholesale prices & MSP comparison
-├── pricing_and_soil_engine.py     # Soil Health Card 12-parameter fertilizer calculator
-├── interactive_map_service.py     # Interactive Leaflet weather & crop map
-├── supabase_client.py             # Cloud database connection & Excel ledger exporter
-├── tnau_service.py                # TNAU Agritech portal knowledge base loader
-├── annam_mcii_ui.py               # Agmarknet 2.0 UI components
-├── annam_mcii_service.py          # Agmarknet 2.0 API interaction and logic
-├── field_context.py               # Live location and field state management
-├── decision_simulator.py          # Level 3 Agronomic 5-Scenario Simulator
-├── requirements.txt               # Pinned Python dependencies
-├── .env.example                   # Template for API keys
-├── README.md                      # This file
-├── assets/leaf_samples/           # Test leaf photos for offline disease diagnosis
-├── data/                          # Agmarknet mandi report CSV and field trial data
-├── docs/                          # Technical documentation and database schema
-│   ├── SYSTEM_ARCHITECTURE.md     # Detailed architecture, math, and data sources
-│   ├── RESOURCES_DOSSIER.md       # Complete catalog of all datasets, APIs, and models
-│   └── supabase_schema.sql        # Supabase PostgreSQL table definitions
-└── models/                        # Serialized ML models
-    ├── model.pkl                  # Trained XGBoost yield model
-    └── shap_explainer.pkl         # Trained SHAP TreeExplainer
-```
-
----
-
-## Getting Started
-
-### 1. Clone the repository
 ```bash
-git clone https://github.com/annam-iitrpr/hack-core-ps07-agriattribute.git
+git clone https://github.com/soham0777/hack-core-ps07-agriattribute.git
 cd hack-core-ps07-agriattribute
-```
-
-### 2. Create and activate a virtual environment
-```bash
-python -m venv venv
-
-# On Windows:
-venv\Scripts\activate
-
-# On Linux / macOS:
-source venv/bin/activate
-```
-
-### 3. Install dependencies
-```bash
+python -m venv .venv
+source .venv/bin/activate  # Windows PowerShell: .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-### 4. Set up environment variables (Optional but recommended)
-Create a `.env` file in the project root:
-```ini
-GEMINI_API_KEY=your_gemini_api_key_here
-OPENWEATHER_API_KEY=your_openweather_api_key_here
-SUPABASE_URL=your_supabase_url_here
-SUPABASE_KEY=your_supabase_anon_key_here
+Optional environment variables in `.env` (see `.env.example` — **never commit `.env`**):
+```env
+OPENWEATHER_API_KEY=...        # Optional; app falls back cleanly to keyless Open-Meteo
+GEMINI_API_KEY=...             # Optional; conversational AI uses offline domain fallback if unset
+SUPABASE_URL=...               # Optional; local JSON Farm Memory ledger active when unset
+SUPABASE_KEY=...
 ```
-*(Note: If API keys are not provided, the platform automatically switches to cached local telemetry and fallback logic without crashing.)*
 
-### 5. Launch the application
+### Re-Running Data, Models & App
+
 ```bash
+# 1. Regenerate synthetic benchmark dataset + train/validate yield model
+python pipeline/offline_training_pipeline.py
+
+# 2. Fit & persist cross-fitted AIPW / log-scale causal inference artifacts
+python services/causal_engine.py
+
+# 3. Launch Streamlit platform
 streamlit run app.py
 ```
-Open your browser at `http://localhost:8505`.
 
 ---
 
-## Data Sources & Official Citations
+## Testing & Linting
 
-All agricultural data in this platform is grounded in official Indian Government publications:
-- **Agmarknet (DMI, MoA&FW):** Daily modal wholesale spot prices from state APMCs.
-- **Commission for Agricultural Costs & Prices (CACP):** 2024–25 Minimum Support Price schedules.
-- **Soil Health Card Scheme (DAC&FW):** 12-parameter soil nutrient benchmarks.
-- **India Meteorological Department (IMD Mausam):** Regional rainfall normals and stress thresholds.
-- **ICAR-CRIDA:** District Agricultural Contingency Plans for Vidarbha and the Deccan Plateau.
-- **SHAP Research Citation:** Lundberg et al., *Nature Machine Intelligence* (2020).
+```bash
+pip install pytest ruff
+python -m compileall -q app.py pipeline services tests
+ruff check app.py pipeline services tests
+python -m pytest -v
+```
 
-For a complete itemized list of every formula, dataset, and statutory standard, see [`docs/RESOURCES_DOSSIER.md`](./docs/RESOURCES_DOSSIER.md).
+Current automated suite verifies **53 tests** across yield math/dose pinning/ROI identity, AIPW causal CIs/overlap/OOD detection, LeafVision OOD rejection/non-filename logic, web security (XSRF, CORS, zero client API keys, escaped HTML/JS, zero GeoIP), DAC&FW soil threshold parity, 2026-27 MSPs, 9-language localization (`501/501` keys & format placeholders), and live `AppTest` language-switching stability.
 
 ---
 
-## The Team
+## Limitations & Roadmap
 
-Built with genuine passion for Indian agriculture by **Team 15 BHOOMI**:
-- **Soham Kadu** ([@soham0777](https://github.com/soham0777)) — Team Lead & Machine Learning Architecture
-- **Bhakti Ajay Kadam** ([@Bhakti2709](https://github.com/Bhakti2709)) — Agronomic Research & UI Design
-- **Singireddy Prabhumitrareddy** ([@prabhumitra123-debug](https://github.com/prabhumitra123-debug)) — Backend Engineering & Cloud Database
-
-*Syngenta Biologicals & ANNAM.AI Hack Core 2026 — Problem Statement 07 (Yield Attribution and ROI Predictor)*
+- **Synthetic Training Data:** Yield and CATE models are calibrated to a synthetic stress-response generator (`data/field_trials.csv`) rather than independently audited multi-location ICAR/Syngenta RCT raw plot logs. Replacing `data/field_trials.csv` with empirical field logs requires only re-running `offline_training_pipeline.py` and `services/causal_engine.py`.
+- **Unvalidated Pathogen Vision Model:** LeafVision currently provides visual symptom segmentation (`MobileNetV3-Small` OOD gate + ExG/HSV masks) backed by user crop context; it is **not** trained on annotated multi-class Indian crop pathology datasets (PlantVillage/PlantDoc/ICAR) and should not prescribe pesticides without KVK verification.
+- **Static Market Snapshot:** Bundled Agmarknet prices cover a 3-day historical archive (`04–06 Sep 2026`); integrate official e-NAM / CEDA / Agmarknet authenticated live feeds before production dispatch advisory use.
+- **Road Ahead:** Ingest real multi-location RCT CSVs via `pipeline/offline_training_pipeline.py`, enable farmer-scoped Supabase Auth + RLS policies from `docs/supabase_schema.sql`, and fine-tune a calibrated multi-crop plant pathology classifier with temperature scaling.
