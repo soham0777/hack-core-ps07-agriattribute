@@ -264,3 +264,12 @@ def test_packshot_thumbnails_compact_and_pyarrow_mcii_localization_integrity():
             assert k in d and d[k].strip(), f"Missing {k} for {lang_name} ({code})"
         assert "{count}" in d["sub_mcii"]
 
+    # 5. All GitHub README SVG visuals are valid well-formed XML
+    import glob
+    import xml.etree.ElementTree as ET
+
+    svg_files = sorted(glob.glob(os.path.join(ROOT, "docs", "assets", "*.svg")))
+    assert len(svg_files) >= 3
+    for svg_path in svg_files:
+        ET.parse(svg_path)
+
