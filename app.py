@@ -70,335 +70,309 @@ st.set_page_config(
     initial_sidebar_state="collapsed"
 )
 
-if not st.session_state.get('_main_css_injected'):
-    st.markdown("""
+_SAAS_GLOBAL_CSS = """
 <style>
-    .stApp {
-        background-color: #f8fafc;
-        color: #1e293b;
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    }
-    .stMarkdown, .stText, p { color: #1e293b; }
+    /* ─── CLEAN SAAS AGRITECH DESIGN SYSTEM (Always-On Across Reruns) ─── */
+    #MainMenu { visibility: hidden; }
+    footer { visibility: hidden; }
 
-    /* ─── BASEWEB SELECTBOX & DROPDOWN MENU ENHANCEMENT (Image 1 Fix) ─── */
+    html, body, .stApp {
+        background-color: #f8fafc;
+        color: #0f172a;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        font-size: 15px;
+        line-height: 1.55;
+    }
+
+    .block-container {
+        padding-top: 1.25rem !important;
+        padding-bottom: 2.5rem !important;
+        padding-left: clamp(0.85rem, 2.5vw, 2.25rem) !important;
+        padding-right: clamp(0.85rem, 2.5vw, 2.25rem) !important;
+        max-width: 1440px !important;
+    }
+
+    h1 { font-size: clamp(1.45rem, 2.2vw, 2.0rem) !important; font-weight: 850 !important; color: #064e3b !important; letter-spacing: -0.02em; }
+    h2 { font-size: clamp(1.25rem, 1.8vw, 1.55rem) !important; font-weight: 800 !important; color: #064e3b !important; }
+    h3, .stSubheader { font-size: clamp(1.10rem, 1.4vw, 1.30rem) !important; font-weight: 800 !important; color: #064e3b !important; }
+    h4 { font-size: clamp(0.98rem, 1.2vw, 1.12rem) !important; font-weight: 750 !important; color: #0f172a !important; }
+
+    /* Prevent ugly mid-word character splits on narrow viewports */
+    [data-testid="stMetricLabel"], [data-testid="stMetricValue"], .stMarkdown, .agri-card {
+        word-break: normal !important;
+        overflow-wrap: break-word !important;
+    }
+
+    /* Hide sidebar cleanly for single-canvas web layout */
+    [data-testid="stSidebar"],
+    section[data-testid="stSidebar"],
+    [data-testid="collapsedControl"] {
+        display: none !important;
+        width: 0 !important;
+    }
+
+    /* ─── SELECTBOX & DROPDOWN MENUS ─── */
     div[data-baseweb="select"] {
         background-color: #ffffff !important;
         border-radius: 10px !important;
     }
     div[data-baseweb="select"] > div {
         background-color: #ffffff !important;
-        border: 2px solid #cbd5e1 !important;
+        border: 1.5px solid #cbd5e1 !important;
         border-radius: 10px !important;
-        min-height: 48px !important;
+        min-height: 42px !important;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease !important;
     }
     div[data-baseweb="select"] > div:hover,
     div[data-baseweb="select"] > div:focus-within {
         border-color: #059669 !important;
-        box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.2) !important;
+        box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.16) !important;
     }
     div[data-baseweb="select"] * {
         color: #0f172a !important;
-        font-weight: 700 !important;
-        font-size: 1.02rem !important;
+        font-weight: 650 !important;
+        font-size: 0.92rem !important;
     }
-
-    /* Dropdown Options Popup List */
     div[data-baseweb="popover"],
     div[data-baseweb="menu"],
     ul[data-baseweb="menu"],
     div[role="listbox"],
     ul[role="listbox"] {
         background-color: #ffffff !important;
-        border: 1.5px solid #cbd5e1 !important;
-        border-radius: 12px !important;
-        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18) !important;
-        padding: 6px !important;
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 10px !important;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14) !important;
+        padding: 4px !important;
     }
     li[data-baseweb="menu-item"],
     li[role="option"],
     div[role="option"] {
         background-color: #ffffff !important;
         color: #0f172a !important;
-        padding: 11px 16px !important;
+        padding: 8px 12px !important;
         font-weight: 600 !important;
-        font-size: 1.02rem !important;
-        border-radius: 8px !important;
-        cursor: pointer !important;
-        transition: all 0.15s ease !important;
+        font-size: 0.90rem !important;
+        border-radius: 7px !important;
     }
     li[data-baseweb="menu-item"]:hover,
     li[role="option"]:hover,
     li[aria-selected="true"] {
         background-color: #ecfdf5 !important;
         color: #047857 !important;
-        font-weight: 800 !important;
-    }
-    li[data-baseweb="menu-item"] *,
-    li[role="option"] * {
-        color: #0f172a !important;
-        font-weight: 600 !important;
-    }
-    li[data-baseweb="menu-item"]:hover *,
-    li[role="option"]:hover *,
-    li[aria-selected="true"] * {
-        color: #047857 !important;
-        font-weight: 800 !important;
+        font-weight: 700 !important;
     }
 
-    /* ─── POPOVER & BUTTON ENHANCEMENT (Image 2 Fix) ─── */
-    div[data-testid="stPopover"] > button {
-        background-color: #ffffff !important;
-        border: 2px solid #cbd5e1 !important;
-        border-radius: 10px !important;
-        color: #0f172a !important;
-        font-weight: 750 !important;
-        font-size: 0.98rem !important;
-        min-height: 48px !important;
-        padding: 10px 18px !important;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.05) !important;
-        transition: all 0.18s ease-in-out !important;
-    }
-    div[data-testid="stPopover"] > button * {
-        color: #0f172a !important;
-        font-weight: 750 !important;
-    }
-    div[data-testid="stPopover"] > button:hover {
-        border-color: #059669 !important;
-        background-color: #f0fdf4 !important;
-    }
-    div[data-testid="stPopover"] > button:hover * {
-        color: #047857 !important;
-    }
-    div[data-testid="stPopoverBody"] {
-        background-color: #ffffff !important;
-        border: 1.5px solid #cbd5e1 !important;
+    /* ─── QUIET CHROME CONTAINERS & KPI SHELL ─── */
+    div[data-testid="stVerticalBlockBorderWrapper"] {
         border-radius: 14px !important;
-        padding: 16px !important;
-        box-shadow: 0 10px 25px rgba(0,0,0,0.12) !important;
+        border: 1px solid #e2e8f0 !important;
+        background-color: #ffffff !important;
+        box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03) !important;
+        margin-bottom: 14px !important;
     }
-    div[data-testid="stPopoverBody"] * {
-        color: #0f172a !important;
+    .agri-shell-header {
+        background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+        border: 1px solid #cbd5e1;
+        border-top: 4px solid #047857;
+        border-radius: 14px;
+        padding: 16px 20px;
+        margin-bottom: 14px;
+        box-shadow: 0 2px 10px rgba(4, 120, 87, 0.05);
     }
-    
-    .hero-decision-card {
-        background: linear-gradient(135deg, #ecfdf5, #f0fdf4);
-        border: 2px solid #10b981;
-        border-radius: 20px;
-        padding: 24px 28px;
-        margin-bottom: 24px;
-        box-shadow: 0 10px 25px -5px rgba(16, 185, 129, 0.12);
+    .agri-kpi-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 10px;
+        margin: 10px 0 16px 0;
     }
-    
-    .decision-title {
-        font-size: 0.9rem !important;
+    .agri-kpi-card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 12px 14px;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }
+    .agri-kpi-lbl {
+        font-size: 0.72rem;
         font-weight: 800;
         text-transform: uppercase;
-        letter-spacing: 0.1em;
-        color: #047857 !important;
-        margin-bottom: 6px;
+        letter-spacing: 0.05em;
+        color: #64748b;
+        margin-bottom: 4px;
     }
-    
-    .decision-verdict {
-        font-size: 1.8rem !important;
-        font-weight: 800;
-        color: #065f46 !important;
-        margin-bottom: 12px;
+    .agri-kpi-val {
+        font-size: 1.25rem;
+        font-weight: 850;
+        color: #0f172a;
+        line-height: 1.2;
     }
-    
-    .why-box {
-        background: #ffffff;
-        border: 1px solid #a7f3d0;
-        border-radius: 12px;
-        padding: 16px 20px;
-        margin-top: 14px;
-    }
-    
-    .benefit-card {
-        background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
-        border: 2px solid #10b981;
-        border-radius: 20px;
-        padding: 22px 24px;
-        box-shadow: 0 12px 30px -5px rgba(16, 185, 129, 0.16), 0 4px 6px -2px rgba(0, 0, 0, 0.03);
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .badge-container { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-    .badge { background: #ffffff; border: 1px solid #cbd5e1; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; color: #475569 !important; font-weight: 600; }
-    .badge-highlight { background: #ecfdf5; border: 1px solid #059669; color: #047857 !important; font-weight: 700; }
-    
-    .section-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; margin-bottom: 24px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03); }
-    
-    .wa-button { display: inline-flex; align-items: center; justify-content: center; background-color: #25D366; color: white !important; font-weight: bold; padding: 10px 20px; border-radius: 10px; text-decoration: none; transition: background-color 0.2s; box-shadow: 0 4px 6px -1px rgba(37, 211, 102, 0.4); text-align: center; }
-    .wa-button:hover { background-color: #1ebe57; text-decoration: none; }
-    
-    .proof-box {
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        padding: 12px 16px;
-        font-size: 0.85rem;
-        margin-top: 10px;
-    }
-    
-    /* ─── MODERN EXECUTIVE CONTAINER STYLING ─── */
-    div[data-testid="stVerticalBlockBorderWrapper"] {
-        border-radius: 16px !important;
-        border: 1.5px solid #e2e8f0 !important;
-        background-color: #ffffff !important;
-        box-shadow: 0 4px 14px -2px rgba(0, 0, 0, 0.03) !important;
-        margin-bottom: 20px !important;
-        padding: 6px !important;
+    .agri-kpi-sub {
+        font-size: 0.78rem;
+        color: #475569;
+        margin-top: 4px;
+        font-weight: 550;
     }
 
-    /* ─── REMOVE SIDEBAR COMPLETELY FOR FULL-WIDTH CLEAN INTERFACE ─── */
-    [data-testid="stSidebar"],
-    section[data-testid="stSidebar"],
-    [data-testid="collapsedControl"] {
-        display: none !important;
-        width: 0 !important;
-        margin: 0 !important;
-        padding: 0 !important;
-    }
-    .weather-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; text-align: center; }
-
-    /* ─── HUMAN-CENTRIC LARGE VISIBLE NAVIGATION TABS (Mobile & Desktop Friendly) ─── */
+    /* ─── RESPONSIVE WRAPPED WEB NAVIGATION TABS (Zero Cutoff at 1440px & Mobile) ─── */
     .stTabs [data-baseweb="tab-list"],
     div[data-testid="stTabs"] [data-baseweb="tab-list"],
     div[role="tablist"] {
-        gap: 8px !important;
-        background-color: #f1f5f9 !important;
-        padding: 8px 10px !important;
-        border-radius: 14px !important;
-        border: 2px solid #cbd5e1 !important;
-        margin-bottom: 20px !important;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05) !important;
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch !important;
         display: flex !important;
-        flex-wrap: nowrap !important;
+        flex-wrap: wrap !important;
+        gap: 6px !important;
+        background-color: #f1f5f9 !important;
+        padding: 6px !important;
+        border-radius: 12px !important;
+        border: 1px solid #cbd5e1 !important;
+        margin-bottom: 16px !important;
+        overflow-x: visible !important;
     }
-
     .stTabs [data-baseweb="tab"],
     button[data-baseweb="tab"],
     div[data-testid="stTabs"] button[role="tab"],
     button[role="tab"] {
-        background-color: #ffffff !important;
-        border: 2px solid #cbd5e1 !important;
-        border-radius: 10px !important;
-        padding: 10px 18px !important;
-        min-height: 48px !important;
-        font-weight: 800 !important;
-        font-size: 1.05rem !important;
-        color: #0f172a !important;
-        transition: all 0.15s ease-in-out !important;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.04) !important;
+        background-color: transparent !important;
+        border: 1px solid transparent !important;
+        border-radius: 8px !important;
+        padding: 7px 13px !important;
+        min-height: 38px !important;
+        font-weight: 700 !important;
+        font-size: 0.86rem !important;
+        color: #334155 !important;
+        transition: all 0.15s ease !important;
         white-space: nowrap !important;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
-        cursor: pointer !important;
-        flex-shrink: 0 !important;
     }
-
-    /* Target inner text elements (p, span, div) inside tab buttons to prevent Streamlit default 14px override */
     .stTabs [data-baseweb="tab"] *,
     button[data-baseweb="tab"] *,
     div[data-testid="stTabs"] button[role="tab"] *,
-    div[data-testid="stTabs"] button[role="tab"] p,
-    div[data-testid="stTabs"] button[role="tab"] span,
-    div[data-testid="stTabs"] button[role="tab"] div,
-    button[role="tab"] *,
-    button[role="tab"] p,
-    button[role="tab"] span,
-    button[role="tab"] div {
-        font-size: 1.05rem !important;
-        font-weight: 800 !important;
-        color: #0f172a !important;
-        line-height: 1.25 !important;
-        letter-spacing: 0.01em !important;
+    button[role="tab"] * {
+        font-size: 0.86rem !important;
+        font-weight: 700 !important;
+        color: #334155 !important;
+        line-height: 1.2 !important;
     }
-
     .stTabs [data-baseweb="tab"]:hover,
     button[data-baseweb="tab"]:hover,
     button[role="tab"]:hover {
-        background-color: #f8fafc !important;
-        border-color: #047857 !important;
-        box-shadow: 0 4px 10px rgba(4, 120, 87, 0.15) !important;
+        background-color: #ffffff !important;
+        border-color: #cbd5e1 !important;
+        color: #047857 !important;
     }
-
     .stTabs [data-baseweb="tab"][aria-selected="true"],
     button[data-baseweb="tab"][aria-selected="true"],
     button[role="tab"][aria-selected="true"],
     div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] {
-        background: #059669 !important;
-        border: 2px solid #047857 !important;
-        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35) !important;
+        background: #047857 !important;
+        border-color: #065f46 !important;
+        box-shadow: 0 2px 8px rgba(4, 120, 87, 0.25) !important;
     }
-
     .stTabs [data-baseweb="tab"][aria-selected="true"] *,
     button[data-baseweb="tab"][aria-selected="true"] *,
     button[role="tab"][aria-selected="true"] *,
-    div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] p,
-    div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] span,
-    div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] div {
+    div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] * {
         color: #ffffff !important;
-        font-weight: 900 !important;
-        font-size: 1.05rem !important;
-    }
-
-    .stTabs [data-baseweb="tab"][aria-selected="false"] *,
-    button[data-baseweb="tab"][aria-selected="false"] *,
-    button[role="tab"][aria-selected="false"] *,
-    div[data-testid="stTabs"] button[role="tab"][aria-selected="false"] p,
-    div[data-testid="stTabs"] button[role="tab"][aria-selected="false"] span,
-    div[data-testid="stTabs"] button[role="tab"][aria-selected="false"] div {
-        color: #0f172a !important;
         font-weight: 800 !important;
-        font-size: 1.05rem !important;
     }
-
     .stTabs [data-baseweb="tab-highlight"],
-    div[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
-        display: none !important;
-    }
+    div[data-testid="stTabs"] [data-baseweb="tab-highlight"],
     .stTabs [data-baseweb="tab-border"],
     div[data-testid="stTabs"] [data-baseweb="tab-border"] {
         display: none !important;
     }
 
-    /* ─── TOUCH-FRIENDLY LARGE STANDARD BUTTONS ─── */
+    /* ─── CLEAN BUTTONS & CARDS ─── */
     .stButton > button {
-        border: 2px solid #cbd5e1 !important;
-        border-radius: 10px !important;
-        font-weight: 700 !important;
-        font-size: 0.96rem !important;
-        min-height: 48px !important;
-        padding: 10px 20px !important;
+        border: 1.5px solid #cbd5e1 !important;
+        border-radius: 9px !important;
+        font-weight: 650 !important;
+        font-size: 0.88rem !important;
+        min-height: 40px !important;
+        padding: 7px 14px !important;
         background-color: #ffffff !important;
         color: #1e293b !important;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05) !important;
-        transition: all 0.15s ease-in-out !important;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+        transition: all 0.15s ease !important;
     }
     .stButton > button:hover {
-        border-color: #047857 !important;
+        border-color: #059669 !important;
         background-color: #f0fdf4 !important;
         color: #047857 !important;
-        transform: translateY(-1px) !important;
     }
     .stButton > button[kind="primary"] {
         background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
-        border: 2px solid #065f46 !important;
+        border-color: #065f46 !important;
         color: #ffffff !important;
-        box-shadow: 0 4px 12px rgba(4, 120, 87, 0.3) !important;
+        box-shadow: 0 2px 8px rgba(4, 120, 87, 0.22) !important;
     }
     .stButton > button[kind="primary"] * {
         color: #ffffff !important;
-        font-weight: 800 !important;
+        font-weight: 750 !important;
+    }
+
+    .decision-title {
+        font-size: 0.85rem !important;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #047857 !important;
+        margin-bottom: 6px;
+    }
+    .decision-verdict {
+        font-size: clamp(1.20rem, 1.8vw, 1.55rem) !important;
+        font-weight: 850;
+        color: #065f46 !important;
+        background: #ecfdf5;
+        border: 1.5px solid #6ee7b7;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin-bottom: 12px;
+        line-height: 1.3;
+    }
+    .benefit-card {
+        background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+        border: 1.5px solid #10b981;
+        border-radius: 16px;
+        padding: 18px 20px;
+        box-shadow: 0 4px 16px rgba(16, 185, 129, 0.10);
+    }
+    .why-box {
+        background: #ffffff;
+        border: 1px solid #a7f3d0;
+        border-radius: 12px;
+        padding: 16px 18px;
+        margin-top: 12px;
+    }
+    .wa-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #16a34a;
+        color: #ffffff !important;
+        font-weight: 750;
+        padding: 10px 18px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: background-color 0.2s;
+        text-align: center;
+    }
+    .wa-button:hover { background-color: #15803d; text-decoration: none; }
+
+    @media (max-width: 768px) {
+        .stTabs [data-baseweb="tab"], button[role="tab"] {
+            padding: 6px 10px !important;
+            font-size: 0.80rem !important;
+            min-height: 36px !important;
+        }
+        .stButton > button {
+            min-height: 44px !important;
+            font-size: 0.86rem !important;
+        }
     }
 </style>
-""", unsafe_allow_html=True)
-    st.session_state['_main_css_injected'] = True
+"""
 
 # Agro-Climatic Regions and GPS Coordinates
 REGION_COORDS = {
@@ -580,138 +554,7 @@ def get_base64_image(image_path):
 
 
 def inject_responsive_typography():
-    css = """
-    <style>
-        /* ─── AUTOMATIC ZERO-CLICK RESPONSIVE TYPOGRAPHY & ACCESSIBILITY ─── */
-        /* Enhanced soothing font scale and high contrast to eliminate eye fatigue */
-
-        /* Desktop and Laptop View (Default) */
-        html, body, .stApp {
-            font-size: 18px !important;
-            line-height: 1.70 !important;
-            color: #0f172a !important;
-        }
-        p, span, label, .stMarkdown, .stText {
-            font-size: 1.08rem !important;
-            color: #0f172a !important;
-        }
-        h1 { font-size: 2.35rem !important; font-weight: 900 !important; color: #064e3b !important; }
-        h2 { font-size: 1.90rem !important; font-weight: 800 !important; color: #064e3b !important; }
-        h3, .stSubheader { font-size: 1.55rem !important; font-weight: 800 !important; color: #064e3b !important; }
-        h4 { font-size: 1.30rem !important; font-weight: 700 !important; color: #0f172a !important; }
-        
-        /* High-contrast decision and reasoning boxes */
-        .why-box {
-            font-size: 1.12rem !important;
-            padding: 22px 26px !important;
-            line-height: 1.78 !important;
-            background: #ffffff !important;
-            border: 2px solid #bbf7d0 !important;
-        }
-        .why-box * {
-            font-size: 1.08rem !important;
-            line-height: 1.74 !important;
-        }
-        .decision-verdict {
-            font-size: 2.25rem !important;
-            font-weight: 900 !important;
-        }
-        .benefit-card, .benefit-card * {
-            font-size: 1.10rem !important;
-        }
-
-        /* Large touch-friendly tabs (Default Desktop: 56px) */
-        .stTabs [data-baseweb="tab"],
-        button[role="tab"] {
-            min-height: 56px !important;
-            font-size: 1.12rem !important;
-            padding: 12px 24px !important;
-            font-weight: 800 !important;
-        }
-        .stTabs [data-baseweb="tab"] *,
-        button[role="tab"] * {
-            font-size: 1.12rem !important;
-            font-weight: 800 !important;
-        }
-
-        /* Prominent, comfortable click targets (Default Desktop: 52px) */
-        .stButton > button {
-            min-height: 52px !important;
-            font-size: 1.08rem !important;
-            font-weight: 750 !important;
-            border-radius: 10px !important;
-        }
-
-        /* Mobile Automatic Override (max-width: 768px): 18.5px text, 56px buttons, 60px tabs */
-        @media (max-width: 768px) {
-            html, body, .stApp {
-                font-size: 18.5px !important;
-                line-height: 1.76 !important;
-            }
-            p, span, label, .stMarkdown, .stText {
-                font-size: 1.12rem !important;
-                color: #0f172a !important;
-            }
-            h1 { font-size: 2.25rem !important; font-weight: 900 !important; }
-            h2 { font-size: 1.85rem !important; font-weight: 800 !important; }
-            h3, .stSubheader { font-size: 1.55rem !important; font-weight: 800 !important; }
-            h4 { font-size: 1.32rem !important; font-weight: 700 !important; }
-            
-            /* Large 60px Touch Tabs for Mobile */
-            .stTabs [data-baseweb="tab"],
-            button[role="tab"] {
-                min-height: 60px !important;
-                font-size: 1.18rem !important;
-                padding: 14px 22px !important;
-                font-weight: 800 !important;
-            }
-            .stTabs [data-baseweb="tab"] *,
-            button[role="tab"] * {
-                font-size: 1.18rem !important;
-                font-weight: 800 !important;
-            }
-            
-            /* Large 56px Touch Buttons for Mobile */
-            .stButton > button {
-                min-height: 56px !important;
-                font-size: 1.15rem !important;
-                font-weight: 800 !important;
-                padding: 14px 22px !important;
-            }
-            
-            .why-box {
-                font-size: 1.16rem !important;
-                padding: 20px 22px !important;
-                line-height: 1.80 !important;
-            }
-            .why-box * {
-                font-size: 1.12rem !important;
-                line-height: 1.75 !important;
-            }
-            .wa-button {
-                font-size: 1.25rem !important;
-                padding: 16px 28px !important;
-                min-height: 56px !important;
-            }
-        }
-
-        /* Tablet View (769px to 1024px) */
-        @media (min-width: 769px) and (max-width: 1024px) {
-            html, body, .stApp {
-                font-size: 18px !important;
-            }
-            .stTabs [data-baseweb="tab"], button[role="tab"] {
-                min-height: 58px !important;
-                font-size: 1.14rem !important;
-            }
-            .stButton > button {
-                min-height: 54px !important;
-                font-size: 1.10rem !important;
-            }
-        }
-    </style>
-    """
-    st.markdown(css, unsafe_allow_html=True)
+    st.markdown(_SAAS_GLOBAL_CSS, unsafe_allow_html=True)
 
 
 def main():
@@ -719,10 +562,8 @@ def main():
     if 'selected_lang' not in st.session_state: st.session_state.selected_lang = "English"
     if 'chat_history' not in st.session_state: st.session_state.chat_history = []
     
-    # 📱 Apply Automatic Responsive Typography Engine (only once per session)
-    if not st.session_state.get('_typography_injected'):
-        inject_responsive_typography()
-        st.session_state['_typography_injected'] = True
+    # Always emit our clean SaaS design CSS across every Streamlit rerun
+    inject_responsive_typography()
     
     model, artifacts = load_ml_pipeline()
     
@@ -741,46 +582,21 @@ def main():
     cur_lang_idx = lang_options.index(st.session_state.selected_lang) if st.session_state.selected_lang in lang_options else 0
     lang = st.session_state.selected_lang
 
-    with st.container(border=True):
-        hdr_col1, hdr_col2 = st.columns([3.6, 1.4])
-        
-        with hdr_col2:
-            # 🌐 Central Language Selector & Synchronized Display Status
-            st.markdown(f"""
-            <div style="background: #ffffff; border: 1.5px solid #d1fae5; border-radius: 12px; padding: 8px 12px; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.05); margin-bottom: 6px;">
-                <div style="font-size: 0.80rem; font-weight: 800; color: #047857; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; display: flex; align-items: center; gap: 6px;">
-                    <span style="font-size: 1.15rem;">🌐</span>
-                    <span>{t('sidebar_lang_title', lang)}</span>
+    st.markdown(f"""
+    <div class="agri-shell-header">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+            <div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                    <span style="background:#047857; color:#ffffff; font-size:0.72rem; font-weight:750; padding:3px 9px; border-radius:6px; letter-spacing:0.04em;">Syngenta Biologicals × ANNAM.AI</span>
+                    <span style="background:#f1f5f9; border:1px solid #cbd5e1; color:#334155; font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:6px;">Hack Core 2026 • PS-07</span>
+                    <span style="background:#ecfdf5; border:1px solid #a7f3d0; color:#047857; font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:6px;">Keyless Open-Meteo + AIPW v2.2</span>
                 </div>
+                <div style="font-size:clamp(1.45rem, 2.2vw, 1.95rem); font-weight:900; color:#064e3b; letter-spacing:-0.02em; line-height:1.15;">{t('title', lang)}</div>
+                <div style="font-size:0.92rem; color:#475569; font-weight:550; margin-top:4px;">{t('subtitle', lang)}</div>
             </div>
-            """, unsafe_allow_html=True)
-            new_lang = st.selectbox("Select Language", lang_options, index=cur_lang_idx, label_visibility="collapsed", key="global_top_lang_selector", help=t("help_lang", lang))
-            if new_lang != st.session_state.selected_lang:
-                st.session_state.selected_lang = new_lang
-                st.rerun()
-
-
-
-        with hdr_col1:
-            st.markdown(f"""
-            <div style="padding: 2px 4px;">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap;">
-                    <span style="background: #047857; color: #ffffff; font-size: 0.74rem; font-weight: 700; padding: 3px 10px; border-radius: 6px; letter-spacing: 0.04em;">
-                        Syngenta Biologicals × ANNAM.AI
-                    </span>
-                    <span style="color: #475569; font-size: 0.80rem; font-weight: 600;">
-                        Hack Core 2026 &bull; Problem Statement 07
-                    </span>
-                </div>
-                <div style="font-size: 2.15rem; font-weight: 900; color: #064e3b; letter-spacing: -0.02em; line-height: 1.15; margin-bottom: 4px;">
-                    {t('title', lang)}
-                </div>
-                <div style="font-size: 0.98rem; color: #475569; font-weight: 600; margin-bottom: 12px;">
-                    {t('subtitle', lang)}
-                </div>
-
-            </div>
-            """, unsafe_allow_html=True)
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
 
     # Agro-Climatic Belt Matcher
     def get_closest_region(lat, lon):
@@ -825,10 +641,104 @@ def main():
         st.session_state.farm_lat = 18.5204
     if 'farm_lon' not in st.session_state:
         st.session_state.farm_lon = 73.8567
-        
+
     region_crop_options = list(REGIONAL_CROP_SHARES.get(st.session_state.selected_region, {}).keys())
     if 'selected_crop' not in st.session_state or not st.session_state.selected_crop:
         st.session_state.selected_crop = region_crop_options[0]
+
+    reg_city_map = {
+        "Punjab & Haryana (Indo-Gangetic)": ("Ludhiana", 30.9010, 75.8573),
+        "Maharashtra & Vidarbha (Deccan)": ("Pune", 18.5204, 73.8567),
+        "Andhra Pradesh & Telangana": ("Warangal", 17.9689, 79.5941),
+        "Uttar Pradesh & Bihar": ("Varanasi", 25.3176, 82.9739),
+        "Karnataka & Tamil Nadu": ("Coimbatore", 11.0168, 76.9558),
+    }
+    _agri_hubs = [
+        ("Pune (MH)", "Pune", 18.5204, 73.8567),
+        ("Nagpur (MH)", "Nagpur", 21.1458, 79.0882),
+        ("Ludhiana (PB)", "Ludhiana", 30.9010, 75.8573),
+        ("Ropar / IIT (PB)", "Ropar", 30.9689, 76.5269),
+        ("Indore (MP)", "Indore", 22.7196, 75.8577),
+        ("Warangal (TS)", "Warangal", 17.9689, 79.5941),
+        ("Rajkot (GJ)", "Rajkot", 22.3039, 70.8022),
+        ("Dharwad (KA)", "Dharwad", 15.4589, 75.0078),
+        ("Coimbatore (TN)", "Coimbatore", 11.0168, 76.9558),
+        ("Varanasi (UP)", "Varanasi", 25.3176, 82.9739),
+    ]
+
+    # First selectbox remains Global Language Selector (preserves keyboard & AppTest[0] flow)
+    ctrl_lang_col, ctrl_belt_col, ctrl_hub_col = st.columns([1.2, 1.5, 1.3])
+    with ctrl_lang_col:
+        st.caption(f"🌐 {t('sidebar_lang_title', lang)}")
+        new_lang = st.selectbox("Select Language", lang_options, index=cur_lang_idx, label_visibility="collapsed", key="global_top_lang_selector", help=t("help_lang", lang))
+        if new_lang != st.session_state.selected_lang:
+            st.session_state.selected_lang = new_lang
+            st.rerun()
+
+    reg_options = list(REGION_COORDS.keys())
+    reg_idx = reg_options.index(st.session_state.selected_region) if st.session_state.selected_region in reg_options else 0
+    with ctrl_belt_col:
+        st.caption(f"📍 {t('loc_change_belt', lang)}")
+        chosen_region = st.selectbox(
+            "Agro-Climatic Belt",
+            options=reg_options,
+            index=reg_idx,
+            format_func=lambda r: t_region(r, lang),
+            label_visibility="collapsed",
+            key="global_region_selector",
+            help=t("help_belt", lang),
+        )
+        if chosen_region != st.session_state.selected_region:
+            city_d, lat_d, lon_d = reg_city_map.get(
+                chosen_region,
+                (chosen_region.split()[0], REGION_COORDS[chosen_region]["lat"], REGION_COORDS[chosen_region]["lon"]),
+            )
+            st.session_state.selected_region = chosen_region
+            st.session_state.selected_crop = list(REGIONAL_CROP_SHARES[chosen_region].keys())[0]
+            st.session_state.farm_lat = lat_d
+            st.session_state.farm_lon = lon_d
+            st.session_state.farm_location_name = city_d
+            st.session_state.live_gps_active = False
+            st.query_params["lat"] = f"{lat_d:.4f}"
+            st.query_params["lon"] = f"{lon_d:.4f}"
+            st.query_params["place"] = city_d
+            st.rerun()
+
+    cur_hub_name = st.session_state.get("farm_location_name", "Pune")
+    matched_hub_idx = next((i for i, h in enumerate(_agri_hubs) if h[1].lower() == str(cur_hub_name).lower()), None)
+    hub_entries = list(_agri_hubs)
+    if matched_hub_idx is None:
+        hub_entries.insert(0, (f"Custom Pin ({cur_hub_name})", cur_hub_name, st.session_state.farm_lat, st.session_state.farm_lon))
+        hub_idx = 0
+    else:
+        hub_idx = matched_hub_idx
+    hub_labels = [h[0] for h in hub_entries]
+    with ctrl_hub_col:
+        st.caption("🛰️ Agri Hub / Weather Sync")
+        chosen_hub_lbl = st.selectbox(
+            "Agri Hub GPS Preset",
+            options=hub_labels,
+            index=hub_idx,
+            label_visibility="collapsed",
+            key="global_agri_hub_selector",
+            help="Select district weather hub for Open-Meteo & ANNAM MCII sync (or drop pin on Weather radar map).",
+        )
+        chosen_hub = next((h for h in hub_entries if h[0] == chosen_hub_lbl), hub_entries[0])
+        if chosen_hub[1] != cur_hub_name:
+            _, det_city, det_lat, det_lon = chosen_hub
+            st.session_state.farm_lat = det_lat
+            st.session_state.farm_lon = det_lon
+            st.session_state.farm_location_name = det_city
+            matched_reg = get_closest_region(det_lat, det_lon)
+            st.session_state.selected_region = matched_reg
+            avail_crops = list(REGIONAL_CROP_SHARES.get(matched_reg, {}).keys())
+            if avail_crops and st.session_state.get("selected_crop") not in avail_crops:
+                st.session_state.selected_crop = avail_crops[0]
+            st.session_state.live_gps_active = True
+            st.query_params["lat"] = f"{det_lat:.4f}"
+            st.query_params["lon"] = f"{det_lon:.4f}"
+            st.query_params["place"] = det_city
+            st.rerun()
 
     # Location & Region Context
     localized_reg = t_region(st.session_state.selected_region, lang)
@@ -836,78 +746,6 @@ def main():
     is_live_sync = st.session_state.get('live_gps_active', False)
     sync_badge_text = "🎯 LIVE GPS SYNCHRONIZED" if is_live_sync else "📍 BELT PRESET"
     sync_badge_bg = "#059669" if is_live_sync else "#0284c7"
-
-
-
-    # Quick Region Switcher with Live Location Auto-Shifting
-    st.markdown(f"<div style='font-size: 0.8rem; font-weight: 600; color: #64748b; margin-top: 6px; margin-bottom: 6px;'>{t('loc_change_belt', lang)}</div>", unsafe_allow_html=True)
-    belt_keys = ["belt_punjab", "belt_vidarbha", "belt_andhra", "belt_up", "belt_karnataka"]
-    p_cols = st.columns([1.4, 1, 1, 1, 1, 1])
-    reg_city_map = {
-        "Punjab & Haryana (Indo-Gangetic)": "Ludhiana",
-        "Maharashtra & Vidarbha (Deccan)": "Pune",
-        "Andhra Pradesh & Telangana": "Hyderabad",
-        "Uttar Pradesh & Bihar": "Varanasi",
-        "Karnataka & Tamil Nadu": "Bengaluru"
-    }
-    
-    with p_cols[0]:
-        _agri_hubs = [
-            ("Nagpur", 21.1458, 79.0882),
-            ("Pune", 18.5204, 73.8567),
-            ("Ludhiana", 30.9010, 75.8573),
-            ("Indore", 22.7196, 75.8577),
-            ("Warangal", 17.9689, 79.5941),
-            ("Rajkot", 22.3039, 70.8022),
-            ("Dharwad", 15.4589, 75.0078),
-            ("Coimbatore", 11.0168, 76.9558),
-            ("Varanasi", 25.3176, 82.9739),
-            ("Ropar", 30.9689, 76.5269),
-        ]
-        live_btn_text = "🛰️ Cycle Agri Hub GPS" if not is_live_sync else "🛰️ Hub GPS Synced"
-        if st.button(
-            live_btn_text,
-            key="btn_detect_live_loc",
-            type="primary",
-            use_container_width=True,
-            help="Privacy-safe district GPS sync (no external IP tracking); use Weather tab map GPS for browser geolocation.",
-        ):
-            hub_idx = (st.session_state.get("_agri_hub_idx", 0) + 1) % len(_agri_hubs)
-            st.session_state["_agri_hub_idx"] = hub_idx
-            det_city, det_lat, det_lon = _agri_hubs[hub_idx]
-
-            st.session_state.farm_lat = det_lat
-            st.session_state.farm_lon = det_lon
-            st.session_state.farm_location_name = det_city
-            matched_reg = get_closest_region(det_lat, det_lon)
-            st.session_state.selected_region = matched_reg
-            avail_crops = list(REGIONAL_CROP_SHARES.get(matched_reg, {}).keys())
-            if avail_crops:
-                st.session_state.selected_crop = avail_crops[0]
-            st.session_state.live_gps_active = True
-
-            st.query_params["lat"] = f"{det_lat:.4f}"
-            st.query_params["lon"] = f"{det_lon:.4f}"
-            st.query_params["place"] = det_city
-            st.toast(f"📍 Farm coordinates synced to {det_city} ({matched_reg}). For device browser GPS, click GPS button on map.", icon="📍")
-            st.rerun()
-
-    for p_idx, reg_name in enumerate(REGION_COORDS.keys()):
-        short_label = t(belt_keys[p_idx], lang)
-        is_active = (reg_name == st.session_state.selected_region)
-        with p_cols[p_idx + 1]:
-            btn_label = f"✅ {short_label}" if is_active else f"📍 {short_label}"
-            if st.button(btn_label, key=f"reg_pill_{p_idx}", type="primary" if is_active else "secondary", use_container_width=True, help=t("help_belt", lang)):
-                st.session_state.selected_region = reg_name
-                st.session_state.selected_crop = list(REGIONAL_CROP_SHARES[reg_name].keys())[0]
-                st.session_state.farm_lat = REGION_COORDS[reg_name]["lat"]
-                st.session_state.farm_lon = REGION_COORDS[reg_name]["lon"]
-                st.session_state.farm_location_name = reg_city_map.get(reg_name, reg_name.split()[0])
-                st.session_state.live_gps_active = False
-                st.query_params["lat"] = str(REGION_COORDS[reg_name]["lat"])
-                st.query_params["lon"] = str(REGION_COORDS[reg_name]["lon"])
-                st.query_params["place"] = st.session_state.farm_location_name
-                st.rerun()
 
     # Real-Time Weather & 45-Day Agromet Telemetry (SYNCHRONIZED WITH EXACT FARM GPS)
     ow_live = dict(openweather_service.fetch_live_current_weather(lat=st.session_state.farm_lat, lon=st.session_state.farm_lon))
@@ -1043,6 +881,49 @@ def main():
     err_band = safe_float(curr_scen.get("error_band_q_acre", 3.99), 3.99)
     yield_parts = scenario_sim["attribution"]
 
+    # ── TOP EXECUTIVE KPI STRIP (Immediate At-a-Glance Decision Summary) ──
+    _rain_p = safe_int(ow_live.get("rain_prob_pct", 15), 15)
+    _wind_k = safe_float(ow_live.get("wind_speed_kmh", 10.8), 10.8)
+    _is_pos = (net_profit > 0 and yield_delta > 0)
+    _is_safe = (_rain_p < 40 and _wind_k < 20.0)
+    if readiness_score >= 70 and _is_pos and _is_safe:
+        _verdict_short = "✅ Apply Window Open"
+        _verdict_col = "#047857"
+    elif not _is_pos:
+        _verdict_short = "⚖️ Skip / Monitor"
+        _verdict_col = "#b45309"
+    else:
+        _verdict_short = "⚠️ Delay Spray (Weather)"
+        _verdict_col = "#d97706"
+
+    _bio_short_name = bio_product.split(" (")[0]
+    _net_sign = "+" if net_profit >= 0 else "-"
+    _net_color = "#047857" if net_profit >= 0 else "#dc2626"
+    st.markdown(f"""
+    <div class="agri-kpi-strip">
+        <div class="agri-kpi-card">
+            <div class="agri-kpi-lbl">Active Crop & Location</div>
+            <div class="agri-kpi-val">{localized_active_crop}</div>
+            <div class="agri-kpi-sub">📍 {farm_name} • {safe_float(ow_live.get('temp_c', 28.5), 28.5):.1f}°C · Wind {_wind_k:.1f} km/h</div>
+        </div>
+        <div class="agri-kpi-card">
+            <div class="agri-kpi-lbl">Projected Yield & Lift</div>
+            <div class="agri-kpi-val">{pred_actual:.1f} <span style="font-size:0.82rem; font-weight:600; color:#64748b;">{t('yield_unit', lang)}</span></div>
+            <div class="agri-kpi-sub" style="color:#047857;">🧬 {yield_delta:+.2f} {t('yield_unit', lang)} ({_bio_short_name})</div>
+        </div>
+        <div class="agri-kpi-card">
+            <div class="agri-kpi-lbl">Decision Status</div>
+            <div class="agri-kpi-val" style="color:{_verdict_col}; font-size:1.12rem;">{_verdict_short}</div>
+            <div class="agri-kpi-sub">Readiness {readiness_score}/100 · Rain risk {_rain_p}%</div>
+        </div>
+        <div class="agri-kpi-card">
+            <div class="agri-kpi-lbl">Indicative Net Return</div>
+            <div class="agri-kpi-val" style="color:{_net_color};">{_net_sign}₹{abs(net_profit):,.0f} <span style="font-size:0.80rem; font-weight:600; color:#64748b;">/ acre</span></div>
+            <div class="agri-kpi-sub">Mandi ₹{crop_price:,.0f}/q · ROI {roi_pct:+.0f}%</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
     # ══════════════════════════════════════════════════════════════════════
     # TASK-FIRST FARMER NAVIGATION ARCHITECTURE (100% Localized & Synchronized)
     tab_keys = [
@@ -1112,15 +993,16 @@ def main():
     <div style="font-size: 0.70rem; color: #64748b; margin-top: 4px; border-top: 1px dashed #cbd5e1; padding-top: 2px;"><b>Source:</b> {f['provenance']}</div>
     </div>"""
 
-    why_html = f"""<div class="why-box" style="background: #ffffff; border: 2px solid #a7f3d0; border-radius: 14px; padding: 18px 22px; margin-top: 10px; box-shadow: 0 4px 12px rgba(5,150,105,0.06);">
-    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+    why_hdr = t('why_title', lang).rstrip(': ')
+    why_html = f"""<div class="why-box" style="background: #ffffff; border: 1.5px solid #a7f3d0; border-radius: 14px; padding: 16px 20px; margin-top: 10px; box-shadow: 0 2px 10px rgba(5,150,105,0.05);">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
     <div style="display: flex; align-items: center; gap: 8px;">
-    <span style="font-size: 1.3rem;">👨‍🌾</span>
-    <strong style="color: #065f46; font-size: 1.15rem;">{t('why_title', lang)} - {localized_active_crop}</strong>
+    <span style="font-size: 1.25rem;">👨‍🌾</span>
+    <strong style="color: #065f46; font-size: 1.05rem;">{why_hdr} — {localized_active_crop}</strong>
     </div>
     <span style="font-size: 0.72rem; font-weight: 800; background: #ecfdf5; color: #047857; padding: 2px 8px; border-radius: 8px; border: 1px solid #86efac;">Level 2 Agronomic Attribution</span>
     </div>
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 8px;">
     {factors_cards_html}
     </div>
     </div>"""
@@ -1129,78 +1011,68 @@ def main():
     # SECTION 1: 🌱 FIELD (Crop, Variety, Location, Sowing Date & Agmarknet Grid)
     # ═════════════════════════════════════════════════════════════════════════
     with tab_field:
-        st.markdown("""
-        <div style="margin-top: 10px; margin-bottom: 12px;">
-            <div style="font-size: 1.35rem; font-weight: 900; color: #064e3b; display: flex; align-items: center; gap: 8px;">
-                🌱 Field Context Identity & Operational Subsystems
-            </div>
-            <div style="font-size: 0.90rem; color: #475569; font-weight: 550;">
-                Crop selection, variety, sowing date, growth stage, ICAR regional cultivation distribution, and Agmarknet 2.0 APMC benchmark marketplace:
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        sub_crops, sub_mandi, sub_mcii = st.tabs([
+            t("sub_crops", lang),
+            t("sub_mandi", lang),
+            t("sub_mcii", lang, count=len(mcii_stations) if mcii_stations else 0),
+        ])
 
-        # Agmarknet 2.0 APMC Marketplace Header
-        st.markdown("""
-        <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 12px; padding: 14px 18px; margin: 16px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-            <div>
-                <div style="font-size: 1.28rem; font-weight: 900; color: #064e3b; display: flex; align-items: center; gap: 8px;">
-                    🏛️ Agmarknet 2.0 Official Benchmark & APMC Commodity Grid
+        with sub_crops:
+            st.markdown(f"#### {t('crop_sec_heading', lang, region=localized_reg)}")
+            st.caption("Official regional crop acreage share (ICAR) synced with archived Agmarknet 2.0 modal rates & 2026-27 MSP. Select a crop to recalculate ML & AIPW attribution:")
+
+            cur_crops = REGIONAL_CROP_SHARES.get(st.session_state.selected_region, {})
+            crop_card_cols = st.columns(len(cur_crops))
+
+            for c_idx, (c_name, c_info) in enumerate(cur_crops.items()):
+                is_selected = (c_name == st.session_state.selected_crop)
+                localized_crop_name = t_crop(c_name, lang)
+                localized_crop_desc = t_crop_desc(c_info['desc'], lang)
+
+                border_style = "2px solid #047857; background: #ecfdf5; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.14);" if is_selected else "1px solid #e2e8f0; background: #ffffff;"
+                badge_html = f"<span style='background:#047857; color:white; font-size:0.70rem; font-weight:800; padding:2px 8px; border-radius:10px;'>★ {t('active_field_badge', lang)}</span>" if is_selected else ""
+                c_mandi = agmarknet_engine.get_mandi_intelligence_for_crop(c_name, True)
+                c_price = safe_float(c_mandi.get("realizable_price", 0), 2500.0) if safe_float(c_mandi.get("realizable_price", 0), 0) > 0 else 2500.0
+
+                with crop_card_cols[c_idx]:
+                    card_html = (
+                        f'<div style="border-radius: 12px; padding: 12px 10px; text-align: center; margin-bottom: 8px; border: {border_style}; min-height: 215px; display: flex; flex-direction: column; justify-content: space-between;">'
+                        f'<div>'
+                        f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; min-height: 24px;">'
+                        f'<span style="font-size: 1.55rem;">{c_info["icon"]}</span>'
+                        f'{badge_html}'
+                        f'</div>'
+                        f'<div style="font-weight: 800; font-size: 0.98rem; color: #0f172a; line-height: 1.25; min-height: 2.5em; display: flex; align-items: center; justify-content: center;">{localized_crop_name}</div>'
+                        f'</div>'
+                        f'<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 6px; margin: 6px 0;">'
+                        f'<div style="font-size: 0.68rem; color: #475569; font-weight: 800; text-transform: uppercase;">Indicative Mandi</div>'
+                        f'<div style="font-size: 1.15rem; font-weight: 900; color: #047857;">₹{c_price:,.0f} <span style="font-size: 0.76rem; font-weight: 600; color: #475569;">/q</span></div>'
+                        f'</div>'
+                        f'<div style="font-size: 0.78rem; color: #475569; line-height: 1.3; font-weight: 550; min-height: 2.6em;">{localized_crop_desc}</div>'
+                        f'</div>'
+                    )
+                    st.markdown(card_html, unsafe_allow_html=True)
+                    short_btn_crop = localized_crop_name.split("(")[0].strip().split()[0]
+                    if not is_selected:
+                        if st.button(t("select_crop_btn", lang, crop=short_btn_crop), key=f"btn_crop_{c_idx}", use_container_width=True):
+                            st.session_state.selected_crop = c_name
+                            st.rerun()
+                    else:
+                        st.markdown(f"<div style='text-align:center; font-size:0.76rem; font-weight:800; color:#047857; padding:8px 0;'>✅ {t('active_field_badge', lang)}</div>", unsafe_allow_html=True)
+
+        with sub_mandi:
+            st.markdown(f"""
+            <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 12px; padding: 12px 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                <div>
+                    <div style="font-size: 1.08rem; font-weight: 850; color: #064e3b;">🏛️ Agmarknet 2.0 Archived APMC Benchmark & CACP 2026-27 MSP</div>
+                    <div style="font-size: 0.82rem; color: #166534; font-weight: 550;">{t('agmark_caption', lang)}</div>
                 </div>
-                <div style="font-size: 0.88rem; color: #166534; font-weight: 600; margin-top: 3px;">
-                    Official Directorate of Marketing & Inspection (DMI), Ministry of Agriculture & Farmers Welfare. Synchronized daily APMC modal spot prices & CACP MSP floor.
-                </div>
+                <a href="https://agmarknet.gov.in/home" target="_blank" style="background: #047857; color: white; padding: 7px 14px; border-radius: 8px; font-weight: 750; font-size: 0.80rem; text-decoration: none; white-space: nowrap;">
+                    🌐 agmarknet.gov.in ↗
+                </a>
             </div>
-            <a href="https://agmarknet.gov.in/home" target="_blank" style="background: #059669; color: white; padding: 8px 18px; border-radius: 8px; font-weight: 800; font-size: 0.85rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 2px 8px rgba(5,150,105,0.25);">
-                🌐 Open agmarknet.gov.in ↗
-            </a>
-        </div>
-        """, unsafe_allow_html=True)
+            """, unsafe_allow_html=True)
 
-        st.markdown(f"#### 🌾 {t('crop_sec_heading', lang, region=localized_reg)} & Agmarknet 2.0 Benchmark")
-        st.caption("Official regional crop acreage distribution (ICAR) synchronized with live APMC daily market rates. Tap any crop to run ML causal attribution:")
-
-        cur_crops = REGIONAL_CROP_SHARES.get(st.session_state.selected_region, {})
-        crop_card_cols = st.columns(len(cur_crops))
-    
-        for c_idx, (c_name, c_info) in enumerate(cur_crops.items()):
-            is_selected = (c_name == st.session_state.selected_crop)
-            localized_crop_name = t_crop(c_name, lang)
-            localized_season = t_season(c_info['season'], lang)
-            localized_crop_desc = t_crop_desc(c_info['desc'], lang)
-            acreage_text = t("acreage_share", lang, share=c_info['share'])
-        
-            border_style = "2.5px solid #059669; background: #ecfdf5; box-shadow: 0 4px 14px rgba(5, 150, 105, 0.2);" if is_selected else "1px solid #e2e8f0; background: #ffffff;"
-            badge_html = f"<span style='background:#059669; color:white; font-size:0.82rem; font-weight:800; padding:3px 10px; border-radius:12px;'>★ {t('active_field_badge', lang)}</span>" if is_selected else ""
-            c_mandi = agmarknet_engine.get_mandi_intelligence_for_crop(c_name, True)
-            c_price = safe_float(c_mandi.get("realizable_price", 0), 2500.0) if safe_float(c_mandi.get("realizable_price", 0), 0) > 0 else 2500.0
-        
-            with crop_card_cols[c_idx]:
-                card_html = (
-                    f'<div style="border-radius: 14px; padding: 14px 10px; text-align: center; margin-bottom: 8px; border: {border_style}; min-height: 200px;">'
-                    f'<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; min-height: 24px;">'
-                    f'<span style="font-size: 1.8rem;">{c_info["icon"]}</span>'
-                    f'{badge_html}'
-                    f'</div>'
-                    f'<div style="font-weight: 800; font-size: 1.15rem; color: #0f172a; line-height: 1.25;">{localized_crop_name}</div>'
-                    f'<div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 6px; margin: 10px 0;">'
-                    f'<div style="font-size: 0.75rem; color: #475569; font-weight: 800; text-transform: uppercase;">Mandi Market Price</div>'
-                    f'<div style="font-size: 1.30rem; font-weight: 900; color: #047857;">₹{c_price:,.0f} <span style="font-size: 0.82rem; font-weight: 600; color: #475569;">/q</span></div>'
-                    f'</div>'
-                    f'<div style="font-size: 0.86rem; color: #334155; line-height: 1.35; margin-top: 6px; font-weight: 550;">{localized_crop_desc}</div>'
-                    f'</div>'
-                )
-                st.markdown(card_html, unsafe_allow_html=True)
-                if not is_selected:
-                    if st.button(t("select_crop_btn", lang, crop=localized_crop_name.split()[0]), key=f"btn_crop_{c_idx}", use_container_width=True):
-                        st.session_state.selected_crop = c_name
-                        st.rerun()
-
-        # Agmarknet 2.0 Commodity Group Tabs
-        with st.container():
-            st.markdown(f"#### {t('agmark_expander_title', lang)}")
-            st.caption(f"{t('agmark_caption', lang)} [Home-Agmarknet 2.0 (agmarknet.gov.in/home)](https://agmarknet.gov.in/home)")
-        
             tab_cereals, tab_oilseeds, tab_pulses, tab_fibre, tab_veg = st.tabs([
                 t("agmark_tab_cereals", lang),
                 t("agmark_tab_oilseeds", lang),
@@ -1208,9 +1080,9 @@ def main():
                 t("agmark_tab_fibre", lang),
                 t("agmark_tab_veg", lang)
             ])
-        
+
             agmark_full_df = agmarknet_engine.load_agmarknet_data()
-        
+
             def render_commodity_group_cards(group_filter, key_prefix):
                 if agmark_full_df.empty:
                     return
@@ -1226,7 +1098,7 @@ def main():
                     delta = p_01 - msp_val if msp_val > 0 else 0
                     trend_delta = p_01 - p_30
                     trend_sym = f"+₹{trend_delta:,.0f}" if trend_delta >= 0 else f"-₹{abs(trend_delta):,.0f}"
-                
+
                     matched_app_crop = None
                     for app_c, ag_c in agmarknet_engine.CROP_TO_AGMARKNET.items():
                         if ag_c.lower() in c_name_raw.lower() or c_name_raw.lower() in ag_c.lower():
@@ -1243,41 +1115,50 @@ def main():
                             matched_app_crop = "Onion"
                         else:
                             matched_app_crop = "Soybean"
-                        
+
                     is_active = (st.session_state.selected_crop == c_name_raw or st.session_state.selected_crop == matched_app_crop)
-                    box_border = "2px solid #059669; background: #ecfdf5;" if is_active else "1.5px solid #e2e8f0; background: #ffffff;"
-                
+                    box_border = "2px solid #059669; background: #ecfdf5;" if is_active else "1px solid #e2e8f0; background: #ffffff;"
+
                     v_color = "#059669" if delta >= 0 else "#dc2626"
                     v_sym = "🟢" if delta >= 0 else "🔴"
-                
+                    arr_lbl = t("agmark_card_arrival", lang).rstrip(":： ")
+                    h72_lbl = t("agmark_card_72h", lang).rstrip(":： ")
+
                     with cols[i % 4]:
                         box_html = (
-                            f'<div style="{box_border} border-radius: 12px; padding: 16px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.04); text-align: left;">'
-                            f'<div style="font-weight: 800; font-size: 1.05rem; color: #0f172a; margin-bottom: 6px;" title="{c_name_raw}">{c_name_display}</div>'
-                            f'<div style="font-size: 1.4rem; font-weight: 900; color: #059669;">₹{p_01:,.0f} <span style="font-size: 0.8rem; font-weight: 600; color: #64748b;">/q</span></div>'
-                            f'<div style="font-size: 0.72rem; color: #475569; margin: 6px 0 2px 0;">Govt MSP: ₹{msp_val:,.0f}</div>'
-                            f'<div style="font-size: 0.78rem; font-weight: 800; color: {v_color}; margin-bottom: 8px;">{v_sym} {delta:+,.0f} {t("agmark_card_vs_msp", lang)}</div>'
-                            f'<div style="border-top: 1px dashed #cbd5e1; margin: 8px 0;"></div>'
-                            f'<div style="font-size: 0.68rem; color: #64748b; font-weight: 600;">{t("agmark_card_arrival", lang)}: {arr_01:,.1f} MT | {t("agmark_card_72h", lang)}: {trend_sym}</div>'
+                            f'<div style="{box_border} border-radius: 12px; padding: 14px; margin-bottom: 8px; box-shadow: 0 1px 4px rgba(0,0,0,0.03); text-align: left;">'
+                            f'<div style="font-weight: 800; font-size: 0.96rem; color: #0f172a; margin-bottom: 4px; min-height: 2.4em; line-height: 1.25;" title="{c_name_raw}">{c_name_display}</div>'
+                            f'<div style="font-size: 1.30rem; font-weight: 900; color: #047857;">₹{p_01:,.0f} <span style="font-size: 0.78rem; font-weight: 600; color: #64748b;">/q</span></div>'
+                            f'<div style="font-size: 0.74rem; color: #475569; margin: 4px 0 2px 0;">Govt MSP: ₹{msp_val:,.0f}</div>'
+                            f'<div style="font-size: 0.76rem; font-weight: 800; color: {v_color}; margin-bottom: 8px;">{v_sym} {delta:+,.0f} {t("agmark_card_vs_msp", lang)}</div>'
+                            f'<div style="border-top: 1px dashed #cbd5e1; margin: 6px 0;"></div>'
+                            f'<div style="font-size: 0.72rem; color: #475569; font-weight: 600;">{arr_lbl}: {arr_01:,.1f} MT · {h72_lbl}: {trend_sym}</div>'
                             f'</div>'
                         )
                         st.markdown(box_html, unsafe_allow_html=True)
                         if is_active:
-                            st.markdown(f'<div style="text-align: center; font-size: 0.75rem; font-weight: 800; color: #059669; padding: 6px 0;">★ {t("active_field_badge", lang)}</div>', unsafe_allow_html=True)
+                            st.markdown(f'<div style="text-align: center; font-size: 0.74rem; font-weight: 800; color: #059669; padding: 6px 0;">★ {t("active_field_badge", lang)}</div>', unsafe_allow_html=True)
                         else:
-                            btn_lbl = t("select_crop_btn", lang, crop=c_name_display.split()[0])
+                            clean_btn_name = c_name_display.split("(")[0].strip().split()[0]
+                            btn_lbl = t("select_crop_btn", lang, crop=clean_btn_name)
                             if st.button(btn_lbl, key=f"sel_ag_{key_prefix}_{i}", use_container_width=True):
                                 st.session_state.selected_crop = c_name_raw
                                 st.rerun()
-                            
+
             with tab_cereals: render_commodity_group_cards("Cereals", "cereals")
             with tab_oilseeds: render_commodity_group_cards("Oil Seeds", "oilseeds")
             with tab_pulses: render_commodity_group_cards("Pulses", "pulses")
             with tab_fibre: render_commodity_group_cards("Fibre Crops", "fibre")
             with tab_veg: render_commodity_group_cards(["Vegetables", "Others"], "veg")
 
-        from services import annam_mcii_ui
-        annam_mcii_ui.render_annam_mcii_tab(lang=lang, active_crop=st.session_state.selected_crop)
+        with sub_mcii:
+            from services import annam_mcii_ui
+            annam_mcii_ui.render_annam_mcii_tab(
+                lang=lang,
+                active_crop=st.session_state.selected_crop,
+                farm_lat=farm_lat,
+                farm_lon=farm_lon,
+            )
 
     # ═════════════════════════════════════════════════════════════════════════
     # SECTION 2: 🧪 SOIL (pH, N, P, K, SOC, EC & ICAR Rhizosphere Rules)
@@ -1299,34 +1180,30 @@ def main():
     # ═════════════════════════════════════════════════════════════════════════
     with tab_weather:
         st.subheader(t("tab1_heading", lang))
+        w_status = ow_live.get("status", "DEMO / SYNTHETIC")
+        w_source = ow_live.get("telemetry_source", "Regional Agro-Climatology Normals")
+        is_w_live = (w_status == "LIVE")
+        w_banner_bg = "#f0fdf4" if is_w_live else "#fffbeb"
+        w_banner_bdr = "#86efac" if is_w_live else "#fde68a"
+        w_banner_txt = "#166534" if is_w_live else "#92400e"
+        w_badge_text = f"LIVE ({w_source})" if is_w_live else f"OFFLINE FALLBACK ({w_source})"
+
         st.markdown(f"""
-        <div style="background: #f0fdf4; border: 1px solid #86efac; border-radius: 12px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+        <div style="background: {w_banner_bg}; border: 1px solid {w_banner_bdr}; border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
             <div>
-                <strong style="color: #166534; font-size: 1rem;">{t('ow_active_banner', lang)}</strong>
-                <span style="font-size: 0.85rem; color: #15803d; margin-left: 10px;">{t('ow_key_label', lang)} <code>{ow_live.get('active_key_name', 'open-meteo')}</code></span>
+                <strong style="color: {w_banner_txt}; font-size: 0.96rem;">{t('ow_active_banner', lang)}</strong>
+                <span style="background: #ffffff; border: 1px solid {w_banner_bdr}; color: {w_banner_txt}; font-size: 0.72rem; font-weight: 800; padding: 2px 9px; border-radius: 10px; margin-left: 8px;">{w_badge_text}</span>
             </div>
-            <div style="font-size: 0.9rem; font-weight: 700; color: #0f172a;">
-                📍 {ow_live['location']}: <span style="color: #ef4444;">{ow_live['temp_c']}°C</span> ({t('ow_feels_like', lang)} {ow_live['feels_like_c']}°C) | 💧 {ow_live['humidity_pct']}% {t('ow_rh', lang)} | 💨 {ow_live['wind_speed_kmh']} km/h
+            <div style="font-size: 0.88rem; font-weight: 700; color: #0f172a;">
+                📍 {ow_live['location']}: <span style="color: #dc2626;">{ow_live['temp_c']}°C</span> ({t('ow_feels_like', lang)} {ow_live['feels_like_c']}°C) | 💧 {ow_live['humidity_pct']}% {t('ow_rh', lang)} | 💨 {ow_live['wind_speed_kmh']} km/h
             </div>
         </div>
         """, unsafe_allow_html=True)
 
         # Interactive Weather Radar Map
         with st.container():
-            st.markdown(f"#### 🛰️ {t('radar_map_title', lang)}")
-            w_status = ow_live.get("status", "DEMO / SYNTHETIC")
-            w_source = ow_live.get("telemetry_source", "Regional Agro-Climatology Normals")
-            w_badge_bg = "#ecfdf5" if w_status == "LIVE" else "#eff6ff"
-            w_badge_border = "#86efac" if w_status == "LIVE" else "#bfdbfe"
-            w_badge_color = "#15803d" if w_status == "LIVE" else "#1e40af"
-            st.markdown(f"""
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-                <span style="font-size:0.8rem; color:#475569;">Live Satellite Cloud Cover, Precipitation Radar, Wind Drift Engine & Exact Farm GPS Locator.</span>
-                <span style="background:{w_badge_bg}; border:1px solid {w_badge_border}; color:{w_badge_color}; font-size:0.72rem; font-weight:800; padding:2px 10px; border-radius:12px;">
-                    STATUS: {w_status} ({w_source})
-                </span>
-            </div>
-            """, unsafe_allow_html=True)
+            st.markdown(f"#### {t('radar_map_title', lang)}")
+            st.caption("Live Satellite Cloud Cover, RainViewer Doppler Precipitation Radar, Wind Speed & Field Pin GPS Locator.")
             map_html = interactive_map_service.generate_interactive_weather_map_html(
                 lat=st.session_state.farm_lat,
                 lon=st.session_state.farm_lon,
@@ -1485,233 +1362,242 @@ def main():
     # SECTION 4: 🚜 MANAGEMENT (LeafVision Scanner & Farm Ledger)
     # ═════════════════════════════════════════════════════════════════════════
     with tab_management:
-        from services import management_engine
-        management_engine.render_management_tab_ui(
-            field_ctx=field_ctx,
-            lang=lang,
-            t_func=t,
-            localized_crop_name=localized_active_crop
-        )
+        sub_mgmt_cockpit, sub_mgmt_vision, sub_mgmt_ledger = st.tabs([
+            t("sub_cockpit", lang),
+            t("sub_leafvision", lang),
+            t("sub_memory", lang),
+        ])
 
-        # LeafVision Scanner
-        st.markdown("""
-        <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 16px; padding: 18px 22px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(0,0,0,0.04);">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <div style="background: #ecfdf5; border: 1.5px solid #a7f3d0; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">
-                        🍃
-                    </div>
-                    <div>
-                        <div style="font-size: 1.15rem; font-weight: 900; color: #0f172a;">
-                            LeafVision: Preliminary Foliar Visual Screener & Telemetry Sync
+        with sub_mgmt_cockpit:
+            from services import management_engine
+            management_engine.render_management_tab_ui(
+                field_ctx=field_ctx,
+                lang=lang,
+                t_func=t,
+                localized_crop_name=localized_active_crop
+            )
+
+        with sub_mgmt_vision:
+            # LeafVision Scanner
+            st.markdown("""
+            <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 16px 20px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,0.03);">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem;">
+                            🍃
                         </div>
-                        <div style="font-size: 0.78rem; color: #64748b; font-weight: 500;">
-                            MobileNetV3-Small Backbone + OOD Guard & ExG/HSV Mask (Unvalidated for Pathogen ID) • Synchronized with Soil & Weather
+                        <div>
+                            <div style="font-size: 1.10rem; font-weight: 850; color: #0f172a;">
+                                LeafVision: Preliminary Foliar Visual Screener & Telemetry Sync
+                            </div>
+                            <div style="font-size: 0.78rem; color: #64748b; font-weight: 500;">
+                                MobileNetV3-Small Backbone + Non-Leaf OOD Gate & ExG/HSV Mask (Screener Only) • Synced with Soil & Weather
+                            </div>
                         </div>
                     </div>
-                </div>
-                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <span style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px;">🛡️ Non-Leaf OOD Gate Active</span>
-                    <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px;">🧪 Soil NPK Synchronized</span>
-                </div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-        
-        st.markdown(f"<div style='font-size:0.85rem; font-weight:800; color:#1e293b; margin-bottom:6px;'>{t('leafvision_samples_title', lang)}</div>", unsafe_allow_html=True)
-        demo_cols = st.columns(5)
-        if demo_cols[0].button(t("sample_soybean", lang), use_container_width=True, key="bm_soy_m"): st.session_state["lv_active_sample"] = ("assets/leaf_samples/soybean_rust.jpg", "Soybean")
-        if demo_cols[1].button(t("sample_cotton", lang), use_container_width=True, key="bm_cot_m"): st.session_state["lv_active_sample"] = ("assets/leaf_samples/cotton_bacterial_blight.jpg", "Cotton")
-        if demo_cols[2].button(t("sample_rice", lang), use_container_width=True, key="bm_rice_m"): st.session_state["lv_active_sample"] = ("assets/leaf_samples/rice_blast.jpg", "Rice (Paddy)")
-        if demo_cols[3].button(t("sample_onion", lang), use_container_width=True, key="bm_oni_m"): st.session_state["lv_active_sample"] = ("assets/leaf_samples/onion_purple_blotch.jpg", "Onion")
-        if demo_cols[4].button(t("sample_healthy", lang), use_container_width=True, key="bm_hlth_m"): st.session_state["lv_active_sample"] = ("assets/leaf_samples/healthy_canopy.jpg", "Healthy")
-
-        leaf_file = st.file_uploader(t("leafvision_uploader_label", lang), help=t("help_leaf_upload", lang), type=["jpg", "jpeg", "png", "webp"], key="leafvision_uploader_m")
-        
-        soil_telemetry_pkg = {
-            "n": safe_float(n_curr, 140.0), "p": safe_float(p_curr, 16.4), "k": safe_float(k_curr, 300.0),
-            "zn": safe_float(zn_curr, 1.2), "b": safe_float(b_curr, 0.8),
-            "ph": safe_float(ph_curr, 7.2), "oc": safe_float(oc_curr, 0.52)
-        }
-        weather_telemetry_pkg = {
-            "temp_c": safe_float(ow_live.get("temp_c", 28.5), 28.5),
-            "humidity_pct": safe_int(ow_live.get("humidity_pct", 65), 65),
-            "wind_speed_kmh": safe_float(ow_live.get("wind_speed_kmh", 8.0), 8.0),
-            "rain_prob_pct": safe_int(ow_live.get("rain_prob_pct", 10), 10),
-            "heat_stress_days": safe_int(heat_stress, 2)
-        }
-        
-        active_sample_data = st.session_state.get("lv_active_sample", None)
-        current_source_id = None; raw_input_data = None; forced_crop_hint = None
-        
-        if leaf_file is not None:
-            current_source_id = f"upload_{leaf_file.name}_{leaf_file.size}_{farm_lat:.3f}_{farm_lon:.3f}_{crop}"
-            raw_input_data = leaf_file
-        elif active_sample_data is not None:
-            current_source_id = f"sample_{active_sample_data[0]}_{active_sample_data[1]}_{farm_lat:.3f}_{farm_lon:.3f}_{crop}"
-            raw_input_data = active_sample_data[0]
-            forced_crop_hint = active_sample_data[1] if active_sample_data[1] != "Healthy" else None
-            
-        if current_source_id is not None:
-            if st.session_state.get("lv_cached_source_id") != current_source_id or "lv_cached_res" not in st.session_state:
-                with st.spinner("LeafVision analyzing specimen and synchronizing telemetry..."):
-                    lv_engine = leafvision_engine.get_leafvision_engine()
-                    res = lv_engine.analyze_leaf_sample(image_input=raw_input_data, forced_crop=forced_crop_hint, soil_data=soil_telemetry_pkg, weather_data=weather_telemetry_pkg, active_field_crop=crop)
-                    st.session_state["lv_cached_res"] = res; st.session_state["lv_cached_source_id"] = current_source_id
-                    
-            lv_res = st.session_state.get("lv_cached_res", None)
-            if lv_res and lv_res.get("status") == "Success":
-                col_img1, col_img2, col_dossier = st.columns([1, 1, 2.5])
-                orig_img = lv_res.get("original_image"); heatmap_img = lv_res.get("heatmap_image")
-                if orig_img is None and leaf_file is not None:
-                    try: leaf_file.seek(0); orig_img = Image.open(leaf_file)
-                    except Exception: orig_img = None
-                        
-                with col_img1:
-                    if orig_img is not None: st.image(orig_img, caption="1. Field Leaf Photo", use_container_width=True)
-                with col_img2:
-                    if heatmap_img is not None: st.image(heatmap_img, caption="2. LeafVision AI Lesion Segmentation", use_container_width=True)
-                with col_dossier:
-                    st.markdown(leafvision_engine.render_unified_foliar_cockpit_html(lv_res), unsafe_allow_html=True)
-
-        st.markdown("---")
-
-        # Farm Ledger & Supabase Memory
-        db_conn = supabase_client.test_connection()
-        db_status_text = "🟢 LIVE: Supabase Cloud PostgreSQL" if db_conn.get("status") == "LIVE" else "🟡 DEMO / SYNTHETIC: Local Session Memory"
-        st.markdown(f"""
-        <div style="background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 50%, #eff6ff 100%); border: 1.5px solid #a7f3d0; border-radius: 16px; padding: 18px 22px; margin-bottom: 20px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px;">
-                <div style="display: flex; align-items: center; gap: 12px;">
-                    <div style="background: #ffffff; border: 1.5px solid #86efac; width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem;">📖</div>
-                    <div>
-                        <div style="font-size: 1.2rem; font-weight: 900; color: #0f172a;">{t('farm_memory_hero_title', lang)}</div>
-                        <div style="font-size: 0.8rem; color: #475569; font-weight: 600;">{t('farm_memory_hero_sub', lang)}</div>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <span style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px;">🛡️ Non-Leaf OOD Gate Active</span>
+                        <span style="background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px;">🧪 Soil NPK Synchronized</span>
                     </div>
-                </div>
-                <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-                    <span style="background: #ffffff; border: 1px solid #bbf7d0; color: #15803d; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px;">{db_status_text}</span>
-                    <span style="background: #ffffff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px;">🛡️ Bank KCC & PMFBY Certified</span>
-                </div>
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
-        
-        history = supabase_client.fetch_season_journal_history()
-        analytics = supabase_client.calculate_lifetime_farm_analytics(history)
-        
-        l_c1, l_c2, l_c3, l_c4 = st.columns(4)
-        with l_c1: st.metric(t("mem_seasons_logged", lang), f"{analytics['total_seasons']}")
-        with l_c2: st.metric(t("mem_cum_extra_yield", lang), f"+{analytics['lifetime_extra_yield_q']} {t('yield_unit', lang)}")
-        with l_c3: st.metric(t("mem_cum_net_profit", lang), f"+₹{analytics['lifetime_net_profit_rs']:,.0f}")
-        with l_c4: st.metric(t("mem_farm_calib", lang), analytics.get("calibration_index", "Pending User Records"))
-        
-        current_telemetry_pkg = {
-            "region": region,
-            "latitude": safe_float(farm_lat, 18.5204),
-            "longitude": safe_float(farm_lon, 73.8567),
-            "crop_type": crop,
-            "temperature_c": safe_float(ow_live.get("temp_c", 28.5), 28.5),
-            "humidity_pct": safe_int(ow_live.get("humidity_pct", 65), 65),
-            "rain_probability_pct": safe_int(ow_live.get("rain_prob_pct", 10), 10),
-            "heat_stress_days": safe_int(heat_stress, 2),
-            "soil_n_kg_ha": safe_float(n_curr, 140.0),
-            "soil_p_kg_ha": safe_float(p_curr, 16.4),
-            "soil_k_kg_ha": safe_float(k_curr, 300.0),
-            "soil_ph": safe_float(ph_curr, 7.2),
-            "disease_risk_score": safe_float(dis_risk, 35.0),
-            "recommended_product": f"{bio_product} ({dosage} L/acre)",
-            "spray_window_status": "Optimal Spray Window" if safe_int(ow_live.get("rain_prob_pct", 10), 10) <= 20 else "Sub-Optimal (Rain Risk)"
-        }
-
-        now_dt = datetime.now()
-        last_sync = st.session_state.get("last_telemetry_sync_time", None)
-        if last_sync is None or (now_dt - last_sync).total_seconds() >= 900:
-            supabase_client.log_telemetry_snapshot(current_telemetry_pkg)
-            st.session_state["last_telemetry_sync_time"] = now_dt
-
-        col_tel_status, col_tel_btn = st.columns([3, 1])
-        with col_tel_status:
-            st.markdown(f"""
-            <div style="background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 12px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="width: 10px; height: 10px; background: #10b981; border-radius: 50%; display: inline-block;"></span>
-                    <span style="font-size: 0.8rem; font-weight: 800; color: #0f172a;">{t('mem_feat_a_title', lang)}</span>
-                </div>
-                <div style="font-size: 0.74rem; color: #64748b;">
-                    Synced: <strong>{farm_name}</strong> • Temp: <strong>{current_telemetry_pkg['temperature_c']}°C</strong> • Rain: <strong>{current_telemetry_pkg['rain_probability_pct']}%</strong>
                 </div>
             </div>
             """, unsafe_allow_html=True)
-        with col_tel_btn:
-            if st.button(t("mem_sync_now_btn", lang), use_container_width=True, key="btn_sync_telemetry_m"):
+
+            st.markdown(f"<div style='font-size:0.85rem; font-weight:800; color:#1e293b; margin-bottom:6px;'>{t('leafvision_samples_title', lang)}</div>", unsafe_allow_html=True)
+            demo_cols = st.columns(5)
+            if demo_cols[0].button(t("sample_soybean", lang), use_container_width=True, key="bm_soy_m"): st.session_state["lv_active_sample"] = ("assets/leaf_samples/soybean_rust.jpg", "Soybean")
+            if demo_cols[1].button(t("sample_cotton", lang), use_container_width=True, key="bm_cot_m"): st.session_state["lv_active_sample"] = ("assets/leaf_samples/cotton_bacterial_blight.jpg", "Cotton")
+            if demo_cols[2].button(t("sample_rice", lang), use_container_width=True, key="bm_rice_m"): st.session_state["lv_active_sample"] = ("assets/leaf_samples/rice_blast.jpg", "Rice (Paddy)")
+            if demo_cols[3].button(t("sample_onion", lang), use_container_width=True, key="bm_oni_m"): st.session_state["lv_active_sample"] = ("assets/leaf_samples/onion_purple_blotch.jpg", "Onion")
+            if demo_cols[4].button(t("sample_healthy", lang), use_container_width=True, key="bm_hlth_m"): st.session_state["lv_active_sample"] = ("assets/leaf_samples/healthy_canopy.jpg", "Healthy")
+
+            leaf_file = st.file_uploader(t("leafvision_uploader_label", lang), help=t("help_leaf_upload", lang), type=["jpg", "jpeg", "png", "webp"], key="leafvision_uploader_m")
+
+            soil_telemetry_pkg = {
+                "n": safe_float(n_curr, 140.0), "p": safe_float(p_curr, 16.4), "k": safe_float(k_curr, 300.0),
+                "zn": safe_float(zn_curr, 1.2), "b": safe_float(b_curr, 0.8),
+                "ph": safe_float(ph_curr, 7.2), "oc": safe_float(oc_curr, 0.52)
+            }
+            weather_telemetry_pkg = {
+                "temp_c": safe_float(ow_live.get("temp_c", 28.5), 28.5),
+                "humidity_pct": safe_int(ow_live.get("humidity_pct", 65), 65),
+                "wind_speed_kmh": safe_float(ow_live.get("wind_speed_kmh", 8.0), 8.0),
+                "rain_prob_pct": safe_int(ow_live.get("rain_prob_pct", 10), 10),
+                "heat_stress_days": safe_int(heat_stress, 2)
+            }
+
+            active_sample_data = st.session_state.get("lv_active_sample", None)
+            current_source_id = None; raw_input_data = None; forced_crop_hint = None
+
+            if leaf_file is not None:
+                current_source_id = f"upload_{leaf_file.name}_{leaf_file.size}_{farm_lat:.3f}_{farm_lon:.3f}_{crop}"
+                raw_input_data = leaf_file
+            elif active_sample_data is not None:
+                current_source_id = f"sample_{active_sample_data[0]}_{active_sample_data[1]}_{farm_lat:.3f}_{farm_lon:.3f}_{crop}"
+                raw_input_data = active_sample_data[0]
+                forced_crop_hint = active_sample_data[1] if active_sample_data[1] != "Healthy" else None
+
+            if current_source_id is not None:
+                if st.session_state.get("lv_cached_source_id") != current_source_id or "lv_cached_res" not in st.session_state:
+                    with st.spinner("LeafVision analyzing specimen and synchronizing telemetry..."):
+                        lv_engine = leafvision_engine.get_leafvision_engine()
+                        res = lv_engine.analyze_leaf_sample(image_input=raw_input_data, forced_crop=forced_crop_hint, soil_data=soil_telemetry_pkg, weather_data=weather_telemetry_pkg, active_field_crop=crop)
+                        st.session_state["lv_cached_res"] = res; st.session_state["lv_cached_source_id"] = current_source_id
+
+                lv_res = st.session_state.get("lv_cached_res", None)
+                if lv_res and lv_res.get("status") == "Success":
+                    col_img1, col_img2, col_dossier = st.columns([1, 1, 2.5])
+                    orig_img = lv_res.get("original_image"); heatmap_img = lv_res.get("heatmap_image")
+                    if orig_img is None and leaf_file is not None:
+                        try: leaf_file.seek(0); orig_img = Image.open(leaf_file)
+                        except Exception: orig_img = None
+
+                    with col_img1:
+                        if orig_img is not None: st.image(orig_img, caption="1. Field Leaf Photo", use_container_width=True)
+                    with col_img2:
+                        if heatmap_img is not None: st.image(heatmap_img, caption="2. LeafVision Spatial Segmentation", use_container_width=True)
+                    with col_dossier:
+                        st.markdown(leafvision_engine.render_unified_foliar_cockpit_html(lv_res), unsafe_allow_html=True)
+                elif lv_res and lv_res.get("status") == "OOD_Rejected":
+                    st.warning(f"🛡️ **Non-Leaf Image Rejected:** {lv_res.get('message', 'Upload a clear crop leaf photograph.')}")
+
+        with sub_mgmt_ledger:
+            # Farm Ledger & Supabase Memory
+            db_conn = supabase_client.test_connection()
+            db_status_text = "🟢 LIVE: Supabase Cloud PostgreSQL" if db_conn.get("status") == "LIVE" else "🟡 DEMO / LOCAL: Session Memory Ledger"
+            st.markdown(f"""
+            <div style="background: linear-gradient(135deg, #f0fdf4 0%, #eff6ff 100%); border: 1px solid #a7f3d0; border-radius: 14px; padding: 14px 18px; margin-bottom: 14px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div style="background: #ffffff; border: 1px solid #86efac; width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.35rem;">📖</div>
+                        <div>
+                            <div style="font-size: 1.10rem; font-weight: 850; color: #0f172a;">{t('farm_memory_hero_title', lang)}</div>
+                            <div style="font-size: 0.78rem; color: #475569; font-weight: 550;">{t('farm_memory_hero_sub', lang)}</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                        <span style="background: #ffffff; border: 1px solid #bbf7d0; color: #15803d; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px;">{db_status_text}</span>
+                        <span style="background: #ffffff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 0.72rem; font-weight: 800; padding: 4px 10px; border-radius: 20px;">🛡️ SHA-256 Attested Ledger</span>
+                    </div>
+                </div>
+            </div>
+            """, unsafe_allow_html=True)
+
+            history = supabase_client.fetch_season_journal_history()
+            analytics = supabase_client.calculate_lifetime_farm_analytics(history)
+
+            l_c1, l_c2, l_c3, l_c4 = st.columns(4)
+            with l_c1: st.metric(t("mem_seasons_logged", lang), f"{analytics['total_seasons']}")
+            with l_c2: st.metric(t("mem_cum_extra_yield", lang), f"+{analytics['lifetime_extra_yield_q']} {t('yield_unit', lang)}")
+            with l_c3: st.metric(t("mem_cum_net_profit", lang), f"+₹{analytics['lifetime_net_profit_rs']:,.0f}")
+            with l_c4: st.metric(t("mem_farm_calib", lang), analytics.get("calibration_index", "Pending User Records"))
+
+            current_telemetry_pkg = {
+                "region": region,
+                "latitude": safe_float(farm_lat, 18.5204),
+                "longitude": safe_float(farm_lon, 73.8567),
+                "crop_type": crop,
+                "temperature_c": safe_float(ow_live.get("temp_c", 28.5), 28.5),
+                "humidity_pct": safe_int(ow_live.get("humidity_pct", 65), 65),
+                "rain_probability_pct": safe_int(ow_live.get("rain_prob_pct", 10), 10),
+                "heat_stress_days": safe_int(heat_stress, 2),
+                "soil_n_kg_ha": safe_float(n_curr, 140.0),
+                "soil_p_kg_ha": safe_float(p_curr, 16.4),
+                "soil_k_kg_ha": safe_float(k_curr, 300.0),
+                "soil_ph": safe_float(ph_curr, 7.2),
+                "disease_risk_score": safe_float(dis_risk, 35.0),
+                "recommended_product": f"{bio_product} ({dosage} L/acre)",
+                "spray_window_status": "Optimal Spray Window" if safe_int(ow_live.get("rain_prob_pct", 10), 10) <= 20 else "Sub-Optimal (Rain Risk)"
+            }
+
+            now_dt = datetime.now()
+            last_sync = st.session_state.get("last_telemetry_sync_time", None)
+            if last_sync is None or (now_dt - last_sync).total_seconds() >= 900:
                 supabase_client.log_telemetry_snapshot(current_telemetry_pkg)
-                st.session_state["last_telemetry_sync_time"] = datetime.now()
-                st.toast("Telemetry snapshot saved!", icon="📡")
-                st.rerun()
+                st.session_state["last_telemetry_sync_time"] = now_dt
 
-        # Harvest Form & Ledger Downloads
-        with st.form("log_form_m"):
-            col_f1, col_f2 = st.columns(2)
-            with col_f1:
-                log_crop = st.text_input(t("mem_field_name", lang), value=f"{localized_active_crop} - Field #1")
-                log_product = st.selectbox(t("mem_product", lang), ["Syngenta Quantis", "Syngenta Isabion", "Syngenta Epivio Energy"])
-                log_dosage = st.number_input(t("mem_dosage", lang), value=safe_float(dosage, 1.0))
-            with col_f2:
-                log_yield = st.number_input(t("mem_observed_yield", lang), value=safe_float(np.round(pred_actual, 2) if pred_actual is not None else 24.0, 24.0))
-                log_notes = st.text_area(t("mem_notes", lang), value=t("mem_notes_default", lang))
-            
-            submit_log = st.form_submit_button(t("mem_save_btn", lang))
-            if submit_log:
-                log_payload = {
-                    "region": region, "crop_type": crop, "product_applied": log_product,
-                    "dosage_l_acre": log_dosage, "readiness_score": readiness_score,
-                    "yield_actual_q_acre": log_yield, "bio_attributed_lift": yield_delta,
-                    "net_profit_rs": net_profit, "farmer_notes": log_notes
-                }
-                supabase_client.log_season_journal_entry(log_payload)
-                st.success("✅ Harvest Logged to Supabase Cloud PostgreSQL!")
-                st.rerun()
+            col_tel_status, col_tel_btn = st.columns([3, 1])
+            with col_tel_status:
+                st.markdown(f"""
+                <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 9px 14px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+                    <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="width: 9px; height: 9px; background: #10b981; border-radius: 50%; display: inline-block;"></span>
+                        <span style="font-size: 0.80rem; font-weight: 750; color: #0f172a;">{t('mem_feat_a_title', lang)}</span>
+                    </div>
+                    <div style="font-size: 0.76rem; color: #64748b;">
+                        Synced: <strong>{farm_name}</strong> • Temp: <strong>{current_telemetry_pkg['temperature_c']}°C</strong> • Rain: <strong>{current_telemetry_pkg['rain_probability_pct']}%</strong>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+            with col_tel_btn:
+                if st.button(t("mem_sync_now_btn", lang), use_container_width=True, key="btn_sync_telemetry_m"):
+                    supabase_client.log_telemetry_snapshot(current_telemetry_pkg)
+                    st.session_state["last_telemetry_sync_time"] = datetime.now()
+                    st.toast("Telemetry snapshot saved!", icon="📡")
+                    st.rerun()
 
-        excel_bytes = supabase_client.generate_farm_memory_excel_bytes()
-        csv_journal_data = supabase_client.generate_farm_memory_csv_bytes("journal")
-        csv_telemetry_data = supabase_client.generate_farm_memory_csv_bytes("telemetry")
-        
-        col_dl_xlsx, col_dl_csv1, col_dl_csv2 = st.columns([1.5, 1, 1])
-        with col_dl_xlsx:
-            st.download_button(label=t("mem_dl_excel_btn", lang), data=excel_bytes, file_name=f"Farm_Ledger_{crop.split()[0]}_{datetime.now().strftime('%Y%m%d')}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key="btn_dl_excel_m")
-        with col_dl_csv1:
-            st.download_button(label=t("mem_dl_csv_journal_btn", lang), data=csv_journal_data, file_name=f"Harvest_Journal_{crop.split()[0]}.csv", mime="text/csv", use_container_width=True, key="btn_dl_csv_j_m")
-        with col_dl_csv2:
-            st.download_button(label=t("mem_dl_csv_telemetry_btn", lang), data=csv_telemetry_data, file_name=f"Telemetry_Audit_{crop.split()[0]}.csv", mime="text/csv", use_container_width=True, key="btn_dl_csv_t_m")
+            # Harvest Form & Ledger Downloads
+            with st.form("log_form_m"):
+                col_f1, col_f2 = st.columns(2)
+                with col_f1:
+                    log_crop = st.text_input(t("mem_field_name", lang), value=f"{localized_active_crop} - Field #1")
+                    log_product = st.selectbox(t("mem_product", lang), ["Syngenta Quantis", "Syngenta Isabion", "Syngenta Epivio Energy"])
+                    log_dosage = st.number_input(t("mem_dosage", lang), value=safe_float(dosage, 1.0))
+                with col_f2:
+                    log_yield = st.number_input(t("mem_observed_yield", lang), value=safe_float(np.round(pred_actual, 2) if pred_actual is not None else 24.0, 24.0))
+                    log_notes = st.text_area(t("mem_notes", lang), value=t("mem_notes_default", lang))
 
-        tab_tbl_journal, tab_tbl_telemetry, tab_tbl_schema = st.tabs([
-            "🌾 Season Harvest Journal (Tabular View)",
-            "📡 15-Minute Telemetry Audit Trail (Tabular View)",
-            "🏛️ Supabase SQL Schema (Cloud Architecture)"
-        ])
-        with tab_tbl_journal:
-            j_records = supabase_client.fetch_season_journal_history()
-            if j_records:
-                df_j_display = pd.DataFrame([{
-                    "Log Date": str(r.get("created_at", ""))[:10], "Crop": r.get("crop_type", ""), "Region": r.get("region", ""),
-                    "Product": r.get("product_applied", ""), "Dose": r.get("dosage_l_acre", 2.0), "Yield (q/ac)": r.get("yield_actual_q_acre", 0),
-                    "Lift": f"+{r.get('bio_attributed_lift', 0):.2f}", "Net Profit": f"+₹{r.get('net_profit_rs', 0):,.0f}"
-                } for r in j_records])
-                st.dataframe(df_j_display, use_container_width=True, hide_index=True)
-        with tab_tbl_telemetry:
-            t_records = supabase_client.fetch_telemetry_snapshots()
-            if t_records:
-                df_t_display = pd.DataFrame([{
-                    "Timestamp": t.get("snapshot_time", ""), "Crop": t.get("crop_type", ""), "Temp": f"{t.get('temperature_c', 0):.1f}°C",
-                    "RH": f"{t.get('humidity_pct', 0)}%", "Soil NPK": f"{t.get('soil_n_kg_ha', 0):.0f}:{t.get('soil_p_kg_ha', 0):.0f}:{t.get('soil_k_kg_ha', 0):.0f}"
-                } for t in t_records])
-                st.dataframe(df_t_display, use_container_width=True, hide_index=True)
-        with tab_tbl_schema:
-            schema_path = "docs/supabase_schema.sql" if os.path.exists("docs/supabase_schema.sql") else "scratch/supabase_schema.sql"
-            try:
-                with open(schema_path, "r", encoding="utf-8") as f_sql: st.code(f_sql.read(), language="sql")
-            except Exception as e: st.info(f"Schema file: {e}")
+                submit_log = st.form_submit_button(t("mem_save_btn", lang))
+                if submit_log:
+                    log_payload = {
+                        "region": region, "crop_type": crop, "product_applied": log_product,
+                        "dosage_l_acre": log_dosage, "readiness_score": readiness_score,
+                        "yield_actual_q_acre": log_yield, "bio_attributed_lift": yield_delta,
+                        "net_profit_rs": net_profit, "farmer_notes": log_notes
+                    }
+                    supabase_client.log_season_journal_entry(log_payload)
+                    st.success("✅ Harvest Logged to Farm Memory Ledger!")
+                    st.rerun()
+
+            excel_bytes = supabase_client.generate_farm_memory_excel_bytes()
+            csv_journal_data = supabase_client.generate_farm_memory_csv_bytes("journal")
+            csv_telemetry_data = supabase_client.generate_farm_memory_csv_bytes("telemetry")
+
+            col_dl_xlsx, col_dl_csv1, col_dl_csv2 = st.columns([1.5, 1, 1])
+            with col_dl_xlsx:
+                st.download_button(label=t("mem_dl_excel_btn", lang), data=excel_bytes, file_name=f"Farm_Ledger_{crop.split()[0]}_{datetime.now().strftime('%Y%m%d')}.xlsx", mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", use_container_width=True, key="btn_dl_excel_m")
+            with col_dl_csv1:
+                st.download_button(label=t("mem_dl_csv_journal_btn", lang), data=csv_journal_data, file_name=f"Harvest_Journal_{crop.split()[0]}.csv", mime="text/csv", use_container_width=True, key="btn_dl_csv_j_m")
+            with col_dl_csv2:
+                st.download_button(label=t("mem_dl_csv_telemetry_btn", lang), data=csv_telemetry_data, file_name=f"Telemetry_Audit_{crop.split()[0]}.csv", mime="text/csv", use_container_width=True, key="btn_dl_csv_t_m")
+
+            tab_tbl_journal, tab_tbl_telemetry, tab_tbl_schema = st.tabs([
+                "🌾 Season Harvest Journal (Tabular View)",
+                "📡 15-Minute Telemetry Audit Trail (Tabular View)",
+                "🏛️ Supabase SQL Schema (Cloud Architecture)"
+            ])
+            with tab_tbl_journal:
+                j_records = supabase_client.fetch_season_journal_history()
+                if j_records:
+                    df_j_display = pd.DataFrame([{
+                        "Log Date": str(r.get("created_at", ""))[:10], "Crop": r.get("crop_type", ""), "Region": r.get("region", ""),
+                        "Product": r.get("product_applied", ""), "Dose": r.get("dosage_l_acre", 2.0), "Yield (q/ac)": r.get("yield_actual_q_acre", 0),
+                        "Lift": f"{r.get('bio_attributed_lift', 0):+.2f}", "Net Profit": f"₹{r.get('net_profit_rs', 0):+,.0f}"
+                    } for r in j_records])
+                    st.dataframe(df_j_display, use_container_width=True, hide_index=True)
+            with tab_tbl_telemetry:
+                t_records = supabase_client.fetch_telemetry_snapshots()
+                if t_records:
+                    df_t_display = pd.DataFrame([{
+                        "Timestamp": rec.get("snapshot_time", ""), "Crop": rec.get("crop_type", ""), "Temp": f"{rec.get('temperature_c', 0):.1f}°C",
+                        "RH": f"{rec.get('humidity_pct', 0)}%", "Soil NPK": f"{rec.get('soil_n_kg_ha', 0):.0f}:{rec.get('soil_p_kg_ha', 0):.0f}:{rec.get('soil_k_kg_ha', 0):.0f}"
+                    } for rec in t_records])
+                    st.dataframe(df_t_display, use_container_width=True, hide_index=True)
+            with tab_tbl_schema:
+                schema_path = "docs/supabase_schema.sql" if os.path.exists("docs/supabase_schema.sql") else "scratch/supabase_schema.sql"
+                try:
+                    with open(schema_path, "r", encoding="utf-8") as f_sql: st.code(f_sql.read(), language="sql")
+                except Exception as e: st.info(f"Schema file: {e}")
 
     # ═════════════════════════════════════════════════════════════════════════
     # SECTION 5: 🧬 BIOLOGICALS (Authentic Dossiers & Evidence-Matched Protocol)
@@ -1766,15 +1652,25 @@ def main():
         col_attr1, col_attr2 = st.columns(2)
         with col_attr1:
             cat_bio = t("attr_bio", lang); cat_weather = t("attr_weather", lang); cat_soil = t("attr_soil", lang); cat_baseline = t("attr_baseline", lang)
+            wf_labels = ["Baseline", "Soil", "Weather", "Biological", "Expected Harvest"]
+            wf_hover = [cat_baseline, cat_soil, cat_weather, cat_bio, f"Projected ({t('yield_unit', lang)})"]
             fig_wf = go.Figure(go.Waterfall(
-                x=[cat_baseline, cat_soil, cat_weather, cat_bio, t('yield_unit', lang)],
+                x=wf_labels,
                 measure=["absolute", "relative", "relative", "relative", "total"],
                 y=[yield_parts["base_q_acre"], yield_parts["soil_q_acre"], yield_parts["weather_q_acre"], yield_parts["bio_q_acre"], 0],
                 text=[f"{yield_parts['base_q_acre']:.1f}", f"{yield_parts['soil_q_acre']:+.2f}", f"{yield_parts['weather_q_acre']:+.2f}", f"{yield_parts['bio_q_acre']:+.2f}", f"{yield_parts['total_q_acre']:.1f}"],
+                hovertext=wf_hover,
                 textposition="outside",
                 increasing=dict(marker=dict(color="#059669")), decreasing=dict(marker=dict(color="#dc2626")), totals=dict(marker=dict(color="#0f172a")),
             ))
-            fig_wf.update_layout(paper_bgcolor='rgba(0,0,0,0)', plot_bgcolor='rgba(0,0,0,0)', showlegend=False, margin=dict(l=20, r=20, t=20, b=20), yaxis_title=t('yield_unit', lang))
+            fig_wf.update_layout(
+                paper_bgcolor='rgba(0,0,0,0)',
+                plot_bgcolor='rgba(0,0,0,0)',
+                showlegend=False,
+                margin=dict(l=24, r=24, t=30, b=40),
+                yaxis_title=t('yield_unit', lang),
+                xaxis=dict(tickangle=0),
+            )
             st.plotly_chart(fig_wf, use_container_width=True)
             st.caption(yield_parts.get("method", ""))
 
@@ -2022,7 +1918,7 @@ def main():
 
         # Official Citations & TNAU Portal
         st.markdown("---")
-        with st.expander(f"📚 {t('proof_sources_expander', lang)} (Government Portals & Citations)", expanded=False):
+        with st.expander(t('proof_sources_expander', lang), expanded=False):
             st.markdown("""
             * **Agmarknet 2.0:** Directorate of Marketing & Inspection (agmarknet.gov.in)
             * **CACP MSP:** Ministry of Agriculture & Farmers Welfare (agriwelfare.gov.in)
