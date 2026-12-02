@@ -95,15 +95,16 @@ def _generate_clean_leaflet_map_html(map_stations: list, selected_station_id: st
                 fillOpacity: 0.85
             }});
 
-            var tempStr = (s.temp !== null && s.temp !== undefined) ? (s.temp + ' °C') : 'N/A';
-            var humStr = (s.humidity !== null && s.humidity !== undefined) ? (s.humidity + ' %') : 'N/A';
-            var rainStr = (s.rain_today !== null && s.rain_today !== undefined) ? (s.rain_today + ' mm') : '0 mm';
-            var windStr = (s.wind !== null && s.wind !== undefined) ? (s.wind + ' m/s') : 'N/A';
+            var tempStr = (s.temp !== null && s.temp !== undefined) ? (Number(s.temp).toFixed(1) + ' °C') : 'N/A';
+            var humStr = (s.humidity !== null && s.humidity !== undefined) ? (Number(s.humidity).toFixed(1) + ' %') : 'N/A';
+            var rainStr = (s.rain_today !== null && s.rain_today !== undefined) ? (Number(s.rain_today).toFixed(1) + ' mm') : '0 mm';
+            var windStr = (s.wind !== null && s.wind !== undefined) ? (Number(s.wind).toFixed(1) + ' m/s') : 'N/A';
 
             var badgeClass = isOnline ? 'badge-online' : 'badge-offline';
+            var dispId = s.dev_num || s.id;
 
-            var popupContent = '<div style="min-width: 170px;">' +
-                '<div class="mcii-popup-title">' + s.city + ' (#' + s.id + ')</div>' +
+            var popupContent = '<div style="width: 100%; box-sizing: border-box;">' +
+                '<div class="mcii-popup-title">' + s.city + ' (#' + dispId + ')</div>' +
                 '<div class="mcii-popup-sub">' + s.state + ' • Lat: ' + s.lat.toFixed(3) + '°, Lon: ' + s.lon.toFixed(3) + '°</div>' +
                 '<div class="mcii-metric-row"><span class="mcii-metric-lbl">Temp</span><span class="mcii-metric-val">' + tempStr + '</span></div>' +
                 '<div class="mcii-metric-row"><span class="mcii-metric-lbl">Humidity</span><span class="mcii-metric-val">' + humStr + '</span></div>' +
@@ -112,7 +113,7 @@ def _generate_clean_leaflet_map_html(map_stations: list, selected_station_id: st
                 '<div style="margin-top: 4px;"><span class="mcii-badge ' + badgeClass + '">' + (isOnline ? 'Active' : 'Offline') + '</span></div>' +
             '</div>';
 
-            marker.bindPopup(popupContent);
+            marker.bindPopup(popupContent, {{ minWidth: 205, maxWidth: 250, autoPanPaddingTopLeft: [16, 72], autoPanPaddingBottomRight: [16, 16] }});
             marker.addTo(map);
 
             if (isSel) {{
@@ -120,8 +121,8 @@ def _generate_clean_leaflet_map_html(map_stations: list, selected_station_id: st
             }}
         }});
 
-        // Maintain centered India perspective by default so the entire diversified network across India is visible
-        map.setView([22.8, 79.0], 5);
+        // Maintain centered India perspective with top headroom so active marker popup never clips
+        map.setView([20.8, 79.0], 5);
 
         if (targetMarker) {{
             targetMarker.openPopup();
@@ -132,7 +133,8 @@ def _generate_clean_leaflet_map_html(map_stations: list, selected_station_id: st
             options: {{ position: 'topright' }},
             onAdd: function(m) {{
                 var div = L.DomUtil.create('div', 'leaflet-bar');
-                div.innerHTML = '<a href="#" title="Center All-India Overview" style="background:#ffffff; color:#0f172a; font-weight:700; font-size:12px; padding:6px 12px; display:block; text-decoration:none; white-space:nowrap; border-radius:4px; box-shadow:0 1px 4px rgba(0,0,0,0.15); border: 1px solid #cbd5e1;">🇮🇳 Center India</a>';
+                div.style.margin = '10px 10px 0 0';
+                div.innerHTML = '<a href="#" title="Center All-India Overview" style="background:#ffffff; color:#0f172a; font-weight:700; font-size:12px; padding:6px 12px; display:block; text-decoration:none; white-space:nowrap; border-radius:6px; box-shadow:0 2px 6px rgba(0,0,0,0.18); border: 1px solid #cbd5e1;">🇮🇳 Center India</a>';
                 div.onclick = function(e) {{
                     e.preventDefault();
                     m.setView([22.8, 79.0], 5);
@@ -146,11 +148,19 @@ def _generate_clean_leaflet_map_html(map_stations: list, selected_station_id: st
 </html>"""
 
 
-def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
+def render_annam_mcii_tab(
+    lang: str = "English",
+    active_crop: str = "Soybean",
+    farm_lat: float = 18.5204,
+    farm_lon: float = 73.8567,
+):
     """
     Renders the calm, human-centric ANNAM.AI Field Intelligence tab.
     Priority: Location -> Current Field Conditions -> What This Means -> Recommended Action -> 24h Trend -> Map -> Provenance.
     """
+    stations_all = annam_mcii_service.get_mcii_stations()
+    station_cnt = len(stations_all) if stations_all else 0
+
     # ─────────────────────────────────────────────────────────────────────────
     # 1. CLEAN HEADER (Calm, trustworthy, authentic)
     # ─────────────────────────────────────────────────────────────────────────
@@ -164,7 +174,7 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
                         {t('annam_header', lang)}
                     </h2>
                     <span style="background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 3px 10px; border-radius: 9999px; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.5px;">
-                        LIVE MCII NETWORK
+                        MCII NETWORK
                     </span>
                 </div>
                 <p style="margin: 0; color: #475569; font-size: 0.92rem; font-weight: 500;">
@@ -173,7 +183,7 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
             </div>
             <div style="text-align: right; font-size: 0.82rem; color: #64748b; line-height: 1.45;">
                 <div style="font-weight: 700; color: #047857;">CoE AI in Agriculture • IIT Ropar</div>
-                <div style="color: #64748b; font-weight: 500;">Ministry of Education Initiative • 358 Stations</div>
+                <div style="color: #64748b; font-weight: 500;">Ministry of Education Initiative • {station_cnt} Stations Loaded</div>
             </div>
         </div>
     </div>
@@ -182,17 +192,26 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
     # ─────────────────────────────────────────────────────────────────────────
     # 2. STEP 1: LOCATION & STATION PICKER
     # ─────────────────────────────────────────────────────────────────────────
-    stations_all = annam_mcii_service.get_mcii_stations()
     if not stations_all:
         st.warning("ANNAM.AI MCII data is temporarily unavailable. Displaying last cached observations.")
         return
 
-    # Build clean, human-readable station dictionary
+    # Build clean, collision-free human-readable station dictionary
+    from collections import Counter
+    num_counts = Counter(str(s.get("device_number") or s.get("station_id", "")).strip() for s in stations_all)
     station_dict = {}
     for s in stations_all:
         status_tag = "Live" if s['health_status'] == "ONLINE" else "Standby"
-        label = f"{s['city']}, {s['state']} (Station #{s['station_id']}) — {status_tag}"
-        station_dict[label] = s['station_id']
+        sid_clean = str(s['station_id']).strip()
+        dev_num = str(s.get('device_number') or sid_clean).strip()
+        if num_counts[dev_num] > 1:
+            topic_parts = [p for p in str(s.get('topic') or '').strip('/').split('/') if p and p != dev_num]
+            net_tag = topic_parts[-1] if topic_parts else sid_clean
+            base_label = f"{s['city']}, {s['state']} (Station #{dev_num} · {net_tag}) — {status_tag}"
+        else:
+            base_label = f"{s['city']}, {s['state']} (Station #{dev_num}) — {status_tag}"
+        label = base_label if base_label not in station_dict else f"{base_label} [{sid_clean}]"
+        station_dict[label] = sid_clean
 
     # Top selector bar
     col_sel_stn, col_sel_filter = st.columns([3.2, 1.2])
@@ -208,19 +227,24 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
     else:
         filtered_station_dict = station_dict
 
-    # Find the geographically centered station in India (near Bhopal, MP ~22.5°N, 78.5°E) as default
-    def _dist_to_center(s):
+    # Find the closest station to active farm coordinates (fallback Pune/India center)
+    def _dist_to_farm(s):
         lat = s.get('latitude') or 0.0
         lon = s.get('longitude') or 0.0
         if lat <= 0 or lon <= 0:
             return 9999.0
-        return ((lat - 22.5) ** 2 + (lon - 78.5) ** 2) ** 0.5
+        return ((lat - farm_lat) ** 2 + (lon - farm_lon) ** 2) ** 0.5
 
-    centered_station = min(stations_all, key=_dist_to_center)
-    centered_default_id = centered_station.get('station_id', '101#SSMet/Forest')
+    nearest_station = min(stations_all, key=_dist_to_farm)
+    nearest_default_id = str(nearest_station.get('station_id', '101#SSMet/Forest')).strip()
 
-    # Resolve active station selection index
-    current_sel_id = st.session_state.get("mcii_active_station_id", centered_default_id)
+    # Re-center active MCII station whenever user switches Agro-Climatic Belt / Farm Hub coordinates
+    coord_sig = (round(float(farm_lat), 3), round(float(farm_lon), 3))
+    if st.session_state.get("_last_mcii_coord_sig") != coord_sig or "mcii_active_station_id" not in st.session_state:
+        st.session_state["mcii_active_station_id"] = nearest_default_id
+        st.session_state["_last_mcii_coord_sig"] = coord_sig
+
+    current_sel_id = str(st.session_state.get("mcii_active_station_id", nearest_default_id)).strip()
     default_station_idx = 0
     for idx, (lbl, sid) in enumerate(filtered_station_dict.items()):
         if sid == current_sel_id:
@@ -242,6 +266,8 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
     if not obs:
         st.error("Station telemetry temporarily unavailable.")
         return
+    obs_sid_clean = str(obs.get('station_id', '')).strip()
+    obs_dev_num = str(obs.get('device_number') or obs_sid_clean).strip()
 
     # Metadata & Freshness banner (minimal, clear, human)
     fresh_badge_html = {
@@ -256,7 +282,7 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
     st.markdown(f"""
     <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 14px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.82rem; color: #475569;">
         <div>
-            <strong>{obs['city']}</strong> ({obs['district']}, {obs['state']}) • GPS: <code>{coord_str}</code> • Station #{obs['station_id']}
+            <strong>{obs['city']}</strong> ({obs['district']}, {obs['state']}) • GPS: <code>{coord_str}</code> • Station #{obs_dev_num}
         </div>
         <div style="display: flex; align-items: center; gap: 8px;">
             {fresh_badge_html}
@@ -289,7 +315,7 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
     else:
         val_wind = "N/A"
         
-    val_soil = f"{obs['soil_moisture']:.0f} %" if obs['soil_moisture'] is not None else "Standby"
+    val_soil = f"{obs['soil_moisture']:.0f} %" if obs['soil_moisture'] is not None else "Probe N/A"
 
     with c_temp:
         st.metric(label="Air Temperature", value=val_temp)
@@ -379,14 +405,14 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
     card_c1, card_c2, card_c3, card_c4 = st.columns(4)
     with card_c1:
         st.markdown(f"""
-        <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px; min-height: 145px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+        <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px; min-height: 175px; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
             <div style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Spray Conditions</div>
             <div style="margin: 6px 0;">
-                <span style="background: {spray_badge[0]}; color: {spray_badge[1]}; border: 1px solid {spray_badge[2]}; font-size: 0.88rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;">
+                <span style="background: {spray_badge[0]}; color: {spray_badge[1]}; border: 1px solid {spray_badge[2]}; font-size: 0.86rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-block;">
                     {spray_badge[3]}
                 </span>
             </div>
-            <div style="font-size: 0.80rem; color: #334155; line-height: 1.4; margin-top: 6px;">
+            <div style="font-size: 0.80rem; color: #334155; line-height: 1.45; margin-top: 4px;">
                 {spray_simple}
             </div>
         </div>
@@ -394,14 +420,14 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
 
     with card_c2:
         st.markdown(f"""
-        <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px; min-height: 145px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+        <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px; min-height: 175px; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
             <div style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Water Status</div>
             <div style="margin: 6px 0;">
-                <span style="background: {irrig_badge[0]}; color: {irrig_badge[1]}; border: 1px solid {irrig_badge[2]}; font-size: 0.88rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;">
+                <span style="background: {irrig_badge[0]}; color: {irrig_badge[1]}; border: 1px solid {irrig_badge[2]}; font-size: 0.86rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-block;">
                     {irrig_badge[3]}
                 </span>
             </div>
-            <div style="font-size: 0.80rem; color: #334155; line-height: 1.4; margin-top: 6px;">
+            <div style="font-size: 0.80rem; color: #334155; line-height: 1.45; margin-top: 4px;">
                 {irrig_simple}
             </div>
         </div>
@@ -409,14 +435,14 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
 
     with card_c3:
         st.markdown(f"""
-        <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px; min-height: 145px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+        <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px; min-height: 175px; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
             <div style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Heat Stress</div>
             <div style="margin: 6px 0;">
-                <span style="background: {heat_badge[0]}; color: {heat_badge[1]}; border: 1px solid {heat_badge[2]}; font-size: 0.88rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;">
+                <span style="background: {heat_badge[0]}; color: {heat_badge[1]}; border: 1px solid {heat_badge[2]}; font-size: 0.86rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-block;">
                     {heat_badge[3]}
                 </span>
             </div>
-            <div style="font-size: 0.80rem; color: #334155; line-height: 1.4; margin-top: 6px;">
+            <div style="font-size: 0.80rem; color: #334155; line-height: 1.45; margin-top: 4px;">
                 {heat_simple}
             </div>
         </div>
@@ -424,14 +450,14 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
 
     with card_c4:
         st.markdown(f"""
-        <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px; min-height: 145px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
+        <div style="background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 10px; padding: 14px; min-height: 175px; height: 100%; display: flex; flex-direction: column; justify-content: flex-start; box-shadow: 0 1px 3px rgba(0,0,0,0.04);">
             <div style="font-size: 0.8rem; font-weight: 700; color: #64748b; text-transform: uppercase;">Disease Risk</div>
             <div style="margin: 6px 0;">
-                <span style="background: {dis_badge[0]}; color: {dis_badge[1]}; border: 1px solid {dis_badge[2]}; font-size: 0.88rem; font-weight: 700; padding: 3px 8px; border-radius: 6px;">
+                <span style="background: {dis_badge[0]}; color: {dis_badge[1]}; border: 1px solid {dis_badge[2]}; font-size: 0.86rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; display: inline-block;">
                     {dis_badge[3]}
                 </span>
             </div>
-            <div style="font-size: 0.80rem; color: #334155; line-height: 1.4; margin-top: 6px;">
+            <div style="font-size: 0.80rem; color: #334155; line-height: 1.45; margin-top: 4px;">
                 {dis_simple}
             </div>
         </div>
@@ -476,7 +502,7 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
             {rec_body}
         </p>
         <div style="margin-top: 8px; font-size: 0.74rem; color: #64748b; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
-            <span>Derived by AgriAttribute AI using biophysical stomatal and drift models on ANNAM.AI Station #{obs['station_id']}.</span>
+            <span>Derived by AgriAttribute AI using biophysical stomatal and drift models on ANNAM.AI Station #{obs_dev_num}.</span>
             <span style="background: #ffffff; border: 1px solid #cbd5e1; padding: 2px 7px; border-radius: 4px; font-weight: 600; color: #1d4ed8;">🌐 AI4Bharat IndicTrans2 Multilingual Layer</span>
         </div>
     </div>
@@ -526,11 +552,11 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
     # 7. STEP 6: STATION MAP (Supporting Visual Context)
     # ─────────────────────────────────────────────────────────────────────────
     with st.container(border=True):
-        st.markdown("""
+        st.markdown(f"""
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
             <div>
                 <span style="font-size: 0.98rem; font-weight: 800; color: #0f172a;">Weather station network map</span>
-                <span style="font-size: 0.80rem; color: #64748b; margin-left: 8px;">358 automatic weather stations across India</span>
+                <span style="font-size: 0.80rem; color: #64748b; margin-left: 8px;">{station_cnt} automatic weather stations loaded across India</span>
             </div>
             <div style="font-size: 0.78rem; color: #475569;">
                 <span style="color: #059669; font-weight: 700;">● Active</span> &nbsp; <span style="color: #dc2626; font-weight: 700;">● Offline / Standby</span>
@@ -548,14 +574,16 @@ def render_annam_mcii_tab(lang: str = "English", active_crop: str = "Soybean"):
     # 8. STEP 7: DATA SOURCE & GROUND PROVENANCE
     # ─────────────────────────────────────────────────────────────────────────
     with st.container():
+        states_covered = sorted(list({s['state'] for s in stations_all if s.get('state') and s['state'] != "Unknown State"}))
+        states_summary = ", ".join(states_covered) if states_covered else "Pan-India AWS Network"
         st.markdown("##### 📚 Data source & ground provenance (ANNAM.AI / MCII)")
         st.markdown(f"""
         **Technical Telemetry Attribution:**
         * **Origin Organization:** ANNAM.AI — Center of Excellence for AI in Agriculture, IIT Ropar (Ministry of Education, Govt. of India).
         * **Infrastructure:** Micro-Climate Intelligence Infrastructure (MCII).
         * **Official Source Endpoint:** `https://d1b09mxwt0ho4j.cloudfront.net/default/WS_Device_Activity`
-        * **Active Station Inspected:** `{obs['station_name']}` (ID: `#{obs['station_id']}`)
+        * **Active Station Inspected:** `{obs['station_name']}` (ID: `{obs_sid_clean}`)
         * **Data Freshness State:** `{obs['freshness']}` • **Quality Flag:** `{obs['quality_flag']}`
-        * **Geographic Deployment Boundaries:** Verified strictly within India (Punjab, Haryana, Telangana, Maharashtra, Kerala, and Mizoram). Non-India coverage is not supported or claimed.
+        * **Geographic Coverage Loaded ({len(states_covered)} States / UTs):** Verified within India (`{states_summary}`). Non-India coverage is not supported or claimed.
         * **Separation Notice:** Raw temperature, humidity, rainfall, wind, solar, and pressure readings are provided directly by ANNAM.AI MCII hardware. Spray safety windows, irrigation advice, and disease incubation risks are calculated independently by AgriAttribute AI.
         """)

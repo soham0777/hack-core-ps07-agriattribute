@@ -1,105 +1,55 @@
-# AgriAttribute — Complete Data Sources & Technology Catalog
+# AgriAttribute AI — Complete Data Sources, Scientific & Engineering Dossier (`v2.2`)
 
-**Hack Core 2026 — Problem Statement 07 (Syngenta Biologicals & ANNAM.AI)**  
-*Team 15: Soham Prabhakar Kadu, Singireddy Prabhumitrareddy, Bhakti Ajay Kadam*  
+**Hack Core 2026 — Problem Statement 07 (Syngenta Biologicals × ANNAM.AI)**  
+*Team 15 BHOOMI: Soham Prabhakar Kadu ([@soham0777](https://github.com/soham0777)), Bhakti Ajay Kadam ([@Bhakti2709](https://github.com/Bhakti2709)), Singireddy Prabhumitrareddy ([@prabhumitra123-debug](https://github.com/prabhumitra123-debug))*
 
 ---
 
 ## 1. Official Indian Government Portals & Agricultural Registries
 
-Every agricultural baseline, statutory price floor, and soil threshold in this project is anchored in official Indian Government publications and agricultural research bodies:
-
-| Resource Name | Statutory Authority / Ministry | Official Portal | What We Used from this Source |
+| Resource Name | Statutory Authority / Ministry | Official Portal | Verified Usage & Caveats in AgriAttribute AI |
 | :--- | :--- | :--- | :--- |
-| **Agmarknet Portal** | Directorate of Marketing & Inspection (DMI), Ministry of Agriculture & Farmers Welfare (MoA&FW) | `https://agmarknet.gov.in` | Live daily modal wholesale spot prices (₹/Quintal), 3-day arrival volumes (MT), and 72-hour price momentum for 24 agricultural commodities across Indian APMCs. |
-| **CACP Minimum Support Price (MSP)** | Commission for Agricultural Costs & Prices (CACP), MoA&FW | `https://cacp.dacnet.nic.in` | Statutory floor prices for Kharif & Rabi 2024–25 formulated on the $A2+FL \times 1.5$ cost-of-cultivation standard to benchmark market discounts and premiums. |
-| **Soil Health Card (SHC) Scheme** | Department of Agriculture & Farmers Welfare (DAC&FW) | `https://soilhealth.dac.gov.in` | Official 12-parameter soil fertility benchmarks (N, P, K, S, Ca, Mg, Zn, Fe, Cu, Mn, B, OC, pH, EC) across 5 Indian agro-climatic zones for bag-level fertilizer calculations. |
-| **IMD Mausam Agro-Met Services** | India Meteorological Department, Ministry of Earth Sciences (MoES) | `https://mausam.imd.gov.in` | District-level cumulative monsoon rainfall normals, growing degree days (GDD), and extreme heat degree days for physiological stress indexing. |
-| **ICAR-CRIDA Agricultural Contingency Plans** | Central Research Institute for Dryland Agriculture (ICAR) | `https://crida.icar.gov.in` | District Agricultural Contingency Plans (DACP) classifying Vidarbha & Deccan Plateau Vertisols as the national Soybean–Cotton agro-ecological corridor. |
-| **Government of Maharashtra Kharif Census** | Commissioner of Agriculture, Govt. of Maharashtra | `https://krishi.maharashtra.gov.in` | Official Weekly Kharif Sowing Reports establishing regional cultivation acreage shares (Soybean 42%, Cotton 36%, Paddy 12%, Sugarcane 10%). |
-| **CIBRC Statutory Pesticide Registry** | Central Insecticides Board & Registration Committee, MoA&FW | `https://cibrc.nic.in` | Approved active ingredients, dosage rates (g/L), safety pre-harvest intervals (PHI), and chemical vs. biocontrol prescriptions. |
+| **Agmarknet 2.0** | Directorate of Marketing & Inspection (DMI), MoA&FW | [agmarknet.gov.in](https://agmarknet.gov.in) | Archived 3-day APMC wholesale spot price snapshot (`04–06 Sep 2026`, 24 commodities in `data/agmarknet_daily_report.csv`). Explicitly labeled as historical snapshot archive rather than live intraday exchange telemetry. |
+| **CACP MSP & FRP Schedule** | Commission for Agricultural Costs & Prices (CACP), MoA&FW | [cacp.dacnet.nic.in](https://cacp.dacnet.nic.in) | Official CCEA **2026–27 MSPs & Sugarcane FRP (`₹365/q`)** alongside itemized Cost `A2`, `A2+FL`, and `C2` tables scaled per acre (`HA_TO_ACRE = 2.47105381`). |
+| **Soil Health Card (SHC) Manual** | Department of Agriculture & Farmers Welfare (DAC&FW) | [soilhealth.dac.gov.in](https://soilhealth.dac.gov.in) | Unified elemental nutrient cutoffs across all 5 modules: Available `N` (`<280 / 280–560 / >560`), Elemental Olsen `P` (`<10 / 10–25 / >25 kg/ha`), Elemental NH4OAc `K` (`<110 / 110–280 / >280 kg/ha`), plus 14 soil parameters (`12` SHC + `Ca/Mg`). Marked as regional baseline pending plot lab test. |
+| **IMD KALP & Open-Meteo** | India Meteorological Department / Open-Meteo Archive | [mausam.imd.gov.in](https://mausam.imd.gov.in) / [open-meteo.com](https://open-meteo.com) | Keyless Open-Meteo HTTPS live current conditions, 5-day rain probability forecast, and rolling **45-day observed rainfall, GDD, `>=38°C` heat-stress days, ET₀, and `0–7 cm` moisture**, paired with crop phenology stages. |
+| **ANNAM.AI MCII Network** | CoE AI in Agriculture, IIT Ropar (MoE) | CloudFront AWS Device Feed | Automatic Weather Station (AWS) live/cached telemetry (`327` stations loaded dynamically) synced automatically to the station closest to the farmer's selected district hub. |
+| **TNAU Agritech & CIBRC** | Tamil Nadu Agricultural University & Central Insecticides Board | [agritech.tnau.ac.in](https://agritech.tnau.ac.in) / [cibrc.nic.in](https://cibrc.nic.in) | Crop protection references (`data/tnau/diseases.json`, `pests.json`) screened for regulatory safety (Streptocycline removed from Cotton Bacterial Blight per CIBRC antibiotic phase-out). |
 
 ---
 
-## 2. Machine Learning, Explainable AI & Computer Vision
+## 2. Machine Learning, Causal Inference & Vision Architecture
 
-All algorithmic decisions run locally on standard hardware without relying on opaque third-party black boxes:
-
-| Technology / Model | Scientific Citation / Architecture | Code / Artifact Location | Performance & Role in Application |
+| Component / Model | Scientific Citation / Method | Artifact / Module | Audited Behavior & Quantitative Metrics |
 | :--- | :--- | :--- | :--- |
-| **XGBoost Regressor** | Tianqi Chen & Carlos Guestrin (*KDD 2016*) | `models/model.pkl` | **$R^2 = 0.9986$ \| $\text{MAE} = 2.78\text{ q/acre}$ \| $\text{RMSE} = 6.82\text{ q/acre}$**<br>Trained across 33 agricultural features capturing non-linear yield responses under climate and biological interactions. |
-| **SHAP TreeExplainer** | Scott M. Lundberg et al. (*Nature Machine Intelligence*, 2020) | `models/shap_explainer.pkl` | Exact cooperative game-theoretic feature attribution ($f(x) = \phi_0 + \sum \phi_i$) isolating biological input lift ($\Delta Y$) from rainfall and soil noise. |
-| **Google Gemini 2.5 Flash** | Google DeepMind (2025) | `gemini_service.py` | Multimodal conversational reasoning engine with context-aware prompt orchestration, live agricultural parameter ingestion, and multilingual dialogue. |
-| **LABA-SNU LeafVision 2.0** | Lightweight Vision Foundation Model | `leafvision_engine.py` | In-browser foliar disease diagnosis running in **$24.5\text{ ms}$ on edge CPU** with 24-parameter biometric feature extraction and lesion segmentation. |
-| **Thermal Stress Index (TSI)** | Agro-meteorological physiological heat formula | `app.py` | $\text{TSI} = T_{\text{ambient}} + 0.55 (1 - \frac{\text{RH}}{100})(T_{\text{ambient}} - 14.5)$ triggering heat-stress biostimulant alerts when $> 32^\circ\text{C}$. |
-| **Automated Model Retrainer** | Smart Column Synonym Alias Resolver | `retrain_pipeline.py` | Automated schema normalizer enabling field researchers to drag-and-drop CSV trial datasets for instant on-the-fly model recalibration. |
+| **Tuned Random Forest Regressor (`yield-ml-v2.2`)** | Breiman (2001) + Scale-Aware Selection | `models/model.pkl` via `pipeline/offline_training_pipeline.py` | Selected over `Crop_Mean_Baseline` (`Within-Crop R² = -0.0634`), `XGBoost` (`-137.04`), and `Log_Ridge` (`0.3853`). Held-Out 2025: Pooled `R² = 0.9972`, **Mean Within-Crop `R² = 0.3921`**, 5-Fold `GroupKFold` Within-Crop `R² = 0.3991 ± 0.0232`, LORO Spatial Within-Crop `R² = 0.3089`, plus per-crop conformal `q90` bands. |
+| **Doubly Robust Causal Engine (`causal-aipw-v2.2`)** | Chernozhukov et al. (*Econom. J.* 2018); Künzel et al. (*PNAS* 2019); VanderWeele & Ding (*Ann. Intern. Med.* 2017) | `services/causal_engine.py`, `models/causal_artifacts.pkl` | 5-fold cross-fitted AIPW (`ATE = +5.194 q/ac`, `95% CI [4.555, 5.832]`, `E-value = 2.57`, `100%` propensity overlap), log-scale GBR T-learner CATE (`r = 0.348`), 24x cluster-bootstrap CIs by `experiment_id`, and percentile OOD feature guards (`models/feature_bounds.json`). |
+| **TreeSHAP Explainer** | Lundberg et al. (*Nat. Mach. Intell.* 2020) | In-memory `shap.TreeExplainer` + `decision_simulator.py` | Additive predictive feature decomposition (`Base + Soil + Weather + Bio`) cleanly separated from interventional CATE estimation. |
+| **LeafVision Visual Screener** | Han et al. (*EAAI* 2026) / PyTorch `MobileNetV3-Small` | `services/leafvision_engine.py` | Active `MobileNetV3-Small` feature extractor with **non-leaf OOD rejection gate** (rejects product packshots and blank frames) and HSV/ExG spatial segmentation (`perf_counter` latency). Scoped as preliminary symptom screening (not pathogen classification). |
+| **Google Gemini 2.5 Flash Co-Pilot** | Google Gemini REST API (`x-goog-api-key`) | `services/gemini_service.py` | Context-aware 9-language Q&A + image attachment + JSON-escaped Web Speech playback with deterministic domain fallback when offline/unkeyed. |
 
 ---
 
-## 3. Cloud Infrastructure & External APIs
+## 3. Security, Privacy & Cloud Integrations
 
-| Service / Infrastructure | Provider / Endpoint | Implementation Notes | Role in System Architecture |
-| :--- | :--- | :--- | :--- |
-| **OpenWeatherMap 3-Key Failover Engine** | OpenWeatherMap REST API (`api.openweathermap.org`) | `openweather_service.py` | Real-time weather telemetry (Temp, RH%, Wind, Pressure) and 5-day predictive agro-meteorological forecast with automatic API key rotation. |
-| **Supabase Cloud PostgreSQL** | Supabase Cloud Database (`wnujxbnjqrwybllvbahm.supabase.co`) | `supabase_client.py` | Persistent cloud ledger for the **Farm Memory** audit trail, logging all farmer decisions, diagnoses, and harvest metrics. |
-| **ISRIC SoilGrids 250m** | International Soil Reference & Information Centre (`soilgrids.org`) | Public Global REST API | Gridded spatial soil covariates including depth-to-bedrock, bulk density, and baseline soil organic carbon (SOC g/kg). |
-| **Sentinel-2 Earth Observation** | European Space Agency (ESA Copernicus) | Open-Access Data | Calibrated baseline for Peak Mid-Season NDVI canopy greenness and vegetative vigor. |
-
----
-
-## 4. Biological Inputs & Crop Protection Formulations
-
-| Product / Formulation | Manufacturer / Source | Active Ingredients | Mode of Action & Practical Use Case |
-| :--- | :--- | :--- | :--- |
-| **Syngenta Quantis** | Syngenta Biologicals | Organic carbon (15%), amino acids, peptides, potassium | Activates molecular chaperone proteins to protect stomatal conductance during heat waves (> 35°C) and moisture stress. |
-| **Syngenta Isabion** | Syngenta Biologicals | Free amino acids (62.5%), short & long-chain peptides | Enhances root nutrient uptake, stimulates vegetative chlorophyll synthesis, and accelerates recovery from chemical phytotoxicity. |
-| **Trichoderma viride** | CIBRC Approved Bio-fungicide | Fungal biocontrol strain ($2 \times 10^6\text{ cfu/g}$) | Antagonistic biological remediation for soil-borne root rot, collar rot, and damping-off disease complexes. |
-| **Pseudomonas fluorescens** | CIBRC Approved Bio-agent | Siderophore-producing rhizobacteria ($1 \times 10^8\text{ cfu/g}$) | Induces systemic resistance against foliar blast, blight, and fungal pathogens while mobilizing bound soil phosphorus. |
-
----
-
-## 5. Python Libraries & Dependencies
-
-All libraries pinned in `requirements.txt` for reliable local reproduction:
-
-| Python Package | Version Spec | Functional Role in Architecture |
+| Layer / Integration | Endpoint / Mechanism | Security & Privacy Controls |
 | :--- | :--- | :--- |
-| `streamlit` | $\ge 1.30.0$ | Full-width reactive web UI, touch-friendly components, session caching, and device view state management. |
-| `xgboost` | $\ge 2.0.0$ | High-performance gradient boosted decision tree regression for non-linear yield prediction. |
-| `shap` | $\ge 0.44.0$ | Cooperative game-theoretic TreeExplainer for additive attribution and donut visualization. |
-| `plotly` | $\ge 5.18.0$ | High-definition interactive charts (120-day growth trajectory divergence curves, attribution breakdowns). |
-| `pandas` | $\ge 2.0.0$ | Dataframe manipulation, time-series aggregation, and automated CSV synonym schema normalization. |
-| `numpy` | $\ge 1.24.0$ | Vectorized mathematical operations, polynomial growth curve modeling, and matrix computations. |
-| `scikit-learn` | $\ge 1.3.0$ | Dataset partitioning, cross-validation, and statistical metric evaluations ($R^2$, RMSE, MAE). |
-| `joblib` | $\ge 1.3.0$ | Efficient disk serialization and deserialization of machine learning models and explainer artifacts. |
-| `requests` | $\ge 2.31.0$ | Resilient HTTP networking with timeouts and failover logic for OpenWeatherMap and Gemini REST APIs. |
-| `fpdf2` | $\ge 2.7.5$ | Programmatic PDF rendering engine compiling Unicode-sanitized A4 advisory reports for bank/KVK submissions. |
-| `openpyxl` | $\ge 3.1.0$ | Multi-sheet Excel workbook export engine generating audit-ready farm financial and agronomic spreadsheets. |
-| `supabase` | $\ge 2.0.0$ | Official Python client library for Supabase cloud PostgreSQL database authentication and ledger queries. |
-| `Pillow (PIL)` | $\ge 10.0.0$ | Digital image processing, foliar lesion analysis, pixel intensity arrays, and HSV color space conversion. |
-| `torch` & `torchvision` | $\ge 2.0.0$ | Deep learning tensor math, image normalizations, and pre-trained foundation model inference pipeline. |
-| `python-dotenv` | $\ge 1.0.0$ | Secure local environment variable management isolating API secret keys from the codebase. |
+| **Keyless Weather & Doppler Radar** | Open-Meteo HTTPS + RainViewer (`maxNativeZoom: 7`) + Esri World Imagery | Zero third-party API keys embedded in browser HTML/JS; `escapeHtml()` DOM sanitization across interactive popups (`services/interactive_map_service.py`). |
+| **Farm Memory PostgreSQL Ledger** | Supabase PostgreSQL (optional) + Local JSON/Excel/CSV | Schema aligned (`is_sample`, `record_type`, RLS policy templates in `docs/supabase_schema.sql`); `kcc_attestation_hash` computed via SHA-256 (`services/supabase_client.py`). No hardcoded project tokens. |
+| **Streamlit Transport & Location** | `.streamlit/config.toml` + District Hub Presets | `enableXsrfProtection = true`, `enableCORS = true`, HTML-escaped LLM responses, JSON-escaped Web Speech JS, zero GeoIP / plain-HTTP `ip-api.com` calls. |
 
 ---
 
-## 6. User Interface & Accessibility Features
+## 4. Verified Biological Inputs & Label Compliance
 
-| Feature | Implementation | Practical Benefit for Farmers |
-| :--- | :--- | :--- |
-| **Adaptive Typography Engine** | Dynamic CSS Injection (`app.py`) | Three responsive view modes: `📱 Mobile Phone (Large Font)` (18.5px base, 56px touch buttons, 60px tabs), `💻 Laptop / Desktop`, and `📟 Tablet Mode` for high outdoor legibility. |
-| **Native Multilingual HUD** | Custom Dictionary Module (`localization.py`) | Native translations for **English, हिन्दी, मराठी, and తెలుగు** with a clean single globe selector (`🌐`). |
-| **Interactive Leaflet.js Map** | Embedded Leaflet & OpenStreetMap | Dynamic Doppler weather radar overlay, live district microclimate cards, and wind shear spray window indicators. |
-| **Voice Note Query Assistant** | HTML5 / JavaScript Web Speech API | Client-side microphone recording and voice note playback for hands-free farmer queries. |
-| **1-Click WhatsApp Sharing** | WhatsApp Universal URI Protocol | Formatted deep-link sharing net profit (₹/acre) and ROI % directly with local farmer groups. |
+18 verified commercial formulations (`services/biological_catalog_service.py`) replacing earlier unverified mock entries:
+- **Syngenta India Registered Formulations:** **Quantis®** (`1000–2000 ml/ha`, India abiotic stress biostimulant), **Isabion®** (`1.0–2.0 L/ha`, flagged for FCO Schedule VI protein-hydrolysate compliance verification), **Epivio® Energy** (`10–20 ml/kg` pre-sowing seed dressing).
+- **International / Valagro Sheets:** **Megafol®**, **YieldON®**, **Talete®**, **Viva®**, **Vixeran®**, **MC Cream® / Extra®**, plus **Taegro® 370g** (**UK MAPP `19204`**, flagged explicitly as *Not CIBRC-registered in India*).
+- **KRIBHCO Cooperative Bio-Fertilizers:** *Azotobacter*, *Azospirillum*, *Rhizobium*, PSB, KMB, ZSB, *Acetobacter*, and NPK Liquid Consortia.
 
 ---
 
-## 7. Problem Statement Alignment & Evaluation Checklist
+## 5. Multilingual Interface & Testing Infrastructure
 
-| Hackathon Dimension | Syngenta & ANNAM.AI Criterion | Our Implementation & Proof Point |
-| :--- | :--- | :--- |
-| **Problem Formulation** | Clear framing of agronomic uncertainty | Solves farmer skepticism by mathematically isolating biological yield gain ($\Delta Y$) from monsoon weather. |
-| **Data Quality & Provenance** | Grounded in authentic Indian agricultural data | Calibrated on 12 Indian crops, official 12-parameter DAC&FW Soil Health Cards, and live Agmarknet APMC mandi feeds. |
-| **Explainable AI (XAI)** | Transparent, trustworthy intelligence | SHAP TreeExplainer decomposing yield into Biological vs. Weather vs. Soil vs. Baseline. |
-| **Inclusive Design** | Accessibility for smallholder farmers | 4 Indian languages, voice note input, high-contrast large fonts for mobile, and zero confusing machine learning jargon. |
-| **Closed-Loop Integration** | End-to-end practical workflow | Connects Sensing (weather, soil) $\rightarrow$ Decision (pricing, yield, spray window) $\rightarrow$ Action (advisory, treatments) $\rightarrow$ Record (cloud ledger) $\rightarrow$ Retraining. |
+- **9 Indian Languages (`services/localization.py`):** 100% key and format-placeholder parity (`501+` keys) across English (`en`), Hindi (`hi`), Marathi (`mr`), Punjabi (`pa`), Telugu (`te`), Gujarati (`gu`), Kannada (`kn`), Tamil (`ta`), and Bengali (`bn`).
+- **Automated Verification (`tests/`, `.github/workflows/ci.yml`):** `ruff` static lint checks + `pytest` suite spanning core attribution math, causal CIs & OOD detection, synthetic data provenance, LeafVision OOD rejection, web security (XSRF, CORS, zero key leak, zero GeoIP), DAC&FW soil/2026-27 MSP parity, 9-language parity, and Streamlit `AppTest` navigation/language reruns.

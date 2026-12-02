@@ -9,7 +9,9 @@ agronomic rates, target stresses/crops, and organizational provenance (Syngenta 
 """
 
 import os
+import io
 import base64
+import functools
 from dataclasses import dataclass, field, asdict
 from typing import Dict, Any, List, Optional, Tuple
 
@@ -74,12 +76,12 @@ _CANONICAL_PRODUCTS: List[BiologicalProduct] = [
         formulation="Liquid Soluble Concentrate (SL)",
         active_components="Proline, Betaines, Plant Amino Acids (28%), Organic Nitrogen (3%), Potassium (K2O 8%), Carbon (9%)",
         mode_of_action="GeaPower technology: Supplies ready-made amino acids and osmolytes that accelerate vegetative recovery from abiotic stress (heat, cold, frost, drought) and stimulate protein synthesis.",
-        target_crops=["Potato", "Tomato", "Soybean", "Wheat", "Maize", "Cotton", "Onion", "Grapes", "Vegetables", "Rice (Paddy)"],
+        target_crops=["Soybean", "Tomato", "Wheat", "Maize", "Cotton", "Onion", "Potato", "Grapes", "Vegetables", "Rice (Paddy)"],
         target_stress=["Extreme Heat Stress (>35°C)", "Drought / Moisture Deficit", "Cold / Frost Shocks", "Vegetative Stunting", "Hail Damage"],
         target_disease=["Abiotic Foliar Damage Buffer"],
         target_pest=["Not stated"],
         application_method="Foliar Spray",
-        application_stage="Tuber initiation & bulking (Potato); Vegetative flushes / Pre-flowering; Immediately post-stress event",
+        application_stage="Vegetative flushes / Pre-flowering; Post-stress recovery; Tuber bulking (Potato)",
         application_rate="0.5 - 1.0 L/acre (1.25 - 2.5 L/ha)",
         application_rate_num=0.75,
         application_rate_unit="L/acre",
@@ -160,27 +162,27 @@ _CANONICAL_PRODUCTS: List[BiologicalProduct] = [
         target_stress=["Early Drought Shock", "Cold Soil Germination Delay", "Rhizosphere Salt Stress", "Seedling Stunting"],
         target_disease=["Early damping-off physiological vulnerability"],
         target_pest=["Not stated"],
-        application_method="Seed Treatment or Early Foliar Drench",
-        application_stage="Seed treatment pre-sowing or 2-4 leaf early vegetative stage (V2-V4)",
-        application_rate="2.0 - 2.5 ml / kg seed or 500 ml / acre foliar",
-        application_rate_num=0.5,
-        application_rate_unit="L/acre",
-        application_frequency="1 application at sowing / establishment",
-        water_volume="10 - 15 ml slurry / kg seed for dressing",
+        application_method="Seed Treatment or Early Seedling Drench",
+        application_stage="Pre-sowing seed dressing (per insert leaflet) or early seedling emergence",
+        application_rate="10 - 20 ml slurry / kg seed (seed dressing per insert leaflet)",
+        application_rate_num=15.0,
+        application_rate_unit="ml/kg seed",
+        application_frequency="1 application at sowing / seed treatment",
+        water_volume="10 - 20 ml slurry / kg seed for dressing",
         rainfastness="Direct seed film coating",
-        tank_mix_information="Fully compatible with Cruiser®, Maxim®, and standard seed treatment fungicides and insecticides.",
+        tank_mix_information="Compatible with standard Syngenta seed treatment fungicides and insecticides (verify jar compatibility prior to mixing).",
         restrictions="Store in cool, dry place between 5°C and 30°C. Protect from direct freezing.",
         packaging="100 ml, 250 ml, 500 ml, 1 L, 5 L bottles",
         country="India / Asia-Pacific / Global",
         market="Syngenta India Seedcare & Biologicals",
-        registration_status="Official Commercial Registration (Syngenta India Limited)",
+        registration_status="Commercial Seedcare Biostimulant Reference (Syngenta)",
         source_document="0622p19-syn_epivio_energy_insert_leaflet-all_lang-in5051901-ctc (1).pdf",
         source_page="Multi-language Insert Leaflet",
         source_url="https://www.syngenta.co.in",
         image_id="epivio_energy_packshot_01",
         image_path="assets/biologicals/syngenta/epivio_energy/epivio_energy_packshot_01.png",
         image_type="PACKSHOT",
-        trial_results_summary="Multi-locational ICAR & Syngenta field trials demonstrate +18-24% greater root surface area and +8-12% higher seedling emergence under moisture-stressed seedbeds."
+        trial_results_summary="Pre-sowing seed treatment documented in the Epivio® Energy insert leaflet to support early root development, emergence uniformity, and cold/moisture seedling stress tolerance."
     ),
 
     # ------------------------------------------------------------------------
@@ -359,33 +361,33 @@ _CANONICAL_PRODUCTS: List[BiologicalProduct] = [
         product_category="Biostimulant",
         biological_class="Abiotic Heat & Drought Stress Priming",
         formulation="Soluble Liquid (SL)",
-        active_components="Organic Carbon (15%), Free Amino Acids (2%), Peptides, Potassium (K2O 13%), Calcium (1%), Micronutrients",
-        mode_of_action="Primes crop physiological defenses prior to abiotic stress events. Triggers osmotic adjustment genes, stimulates antioxidant enzymes (SOD, CAT, APX), and maintains photosynthetic efficiency during extreme heat and drought.",
+        active_components="Sugarcane vinasse-fermentation organic carbon (~13–15%), potassium (K2O ~8%), organic nitrogen (~0.8–1.0%), trace calcium (~1%), amino acids & betaines",
+        mode_of_action="Supports crop tolerance to transient heat and moisture stress via osmotic adjustment and antioxidant protection; does not replace fungicides or nutrients.",
         target_crops=["Soybean", "Cotton", "Wheat", "Maize", "Tomato", "Onion", "Mustard / Rapeseed", "Sugarcane", "Chickpea (Gram / Chana)", "Tur / Pigeon Pea (Arhar)"],
         target_stress=["Extreme Heat Stress (>32°C)", "Prolonged Drought Shocks", "Flowering Thermal Desiccation", "High Vapour Pressure Deficit"],
-        target_disease=["Abiotic stress-induced secondary infection vulnerability"],
+        target_disease=["Abiotic stress-induced physiological vulnerability (not a direct fungicide)"],
         target_pest=["Not stated"],
         application_method="Foliar Spray",
-        application_stage="Flowering initiation / Pod formation (R1-R3 in Soybean/Pulses; Square/Boll in Cotton; Flag leaf/Heading in Wheat)",
-        application_rate="2.0 L/acre (5.0 L/ha)",
-        application_rate_num=2.0,
+        application_stage="Flowering initiation / Pod formation (R1-R3 in Soybean/Pulses; Square/Boll in Cotton; Flag leaf/Heading in Wheat; Formative phase in Sugarcane)",
+        application_rate="1.0 - 2.0 L/ha (0.4 - 0.8 L/acre; Cotton/Wheat 1.0 L/ha, Sugarcane 1.5 L/ha, Soybean/Rice 2.0 L/ha)",
+        application_rate_num=0.8,
         application_rate_unit="L/acre",
-        application_frequency="1 - 2 applications timed with heat/drought forecast",
-        water_volume="150 - 200 L/acre",
-        rainfastness="Rainfast within 2 hours of foliar drying",
-        tank_mix_information="Broadly compatible with Syngenta fungicides (Amistar®, Miravis®) and insecticides.",
+        application_frequency="1 - 2 applications timed with pre-flowering / forecast heat stress",
+        water_volume="150 - 200 L/acre (approx. 375 - 500 L/ha)",
+        rainfastness="Rainfast after foliar drying (follow label guidance)",
+        tank_mix_information="Check specific label tank-mix compatibility before co-applying with crop protection chemicals.",
         restrictions="Do not mix with alkaline products (pH > 8.5) or concentrated sulfur solutions.",
         packaging="1 L, 5 L, 20 L containers",
         country="India / Global",
         market="Syngenta Biologicals India Portfolio",
-        registration_status="Official Commercial Registration (Syngenta India Limited)",
-        source_document="Syngenta Quantis Technical Dossier & Field Trials (ICAR-AICRP)",
-        source_page="Technical Dossier",
+        registration_status="Commercial Abiotic Biostimulant Label Reference (Verify state FCO Schedule VI notification)",
+        source_document="Syngenta India Quantis Label & Abiotic Stress Technical Reference",
+        source_page="India Crop Dosage Schedule",
         source_url="https://www.syngenta.co.in/quantis",
         image_id="quantis_packshot_01",
         image_path="assets/biologicals/syngenta/quantis/quantis_packshot_clean.png",
         image_type="PACKSHOT",
-        trial_results_summary="ICAR AICRP & Syngenta Multi-Locational Trials (n=1,600+ field plots across India): Average yield lift of +2.77 q/acre in Soybean, +2.71 q/acre in Cotton, +4.87 q/acre in Wheat, and +27.8 q/acre in Onion under thermal stress conditions."
+        trial_results_summary="Evaluated for mitigating abiotic heat/drought stress during reproductive windows. Platform simulator benchmarks reflect parametric simulation calibrated to published crop stress sensitivity."
     ),
 
     # ------------------------------------------------------------------------
@@ -398,117 +400,76 @@ _CANONICAL_PRODUCTS: List[BiologicalProduct] = [
         organization="Syngenta Biologicals",
         source_type="OFFICIAL SYNGENTA PRODUCT EVIDENCE",
         product_category="Biostimulant",
-        biological_class="Pure Amino Acid & Peptide Growth Driver",
-        formulation="Soluble Concentrate (SL)",
-        active_components="Free Amino Acids & Short-chain Peptides (62.5%), Organic Nitrogen (10.9%), Organic Carbon (29.4%)",
-        mode_of_action="Provides directly assimilable amino acids that save plant metabolic energy, stimulates rapid chlorophyll formation, boosts root architecture, and prevents flower drop.",
-        target_crops=["Rice (Paddy)", "Groundnut (Peanut)", "Cotton", "Tomato", "Onion", "Sugarcane", "Fruit Crops", "Vegetables"],
-        target_stress=["Transplant Shock", "Slow Tillering / Branching", "Flower / Fruit Abortion", "Hail / Cold Recovery"],
+        biological_class="Amino Acid & Peptide Biostimulant",
+        formulation="Soluble Liquid (SL)",
+        active_components="Free Amino Acids & Short-chain Peptides (62.5% w/w), Organic Nitrogen (10.9%), Organic Carbon (29.4%)",
+        mode_of_action="Supplies readily assimilable free amino acids and short-chain peptides during peak vegetative, transplanting, and flowering metabolic demand.",
+        target_crops=["Rice (Paddy)", "Groundnut (Peanut)", "Cotton", "Maize", "Chickpea (Gram / Chana)", "Tomato", "Onion", "Fruit Crops", "Vegetables"],
+        target_stress=["Transplant Shock", "Slow Tillering / Branching", "Flower / Fruit Drop Pressure", "Cold / Thermal Recovery"],
         target_disease=["Not stated"],
         target_pest=["Not stated"],
-        application_method="Foliar Spray or Root Drench",
-        application_stage="Tillering / Panicle Initiation in Rice; Pegging in Groundnut; Flowering / Fruit Set in Vegetables",
-        application_rate="1.5 L/acre (3.75 L/ha)",
-        application_rate_num=1.5,
+        application_method="Foliar Spray or Drip / Soil Drench",
+        application_stage="Tillering / Panicle Initiation in Rice; Square/Flowering in Cotton; Flowering / Fruit Set in Horticulture",
+        application_rate="1.0 - 2.0 L/ha (0.4 - 0.8 L/acre; 2 ml/L spray solution)",
+        application_rate_num=0.4,
         application_rate_unit="L/acre",
-        application_frequency="2 - 3 applications throughout vegetative to fruit setting stages",
-        water_volume="150 - 200 L/acre",
-        rainfastness="Rainfast within 2 hours",
-        tank_mix_information="Compatible with most conventional fungicides and insecticides.",
-        restrictions="Do not tank mix with copper fungicides or severe alkaline solutions.",
+        application_frequency="1 - 3 applications across critical vegetative and reproductive windows",
+        water_volume="150 - 200 L/acre (approx. 375 - 500 L/ha)",
+        rainfastness="Allow full foliar drying prior to overhead irrigation or rain",
+        tank_mix_information="Conduct jar test prior to tank mixing; avoid high-pH mixtures.",
+        restrictions="Do not tank mix with copper fungicides, mineral oils, or alkaline solutions. Verify active Indian FCO Schedule VI compliance regarding protein hydrolysate origin.",
         packaging="250 ml, 500 ml, 1 L, 5 L bottles",
         country="India / Global",
         market="Syngenta India Commercial Portfolio",
-        registration_status="Official Commercial Registration (Syngenta India Limited)",
-        source_document="Syngenta Isabion Product Label & ICAR Agritech Reference",
-        source_page="Product Label Specification",
+        registration_status="Commercial Biostimulant Reference (Verify current Indian FCO Schedule VI status)",
+        source_document="Syngenta Isabion Product Specification",
+        source_page="India Label Rate Schedule",
         source_url="https://www.syngenta.co.in/isabion",
         image_id="isabion_packshot_01",
         image_path="assets/biologicals/syngenta/isabion/isabion_packshot_01.jpg",
         image_type="PACKSHOT",
-        trial_results_summary="ICAR field trials report +5.32 q/acre yield lift in Rice (Paddy), +2.94 q/acre in Groundnut, and +73.5 q/acre in Sugarcane with +18% higher chlorophyll SPAD index."
+        trial_results_summary="Amino-acid and peptide biostimulant supporting stress recovery, flower retention, and fruit/grain quality under field variability."
     ),
 
     # ------------------------------------------------------------------------
-    # 10. CROPBIO+ (Syngenta Biologicals)
-    # ------------------------------------------------------------------------
-    BiologicalProduct(
-        product_id="SYN-BIO-CROPBIO-01",
-        product_name="Syngenta CropBio+®",
-        brand="CropBio+® (Syngenta Biologicals)",
-        organization="Syngenta Biologicals",
-        source_type="OFFICIAL SYNGENTA PRODUCT EVIDENCE",
-        product_category="Biostimulant",
-        biological_class="High-Tonnage Crop Biomass & Tillering Booster",
-        formulation="Liquid Concentrate (SL)",
-        active_components="Synergistic blend of specialized plant amino acids, fulvic acids, micronutrients (Zinc, Boron, Iron)",
-        mode_of_action="Accelerates cane elongation, promotes heavy tillering in long-duration crops, enhances sucrose accumulation, and improves canopy photosynthesis.",
-        target_crops=["Sugarcane", "Maize", "Cotton", "Cereals"],
-        target_stress=["Cane Stunting", "Formative Phase Drought Shocks", "Low Cane Diameter"],
-        target_disease=["Not stated"],
-        target_pest=["Not stated"],
-        application_method="Soil Drench or High-Volume Foliar Spray",
-        application_stage="Formative / Tillering Phase (60-90 DAP in Sugarcane)",
-        application_rate="3.0 L/acre (7.5 L/ha)",
-        application_rate_num=3.0,
-        application_rate_unit="L/acre",
-        application_frequency="2 applications at 60 and 90 days after planting",
-        water_volume="250 - 300 L/acre",
-        rainfastness="Rainfast within 3 hours",
-        tank_mix_information="Compatible with urea topdressing and standard sugarcane crop protection blends.",
-        restrictions="Apply with adequate soil moisture.",
-        packaging="1 L, 5 L, 20 L containers",
-        country="India",
-        market="Syngenta India Commercial Portfolio",
-        registration_status="Official Commercial Registration (Syngenta India Limited)",
-        source_document="Syngenta CropBio+ Field Trial Dossier",
-        source_page="Technical Sheet",
-        source_url="https://www.syngenta.co.in",
-        image_id="cropbio_packshot_01",
-        image_path="assets/biologicals/syngenta/cropbio/cropbio_packshot_01.jpg",
-        image_type="PACKSHOT",
-        trial_results_summary="Multi-location trials in Maharashtra and Telangana demonstrate +28.7 to +47.2 q/acre increase in cane yield and +0.4% higher sucrose CCS recovery."
-    ),
-
-    # ------------------------------------------------------------------------
-    # 11. TAEGRO 370G (Third-Party Source: Agrigem UK / Syngenta-Novozymes)
+    # 10. TAEGRO 370G (Third-Party Source: Agrigem UK / Novozymes-Syngenta)
     # ------------------------------------------------------------------------
     BiologicalProduct(
         product_id="AGR-BIO-TAEGRO-01",
         product_name="Taegro® 370g",
-        brand="Taegro® (Distributed by Agrigem / Novozymes-Syngenta)",
+        brand="Taegro® (Distributed by Agrigem UK / Novozymes-Syngenta)",
         organization="Agrigem (UK Third-Party Distributor) / Novozymes-Syngenta",
         source_type="THIRD-PARTY DISTRIBUTOR",
         product_category="Biofungicide",
-        biological_class="Organic-Approved Microbial Biofungicide",
+        biological_class="Microbial Biofungicide (UK Organic Reference)",
         formulation="Water Dispersible Granule (WG)",
-        active_components="Bacillus amyloliquefaciens strain FZB24 (minimum 1.3 x 10^10 CFU/g)",
-        mode_of_action="Triple protection: 1) Forms a physical protective biofilm barrier preventing fungal spore germination; 2) Synthesizes antimicrobial metabolites (surfactins, iturins); 3) Induces systemic resistance (ISR) within host plant tissues.",
-        target_crops=["Tomato", "Onion", "Vegetables", "Grapes", "Cucurbits", "Strawberries", "Protected Crops"],
-        target_stress=["Fungal Disease Outbreaks", "Chemical Fungicide Resistance Pressure", "Post-harvest Rot"],
-        target_disease=["Powdery Mildew (Erysiphe/Podosphaera)", "Downy Mildew", "Grey Mould (Botrytis cinerea)", "Early Blight (Alternaria solani)", "Bacterial Blight"],
+        active_components="Bacillus amyloliquefaciens strain FZB24 (130 g/kg; minimum 1 x 10^13 CFU/kg = 1 x 10^10 CFU/g)",
+        mode_of_action="Triple protection: 1) Colonizes leaf/fruit surface to compete for space and nutrients; 2) Produces lipopeptide metabolites inhibiting spore germination; 3) Triggers systemic host resistance.",
+        target_crops=["Tomato", "Grapes", "Cucurbits", "Strawberries", "Protected Crops"],
+        target_stress=["Fungal Disease Outbreaks", "Chemical Fungicide Resistance Management"],
+        target_disease=["Powdery Mildew", "Grey Mould (Botrytis cinerea)", "Downy Mildew", "Early Blight (Alternaria solani)"],
         target_pest=["Not stated"],
         application_method="Preventive Foliar Spray",
-        application_stage="Preventive application at early vegetative or immediately upon disease alert",
-        application_rate="150 g / acre (370 g / ha)",
+        application_stage="Preventive application prior to infection establishment",
+        application_rate="370 g / ha (150 g / acre)",
         application_rate_num=150.0,
         application_rate_unit="g/acre",
-        application_frequency="Every 7 to 10 days during high disease risk periods (Max 12 sprays/season)",
+        application_frequency="Repeat per Agrigem UK label interval during disease pressure",
         water_volume="200 - 400 L/acre (thorough canopy coverage)",
-        rainfastness="Rainfast once dried (3 hours)",
-        tank_mix_information="Can be mixed with many insecticides and biostimulants. Do not mix with strong bactericides or high-concentration copper.",
-        restrictions="MAPP No: 19239. 4-hour re-entry interval; 0-day harvest interval (PHI). Organic certified.",
+        rainfastness="Allow spray deposit to dry thoroughly",
+        tank_mix_information="Do not tank mix with incompatible bactericides or concentrated copper.",
+        restrictions="UK MAPP No: 19204. IMPORTANT REGULATORY NOTICE: Approved in UK/EU for horticulture; NOT CIBRC-registered in India in this dataset.",
         packaging="370 g bottle (treats 1 ha)",
-        country="UK / Europe",
+        country="UK / Europe (Reference Only)",
         market="Agrigem UK Third-Party Distribution",
-        registration_status="Official UK MAPP Registration (MAPP 19239 / EAMU)",
+        registration_status="UK MAPP Registration 19204 (Not CIBRC India Registered)",
         source_document="Taegro 370g _ Organic-approved fungicide - Agrigem PDF.pdf",
         source_page="Pages 1-2 (Agrigem Technical Specification)",
         source_url="https://www.agrigem.co.uk/taegro",
         image_id="taegro_packshot_01",
         image_path="assets/biologicals/external/agrigem/taegro_370g_packshot.png",
         image_type="PACKSHOT",
-        trial_results_summary="Agrigem technical evaluation proves up to 88% preventive control of Powdery Mildew and Botrytis with zero chemical residue risk (0-day PHI)."
+        trial_results_summary="UK-approved microbial biofungicide targeting preventive Powdery Mildew and Botrytis management with 0-day pre-harvest interval."
     ),
 
     # ------------------------------------------------------------------------
@@ -914,3 +875,31 @@ def get_base64_image(image_path: str) -> str:
     except Exception:
         pass
     return ""
+
+
+@functools.lru_cache(maxsize=64)
+def get_packshot_thumbnail_data_uri(image_path: str, max_px: int = 240) -> str:
+    """Returns a compact downscaled thumbnail Data URI to avoid WebSocket payload bloat."""
+    if not image_path or not os.path.exists(image_path):
+        return ""
+    try:
+        from PIL import Image
+
+        with Image.open(image_path) as img:
+            img.thumbnail((max_px, max_px), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            has_alpha = img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info)
+            if has_alpha:
+                if img.mode != "RGBA":
+                    img = img.convert("RGBA")
+                img.save(buf, format="PNG", optimize=True)
+                mime = "image/png"
+            else:
+                if img.mode != "RGB":
+                    img = img.convert("RGB")
+                img.save(buf, format="JPEG", quality=84, optimize=True)
+                mime = "image/jpeg"
+            encoded = base64.b64encode(buf.getvalue()).decode("utf-8")
+            return f"data:{mime};base64,{encoded}"
+    except Exception:
+        return get_base64_image(image_path)

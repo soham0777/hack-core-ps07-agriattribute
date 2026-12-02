@@ -1,49 +1,226 @@
 {
-  "model_id": "yield-xgb-v2.1",
-  "algorithm": "Random Forest Regressor",
-  "validation_strategy": "Strict Temporal Holdout (Trained: 2021-2024, Tested: 2025 Held-Out Season)",
-  "train_samples": 1374,
-  "test_samples": 226,
-  "total_samples": 1600,
-  "r2": 0.9944,
-  "rmse": 8.18,
-  "mae": 3.99,
-  "mape": 0.0591,
-  "grouped_cv_5fold_mean_r2": 0.9944,
-  "grouped_cv_5fold_std_r2": 0.015,
-  "uncertainty_mae_q_acre": 3.99,
-  "uncertainty_ci_90_q_acre": 13.45,
-  "benchmarking_summary": {
-    "Dummy_Mean": {
-      "model_name": "Dummy Regressor (Mean Baseline)",
-      "r2": -0.006579970769446497,
-      "rmse": 109.17199349621829,
-      "mae": 83.39230082054848,
-      "mape": 4.3680541902212395
+  "model_id": "yield-ml-v2.2",
+  "algorithm": "Random Forest Regressor (Tuned Production)",
+  "selection_criterion": "Mean Within-Crop Held-Out 2025 R2 (prevents Sugarcane 380 q/ac scale dominance)",
+  "is_synthetic_training_data": true,
+  "validation_strategy": "Temporal Holdout (2021-2024 Train / 2025 Test) + 5-Fold GroupKFold + Leave-One-Region-Out CV",
+  "train_samples": 2038,
+  "test_samples": 362,
+  "total_samples": 2400,
+  "r2": 0.9972,
+  "rmse": 6.43,
+  "mae": 3.11,
+  "mape": 0.0463,
+  "mean_within_crop_r2": 0.3921,
+  "median_within_crop_r2": 0.3793,
+  "mean_normalized_rmse": 0.0555,
+  "grouped_cv_5fold_mean_r2": 0.9956,
+  "grouped_cv_5fold_std_r2": 0.0017,
+  "grouped_cv_5fold_within_crop_mean_r2": 0.3991,
+  "loro_spatial_within_crop_mean_r2": 0.3089,
+  "uncertainty_mae_q_acre": 3.11,
+  "uncertainty_ci_90_q_acre": 8.93,
+  "per_crop_test": {
+    "Chickpea (Gram / Chana)": {
+      "n": 40,
+      "r2": 0.4125,
+      "rmse": 0.638,
+      "mae": 0.563,
+      "mape": 0.07,
+      "q90_abs_error": 0.951,
+      "mean_yield": 8.24,
+      "conformal_q90_band": 0.884
     },
-    "Ridge_Linear": {
-      "model_name": "Ridge Regularized Linear Model",
-      "r2": 0.9824035211481459,
-      "rmse": 14.43444148837131,
-      "mae": 9.944989957781186,
-      "mape": 0.517538837829133
+    "Cotton": {
+      "n": 30,
+      "r2": 0.2393,
+      "rmse": 0.561,
+      "mae": 0.467,
+      "mape": 0.0411,
+      "q90_abs_error": 0.833,
+      "mean_yield": 11.13,
+      "conformal_q90_band": 1.117
     },
-    "Random_Forest": {
-      "model_name": "Random Forest Regressor",
-      "r2": 0.9943501374568213,
-      "rmse": 8.179109818860649,
-      "mae": 3.993823731001469,
-      "mape": 0.05911147935518498
+    "Groundnut (Peanut)": {
+      "n": 22,
+      "r2": 0.3268,
+      "rmse": 0.681,
+      "mae": 0.508,
+      "mape": 0.049,
+      "q90_abs_error": 1.212,
+      "mean_yield": 10.63,
+      "conformal_q90_band": 1.154
     },
-    "XGBoost": {
-      "model_name": "XGBoost Regressor (Tuned Production)",
-      "r2": 0.9942785615958859,
-      "rmse": 8.230755707595971,
-      "mae": 4.222851216223388,
-      "mape": 0.09026850542855035,
-      "grouped_cv_5fold_mean_r2": 0.9931447232172509,
-      "grouped_cv_5fold_std_r2": 0.000894743447135749
+    "Maize": {
+      "n": 30,
+      "r2": 0.3637,
+      "rmse": 1.462,
+      "mae": 1.141,
+      "mape": 0.0471,
+      "q90_abs_error": 2.442,
+      "mean_yield": 24.25,
+      "conformal_q90_band": 2.319
+    },
+    "Mustard / Rapeseed": {
+      "n": 42,
+      "r2": 0.3963,
+      "rmse": 0.467,
+      "mae": 0.382,
+      "mape": 0.0499,
+      "q90_abs_error": 0.757,
+      "mean_yield": 7.95,
+      "conformal_q90_band": 0.861
+    },
+    "Onion": {
+      "n": 28,
+      "r2": 0.6077,
+      "rmse": 6.312,
+      "mae": 5.252,
+      "mape": 0.0369,
+      "q90_abs_error": 11.453,
+      "mean_yield": 140.56,
+      "conformal_q90_band": 14.189
+    },
+    "Rice (Paddy)": {
+      "n": 18,
+      "r2": 0.3792,
+      "rmse": 0.946,
+      "mae": 0.725,
+      "mape": 0.0352,
+      "q90_abs_error": 1.52,
+      "mean_yield": 21.32,
+      "conformal_q90_band": 2.045
+    },
+    "Soybean": {
+      "n": 28,
+      "r2": 0.5505,
+      "rmse": 0.609,
+      "mae": 0.472,
+      "mape": 0.0465,
+      "q90_abs_error": 1.021,
+      "mean_yield": 10.31,
+      "conformal_q90_band": 1.081
+    },
+    "Sugarcane": {
+      "n": 42,
+      "r2": 0.5059,
+      "rmse": 15.978,
+      "mae": 13.553,
+      "mape": 0.0352,
+      "q90_abs_error": 23.935,
+      "mean_yield": 379.84,
+      "conformal_q90_band": 32.199
+    },
+    "Tomato": {
+      "n": 32,
+      "r2": 0.3412,
+      "rmse": 9.638,
+      "mae": 7.974,
+      "mape": 0.0437,
+      "q90_abs_error": 13.844,
+      "mean_yield": 184.19,
+      "conformal_q90_band": 18.517
+    },
+    "Tur / Pigeon Pea (Arhar)": {
+      "n": 28,
+      "r2": 0.2027,
+      "rmse": 0.415,
+      "mae": 0.346,
+      "mape": 0.045,
+      "q90_abs_error": 0.657,
+      "mean_yield": 7.82,
+      "conformal_q90_band": 0.81
+    },
+    "Wheat": {
+      "n": 22,
+      "r2": 0.3793,
+      "rmse": 1.125,
+      "mae": 0.899,
+      "mape": 0.0471,
+      "q90_abs_error": 1.841,
+      "mean_yield": 19.11,
+      "conformal_q90_band": 1.754
     }
   },
-  "evaluation_notes": "Real held-out test evaluation. No data leakage: post-harvest and target variables strictly excluded from input features."
+  "benchmarking_summary": {
+    "Dummy_Mean": {
+      "model_key": "Dummy_Mean",
+      "model_name": "Dummy Regressor (Global Mean)",
+      "r2": -0.014310121549328425,
+      "rmse": 123.53092904850193,
+      "mae": 90.8152251150787,
+      "mape": 3.930670874773503,
+      "mean_within_crop_r2": -3996.6431,
+      "median_within_crop_r2": -2532.9887,
+      "mean_normalized_rmse": 3.7714
+    },
+    "Crop_Mean_Baseline": {
+      "model_key": "Crop_Mean_Baseline",
+      "model_name": "Crop-Mean Baseline",
+      "r2": 0.9939682294259159,
+      "rmse": 9.526047334561996,
+      "mae": 4.329718954872291,
+      "mape": 0.06070311690941893,
+      "mean_within_crop_r2": -0.0634,
+      "median_within_crop_r2": -0.0368,
+      "mean_normalized_rmse": 0.0739
+    },
+    "Ridge_Linear": {
+      "model_key": "Ridge_Linear",
+      "model_name": "Ridge Regularized Linear",
+      "r2": 0.9896046865342188,
+      "rmse": 12.505732158904777,
+      "mae": 8.280198548950288,
+      "mape": 0.4064654036723175,
+      "mean_within_crop_r2": -89.9705,
+      "median_within_crop_r2": -41.3247,
+      "mean_normalized_rmse": 0.4932
+    },
+    "Log_Ridge": {
+      "model_key": "Log_Ridge",
+      "model_name": "Log-Target Ridge Regression (Scale-Invariant Benchmark)",
+      "r2": 0.9969018541530977,
+      "rmse": 6.827178491851471,
+      "mae": 3.1537872100432844,
+      "mape": 0.04475126277093073,
+      "mean_within_crop_r2": 0.3853,
+      "median_within_crop_r2": 0.4381,
+      "mean_normalized_rmse": 0.0547
+    },
+    "Random_Forest": {
+      "model_key": "Random_Forest",
+      "model_name": "Random Forest Regressor (Tuned Production)",
+      "r2": 0.9972496883085746,
+      "rmse": 6.432522078846993,
+      "mae": 3.108129063984943,
+      "mape": 0.04632052058646399,
+      "mean_within_crop_r2": 0.3921,
+      "median_within_crop_r2": 0.3793,
+      "mean_normalized_rmse": 0.0555,
+      "grouped_cv_5fold_mean_r2": 0.9956,
+      "grouped_cv_5fold_std_r2": 0.0017,
+      "grouped_cv_5fold_within_crop_mean_r2": 0.3991,
+      "grouped_cv_5fold_within_crop_std_r2": 0.0232,
+      "loro_spatial_cv_mean_r2": 0.9958,
+      "loro_spatial_cv_within_crop_mean_r2": 0.3089
+    },
+    "XGBoost": {
+      "model_key": "XGBoost",
+      "model_name": "XGBoost Regressor (Regularized)",
+      "r2": 0.9890290131176691,
+      "rmse": 12.847338764382842,
+      "mae": 4.776666663891702,
+      "mape": 0.11974758382980402,
+      "mean_within_crop_r2": -137.0434,
+      "median_within_crop_r2": 0.0378,
+      "mean_normalized_rmse": 0.2834,
+      "grouped_cv_5fold_mean_r2": 0.9938,
+      "grouped_cv_5fold_std_r2": 0.0013,
+      "grouped_cv_5fold_within_crop_mean_r2": -12.6162,
+      "grouped_cv_5fold_within_crop_std_r2": 12.4864,
+      "loro_spatial_cv_mean_r2": 0.9925,
+      "loro_spatial_cv_within_crop_mean_r2": -22.3183
+    }
+  },
+  "evaluation_notes": "Evaluated on synthetic held-out 2025 paired plots without post-harvest leakage. Within-crop metrics are reported alongside pooled metrics because cross-crop scale differences (7.8 q/ac Tur vs 380 q/ac Sugarcane) inflate pooled R2."
 }

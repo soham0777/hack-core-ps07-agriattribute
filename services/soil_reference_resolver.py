@@ -79,7 +79,7 @@ CROP_NUTRIENT_DATABASE: Dict[str, Dict[str, Any]] = {
         "n_split": "Apply in 4 split doses up to earthing up (120 days after planting).",
         "p_action": "Apply 680 kg SSP / ha basal in furrows at planting.",
         "k_action": "Apply 200 kg MOP / ha split across planting and earthing-up.",
-        "bio_rec": "Apply Syngenta Isabion @ 2.5 L/ha at grand growth phase to stimulate cane elongation and sucrose brix.",
+        "bio_rec": "Apply Syngenta Quantis @ 1.5 L/ha during formative/active tillering phase under heat or moisture stress.",
         "source": "ICAR-Sugarcane Breeding Institute (SBI) Coimbatore",
         "source_url": "https://sbi.icar.gov.in/"
     },
@@ -191,14 +191,14 @@ def get_parameter_reference(parameter: str, crop: str, state: str = "Maharashtra
             "unit": "kg/ha",
             "reference_type": "recommended_dose",
             "reference_value": f"{p_rec:.0f} kg/ha (Crop Rec. Dose)",
-            "target_range": (11.0, 25.0),
-            "critical_limit": 11.0,
+            "target_range": (10.0, 25.0),
+            "critical_limit": 10.0,
             "crop_requirement_kg_ha": p_rec,
             "source": profile["source"],
             "source_url": profile["source_url"],
             "confidence": profile["confidence"],
             "is_official_shc": True,
-            "explanation": f"Official ICAR/SAU recommended P dose for {crop_key} is {p_rec:.0f} kg/ha. Soil fertility status (Olsen P): Low (< 11 kg/ha), Medium (11-25 kg/ha), High (> 25 kg/ha)."
+            "explanation": f"Official ICAR/SAU recommended P2O5 dose for {crop_key} is {p_rec:.0f} kg/ha. DAC&FW SHC Soil fertility status (Elemental Olsen P): Low (< 10 kg/ha), Medium (10-25 kg/ha), High (> 25 kg/ha); 10-25 kg/ha P ≈ 23-57 kg/ha P2O5."
         }
     elif "potassium" in p_name.lower() or " k " in f" {p_name.lower()} " or p_name.endswith("(K)"):
         k_rec = profile["k_recommendation_kg_ha"]
@@ -207,14 +207,14 @@ def get_parameter_reference(parameter: str, crop: str, state: str = "Maharashtra
             "unit": "kg/ha",
             "reference_type": "recommended_dose",
             "reference_value": f"{k_rec:.0f} kg/ha (Crop Rec. Dose)",
-            "target_range": (145.0, 336.0),
-            "critical_limit": 145.0,
+            "target_range": (110.0, 280.0),
+            "critical_limit": 110.0,
             "crop_requirement_kg_ha": k_rec,
             "source": profile["source"],
             "source_url": profile["source_url"],
             "confidence": profile["confidence"],
             "is_official_shc": True,
-            "explanation": f"Official ICAR/SAU recommended K dose for {crop_key} is {k_rec:.0f} kg/ha. Soil fertility status: Low (< 145 kg/ha), Medium (145-336 kg/ha), High (> 336 kg/ha)."
+            "explanation": f"Official ICAR/SAU recommended K2O dose for {crop_key} is {k_rec:.0f} kg/ha. DAC&FW SHC Soil fertility status (NH4OAc K): Low (< 110 kg/ha), Medium (110-280 kg/ha), High (> 280 kg/ha); ≈ 132-337 kg/ha K2O."
         }
     # 2. Physical/Chemical Parameters: Organic Carbon, Soil pH, EC, Sulphur
     elif "organic carbon" in p_name.lower() or "(oc)" in p_name.lower():
@@ -383,63 +383,63 @@ def evaluate_soil_status(parameter: str, value: float, reference: Optional[Dict[
     
     if "nitrogen" in p_name.lower() or p_name.endswith("(N)"):
         if val < 280.0:
-            status = "Deficient (Low)"
+            status = "Deficient"
             gap_val = 280.0 - val
             gap_str = f"Deficient by {gap_val:.0f} kg/ha N"
-            action = f"Apply 100–120 kg/ha N in split doses + Syngenta Quantis/Isabion foliar biostimulant to boost nitrogen uptake efficiency by 38%."
+            action = "Apply recommended split N doses per Soil Health Card guidelines and pair with foliar biostimulant during critical abiotic stress windows."
         elif val <= 560.0:
-            status = "Medium (Adequate)"
+            status = "Medium"
             gap_val = 0.0
             gap_str = "Sufficient N reserve"
-            action = "Apply 80–100 kg/ha N in split doses. Combine with Syngenta Biostimulants to reduce synthetic Urea by 15%."
+            action = "Apply balanced split N doses according to crop target and leaf color chart; avoid uncalibrated fertilizer reductions."
         else:
-            status = "High (Rich)"
+            status = "High"
             gap_val = 0.0
             gap_str = "Abundant N reserve"
-            action = "Reduce basal synthetic Urea by 25% to prevent vegetative overgrowth and lodging."
+            action = "Avoid excess basal nitrogen application to prevent lodging and pest pressure."
             
     elif "phosphorus" in p_name.lower() or p_name.endswith("(P)"):
-        if val < 11.0:
-            status = "Deficient (Low)"
-            gap_val = 11.0 - val
-            gap_str = f"Deficient by {gap_val:.1f} kg/ha P"
-            action = f"Apply 50–60 kg/ha P₂O₅ (Single Super Phosphate / DAP basal) at sowing."
+        if val < 10.0:
+            status = "Deficient"
+            gap_val = 10.0 - val
+            gap_str = f"Deficient by {gap_val:.1f} kg/ha Olsen P"
+            action = "Apply 50–60 kg/ha P₂O₅ (Single Super Phosphate / DAP basal) at sowing."
         elif val <= 25.0:
-            status = "Medium (Adequate)"
-            gap_str = "Sufficient P reserve"
-            action = "Apply 40–50 kg/ha P₂O₅ basal at sowing."
+            status = "Medium"
+            gap_str = "Sufficient Olsen P reserve (10–25 kg/ha P)"
+            action = "Apply maintenance 40–50 kg/ha P₂O₅ basal at sowing per SHC dose."
         else:
-            status = "High (Rich)"
-            gap_str = "Abundant P reserve"
-            action = "Maintain maintenance P application (20 kg/ha P₂O₅)."
+            status = "High"
+            gap_str = "Abundant Olsen P reserve (>25 kg/ha P)"
+            action = "Maintain conservative maintenance P application (20 kg/ha P₂O₅)."
             
     elif "potassium" in p_name.lower() or p_name.endswith("(K)"):
-        if val < 145.0:
-            status = "Deficient (Low)"
-            gap_val = 145.0 - val
+        if val < 110.0:
+            status = "Deficient"
+            gap_val = 110.0 - val
             gap_str = f"Deficient by {gap_val:.0f} kg/ha K"
             action = "Apply 50–60 kg/ha K₂O (Muriate of Potash MOP) split between basal and flowering."
-        elif val <= 336.0:
-            status = "Medium (Adequate)"
-            gap_str = "Sufficient K reserve"
+        elif val <= 280.0:
+            status = "Medium"
+            gap_str = "Sufficient K reserve (110–280 kg/ha K)"
             action = "Apply 30–40 kg/ha K₂O MOP basal."
         else:
-            status = "High (Rich)"
-            gap_str = "Abundant K reserve"
-            action = "K levels optimal for stress defense and drought tolerance."
+            status = "High"
+            gap_str = "Abundant K reserve (>280 kg/ha K)"
+            action = "K levels optimal for osmotic defense and stalk strength."
             
     elif "organic carbon" in p_name.lower() or "(oc)" in p_name.lower():
         if val < 0.50:
-            status = "Deficient (Low OC)"
+            status = "Deficient OC"
             gap_val = 0.50 - val
             gap_str = f"Deficient by {gap_val:.2f}% OC"
             action = "Incorporate 5 tonnes/ha FYM / compost and apply Syngenta Biostimulants to activate soil microflora."
         elif val <= 0.75:
-            status = "Medium (Moderate OC)"
+            status = "Medium OC"
             gap_str = "Moderate organic carbon reserve"
             action = "Maintain organic residue recycling and green manuring."
         else:
-            status = "High (Optimal OC)"
+            status = "High OC"
             gap_str = "High organic carbon"
             action = "Excellent soil organic carbon status for root absorption."
             
@@ -448,24 +448,24 @@ def evaluate_soil_status(parameter: str, value: float, reference: Optional[Dict[
             status = "Acidic Soil"
             gap_str = f"pH below optimal neutral 6.5 ({val:.1f})"
             action = "Apply agricultural lime @ 500 kg/ha prior to sowing to correct acidity."
-        elif val <= 7.5:
-            status = "Optimal Neutral"
-            gap_str = "Optimal pH reaction"
+        elif val <= 7.8:
+            status = "Optimal / Neutral"
+            gap_str = "Optimal DAC&FW pH reaction (6.5–7.8)"
             action = "Nutrient availability in rhizosphere is maximum."
         else:
             status = "Alkaline Soil"
-            gap_str = f"pH above optimal neutral 7.5 ({val:.1f})"
+            gap_str = f"pH above optimal range 7.8 ({val:.1f})"
             action = "Apply Gypsum @ 500 kg/ha or elemental Sulphur to reduce alkalinity."
             
     elif "zinc" in p_name.lower() or "(zn)" in p_name.lower():
         crit = ref.get("critical_limit", 0.6)
         if val < crit:
-            status = "Deficient (< Critical Limit)"
+            status = "Deficient"
             gap_val = crit - val
             gap_str = f"Deficient by {gap_val:.2f} mg/kg Zn"
             action = "Apply Zinc Sulphate (ZnSO₄) @ 25 kg/ha soil application or 0.5% foliar spray."
         else:
-            status = "Sufficient (Above Critical Limit)"
+            status = "Sufficient"
             gap_str = "Sufficient Zn status"
             action = "Maintain micro-nutrient balance."
             

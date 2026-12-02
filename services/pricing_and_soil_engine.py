@@ -23,79 +23,79 @@ except Exception:
     def _cache_pse(f): return f
 
 
-# Official CACP 2024-25 MSP Benchmarks (₹/Quintal) & Syngenta CE Hub Dosage Economics
+# Official CACP 2026-27 MSP Benchmarks (₹/Quintal, with 2024-25 reference retained) & Syngenta Label Dosage Economics
 CROPS_DATABASE = {
     "Soybean": {
-        "msp_cacp_2024": 4892.0, "cacp_cost_a2_fl": 3261.0, "mandi_variance_pct": 2.5,
-        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 2.0, "unit_cost_per_l": 850.0, "labor_cost_acre": 150.0,
+        "msp_2026_27": 5708.0, "msp_cacp_2024": 4892.0, "cacp_cost_a2_fl": 3551.0, "mandi_variance_pct": 2.5,
+        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 0.8, "unit_cost_per_l": 900.0, "labor_cost_acre": 150.0,
         "season": "Kharif Season", "icon": "🌱", "family": "Fabaceae / Oilseed",
         "description": "Primary rainfed oilseed crop with high flower abortion risk during August heat spells."
     },
     "Cotton": {
-        "msp_cacp_2024": 7121.0, "cacp_cost_a2_fl": 4747.0, "mandi_variance_pct": 3.0,
-        "default_product": "Syngenta Isabion", "dosage_l_acre": 1.5, "unit_cost_per_l": 920.0, "labor_cost_acre": 170.0,
+        "msp_2026_27": 8267.0, "msp_cacp_2024": 7121.0, "cacp_cost_a2_fl": 5140.0, "mandi_variance_pct": 3.0,
+        "default_product": "Syngenta Isabion", "dosage_l_acre": 0.4, "unit_cost_per_l": 1000.0, "labor_cost_acre": 170.0,
         "season": "Kharif Season", "icon": "☁️", "family": "Malvaceae / Fiber",
         "description": "Major commercial cash crop on black vertisol soils; highly sensitive to boll shedding."
     },
     "Rice (Paddy)": {
-        "msp_cacp_2024": 2300.0, "cacp_cost_a2_fl": 1533.0, "mandi_variance_pct": 1.8,
-        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 2.0, "unit_cost_per_l": 850.0, "labor_cost_acre": 150.0,
+        "msp_2026_27": 2441.0, "msp_cacp_2024": 2300.0, "cacp_cost_a2_fl": 1627.0, "mandi_variance_pct": 1.8,
+        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 0.8, "unit_cost_per_l": 900.0, "labor_cost_acre": 150.0,
         "season": "Kharif/Rabi", "icon": "🍚", "family": "Poaceae / Cereal",
         "description": "High acreage irrigated and wetland staple; prone to panicle blast and thermal stress."
     },
     "Wheat": {
-        "msp_cacp_2024": 2275.0, "cacp_cost_a2_fl": 1517.0, "mandi_variance_pct": 2.0,
-        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 1.5, "unit_cost_per_l": 850.0, "labor_cost_acre": 150.0,
+        "msp_2026_27": 2585.0, "msp_cacp_2024": 2275.0, "cacp_cost_a2_fl": 1242.0, "mandi_variance_pct": 2.0,
+        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 0.4, "unit_cost_per_l": 900.0, "labor_cost_acre": 150.0,
         "season": "Rabi Season", "icon": "🌾", "family": "Poaceae / Cereal",
         "description": "Dominant winter foodgrain; terminal heat during grain filling causes severe yield drop."
     },
     "Sugarcane": {
-        "msp_cacp_2024": 340.0, "cacp_cost_a2_fl": 220.0, "mandi_variance_pct": 1.0,
-        "default_product": "Syngenta CropBio+", "dosage_l_acre": 3.0, "unit_cost_per_l": 620.0, "labor_cost_acre": 200.0,
+        "msp_2026_27": 365.0, "msp_cacp_2024": 340.0, "cacp_cost_a2_fl": 220.0, "mandi_variance_pct": 1.0,
+        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 0.6, "unit_cost_per_l": 900.0, "labor_cost_acre": 200.0,
         "season": "Annual Crop", "icon": "🎋", "family": "Poaceae / Industrial",
-        "description": "12-month agro-industrial cash crop; vulnerable to internode elongation stunting."
+        "description": "12-month agro-industrial cash crop; vulnerable to internode elongation stunting under drought/heat."
     },
     "Maize": {
-        "msp_cacp_2024": 2225.0, "cacp_cost_a2_fl": 1483.0, "mandi_variance_pct": 3.2,
-        "default_product": "Syngenta Isabion", "dosage_l_acre": 2.0, "unit_cost_per_l": 920.0, "labor_cost_acre": 150.0,
+        "msp_2026_27": 2410.0, "msp_cacp_2024": 2225.0, "cacp_cost_a2_fl": 1606.0, "mandi_variance_pct": 3.2,
+        "default_product": "Syngenta Isabion", "dosage_l_acre": 0.4, "unit_cost_per_l": 1000.0, "labor_cost_acre": 150.0,
         "season": "Kharif/Rabi", "icon": "🌽", "family": "Poaceae / Feed Grain",
         "description": "High-yield commercial starch and feed grain; susceptible to drought at tasseling."
     },
     "Groundnut (Peanut)": {
-        "msp_cacp_2024": 6783.0, "cacp_cost_a2_fl": 4522.0, "mandi_variance_pct": 2.8,
-        "default_product": "Syngenta Isabion", "dosage_l_acre": 1.5, "unit_cost_per_l": 920.0, "labor_cost_acre": 150.0,
+        "msp_2026_27": 7517.0, "msp_cacp_2024": 6783.0, "cacp_cost_a2_fl": 5011.0, "mandi_variance_pct": 2.8,
+        "default_product": "Syngenta Isabion", "dosage_l_acre": 0.4, "unit_cost_per_l": 1000.0, "labor_cost_acre": 150.0,
         "season": "Kharif/Rabi", "icon": "🥜", "family": "Fabaceae / Oilseed",
         "description": "Critical dryland oilseed; requires optimal calcium/boron for pegging and pod fill."
     },
     "Mustard / Rapeseed": {
-        "msp_cacp_2024": 5650.0, "cacp_cost_a2_fl": 3767.0, "mandi_variance_pct": 2.4,
-        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 1.5, "unit_cost_per_l": 850.0, "labor_cost_acre": 150.0,
+        "msp_2026_27": 6200.0, "msp_cacp_2024": 5650.0, "cacp_cost_a2_fl": 3305.0, "mandi_variance_pct": 2.4,
+        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 0.6, "unit_cost_per_l": 900.0, "labor_cost_acre": 150.0,
         "season": "Rabi Season", "icon": "🌼", "family": "Brassicaceae / Oilseed",
         "description": "Key winter oilseed; frost and sudden early spring temperature spikes harm siliqua development."
     },
     "Gram / Chickpea (Chana)": {
-        "msp_cacp_2024": 5440.0, "cacp_cost_a2_fl": 3627.0, "mandi_variance_pct": 2.1,
-        "default_product": "Syngenta Isabion", "dosage_l_acre": 1.5, "unit_cost_per_l": 920.0, "labor_cost_acre": 150.0,
+        "msp_2026_27": 5875.0, "msp_cacp_2024": 5440.0, "cacp_cost_a2_fl": 3678.0, "mandi_variance_pct": 2.1,
+        "default_product": "Syngenta Isabion", "dosage_l_acre": 0.4, "unit_cost_per_l": 1000.0, "labor_cost_acre": 150.0,
         "season": "Rabi Season", "icon": "🥣", "family": "Fabaceae / Pulse",
-        "description": "Major winter pulse; deep taproot with high responsiveness to amino-acid biostimulants."
+        "description": "Major winter pulse; deep taproot with responsiveness to abiotic stress mitigation."
     },
     "Tur / Pigeon Pea (Arhar)": {
-        "msp_cacp_2024": 7550.0, "cacp_cost_a2_fl": 5033.0, "mandi_variance_pct": 3.5,
-        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 2.0, "unit_cost_per_l": 850.0, "labor_cost_acre": 160.0,
+        "msp_2026_27": 8450.0, "msp_cacp_2024": 7550.0, "cacp_cost_a2_fl": 5305.0, "mandi_variance_pct": 3.5,
+        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 0.6, "unit_cost_per_l": 900.0, "labor_cost_acre": 160.0,
         "season": "Kharif Season", "icon": "🌿", "family": "Fabaceae / Pulse",
         "description": "Long-duration rainfed pulse (180 days); intercropped with cotton/soybean."
     },
     "Onion": {
-        "msp_cacp_2024": 2800.0, "cacp_cost_a2_fl": 1850.0, "mandi_variance_pct": 8.0,
-        "default_product": "Syngenta CropBio+", "dosage_l_acre": 2.5, "unit_cost_per_l": 620.0, "labor_cost_acre": 200.0,
+        "msp_2026_27": 1800.0, "msp_cacp_2024": 2800.0, "cacp_cost_a2_fl": 1200.0, "mandi_variance_pct": 8.0,
+        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 0.6, "unit_cost_per_l": 900.0, "labor_cost_acre": 180.0,
         "season": "Rabi/Kharif", "icon": "🧅", "family": "Amaryllidaceae / Cash",
-        "description": "High-value bulb crop; sensitive to moisture fluctuations causing purple blotch."
+        "description": "High-value bulb crop (no statutory MSP); sensitive to moisture fluctuations causing purple blotch."
     },
     "Tomato": {
-        "msp_cacp_2024": 2400.0, "cacp_cost_a2_fl": 1600.0, "mandi_variance_pct": 10.0,
-        "default_product": "Syngenta Isabion", "dosage_l_acre": 2.0, "unit_cost_per_l": 920.0, "labor_cost_acre": 200.0,
-        "season": "Annual Cash", "icon": "🍅", "family": "Solanaceae / Vegetable",
-        "description": "Intensive vegetable crop; biostimulants enhance brix content, skin firmness, and yield."
+        "msp_2026_27": 1850.0, "msp_cacp_2024": 2400.0, "cacp_cost_a2_fl": 1250.0, "mandi_variance_pct": 10.0,
+        "default_product": "Syngenta Isabion", "dosage_l_acre": 0.8, "unit_cost_per_l": 1000.0, "labor_cost_acre": 200.0,
+        "season": "Rabi/Annual Cash", "icon": "🍅", "family": "Solanaceae / Vegetable",
+        "description": "Intensive vegetable crop (no statutory MSP); foliar biostimulants support fruit set under heat."
     },
     "Bajra(Pearl Millet/Cumbu)": {
         "msp_cacp_2024": 2775.0, "cacp_cost_a2_fl": 1850.0, "mandi_variance_pct": 2.0,
@@ -146,8 +146,8 @@ CROPS_DATABASE = {
         "description": "Finger millet; rich in calcium; foliar nutrition enhances finger spikelet grain filling."
     },
     "Copra": {
-        "msp_cacp_2024": 12100.0, "cacp_cost_a2_fl": 8066.0, "mandi_variance_pct": 5.0,
-        "default_product": "Syngenta CropBio+", "dosage_l_acre": 2.0, "unit_cost_per_l": 620.0, "labor_cost_acre": 200.0,
+        "msp_2026_27": 12027.0, "msp_cacp_2024": 12100.0, "cacp_cost_a2_fl": 8018.0, "mandi_variance_pct": 5.0,
+        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 0.8, "unit_cost_per_l": 900.0, "labor_cost_acre": 200.0,
         "season": "Perennial Plantation", "icon": "🥥", "family": "Arecaceae / Plantation",
         "description": "High-value plantation commodity; foliar biostimulants improve nut weight and copra oil content."
     },
@@ -206,26 +206,26 @@ CROPS_DATABASE = {
         "description": "Winter rainfed pulse; preserves root nodule nitrogen fixation during dry cold snaps."
     },
     "Potato": {
-        "msp_cacp_2024": 800.0, "cacp_cost_a2_fl": 550.0, "mandi_variance_pct": 8.0,
-        "default_product": "Syngenta CropBio+", "dosage_l_acre": 2.5, "unit_cost_per_l": 620.0, "labor_cost_acre": 200.0,
+        "msp_2026_27": 800.0, "msp_cacp_2024": 800.0, "cacp_cost_a2_fl": 550.0, "mandi_variance_pct": 8.0,
+        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 0.8, "unit_cost_per_l": 900.0, "labor_cost_acre": 200.0,
         "season": "Rabi Cash Crop", "icon": "🥔", "family": "Solanaceae / Tuber",
-        "description": "Commercial tuber crop; biostimulants accelerate stolon tuber initiation and uniform sizing."
+        "description": "Commercial tuber crop; biostimulants help buffer thermal tuber initiation stress."
     },
     "Paddy(Common)": {
-        "msp_cacp_2024": 2369.0, "cacp_cost_a2_fl": 1533.0, "mandi_variance_pct": 1.8,
-        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 2.0, "unit_cost_per_l": 850.0, "labor_cost_acre": 150.0,
+        "msp_2026_27": 2441.0, "msp_cacp_2024": 2369.0, "cacp_cost_a2_fl": 1627.0, "mandi_variance_pct": 1.8,
+        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 0.8, "unit_cost_per_l": 900.0, "labor_cost_acre": 150.0,
         "season": "Kharif/Rabi", "icon": "🍚", "family": "Poaceae / Cereal",
         "description": "High acreage irrigated and wetland staple; prone to panicle blast and thermal stress."
     },
     "Soyabean": {
-        "msp_cacp_2024": 5328.0, "cacp_cost_a2_fl": 3261.0, "mandi_variance_pct": 2.5,
-        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 2.0, "unit_cost_per_l": 850.0, "labor_cost_acre": 150.0,
+        "msp_2026_27": 5708.0, "msp_cacp_2024": 5328.0, "cacp_cost_a2_fl": 3551.0, "mandi_variance_pct": 2.5,
+        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 0.8, "unit_cost_per_l": 900.0, "labor_cost_acre": 150.0,
         "season": "Kharif Season", "icon": "🌱", "family": "Fabaceae / Oilseed",
         "description": "Primary rainfed oilseed crop with high flower abortion risk during August heat spells."
     },
     "Red gram/Arhar/Tur(whole)": {
-        "msp_cacp_2024": 8000.0, "cacp_cost_a2_fl": 5033.0, "mandi_variance_pct": 3.5,
-        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 2.0, "unit_cost_per_l": 850.0, "labor_cost_acre": 160.0,
+        "msp_2026_27": 8450.0, "msp_cacp_2024": 8000.0, "cacp_cost_a2_fl": 5305.0, "mandi_variance_pct": 3.5,
+        "default_product": "Syngenta Quantis (Biostimulant)", "dosage_l_acre": 0.6, "unit_cost_per_l": 900.0, "labor_cost_acre": 160.0,
         "season": "Kharif Season", "icon": "🌿", "family": "Fabaceae / Pulse",
         "description": "Long-duration rainfed pulse (180 days); intercropped with cotton/soybean."
     }
@@ -252,14 +252,13 @@ def get_crop_proxy(c_name: str) -> str:
 @_cache_pse
 def calculate_algorithmic_market_pricing(crop_name: str, has_bio_treatment: bool = True) -> dict:
     """
-    Computes accurate, unconfounded market economics based on:
-    1. Official CACP MSP 2024-25 baseline.
-    2. Agmarknet Mandi local basis spread.
-    3. Biological quality premium (+4% higher test weight / bold grain / staple length).
-    4. CE Hub product dosage & application cost breakdown.
+    Computes market economics based on:
+    1. Official CACP 2026-27 MSP baseline (with 2024-25 fallback).
+    2. Indicative local basis spread and scenario quality premium assumption.
+    3. Syngenta product dosage & application cost breakdown.
     """
     info = CROPS_DATABASE.get(crop_name, CROPS_DATABASE["Soybean"])
-    base_msp = info["msp_cacp_2024"]
+    base_msp = info.get("msp_2026_27", info["msp_cacp_2024"])
     variance = (info["mandi_variance_pct"] / 100.0) * base_msp
     
     # Syngenta Biological quality premium: better grain filling, higher test weight, fewer shriveled grains
@@ -286,20 +285,20 @@ def calculate_algorithmic_market_pricing(crop_name: str, has_bio_treatment: bool
         "labor_cost": labor,
         "total_product_cost": total_product_cost,
         "formula": f"MSP ({base_msp}) + Mandi Delta ({variance:.0f}) + Bio Premium ({quality_premium:.0f}) = ₹{predicted_mandi_price}/q",
-        "cacp_citation": "CACP Price Policy for Kharif & Rabi Crops (2024-25), Ministry of Agriculture & Farmers Welfare"
+        "cacp_citation": "CACP Price Policy & CCEA 2026-27 MSP Schedule, Ministry of Agriculture & Farmers Welfare"
     }
 
 
 # 12-Parameter Indian Soil Health Card (SHC) Regional Database
-# Benchmarks from ICAR-CRIDA & National Bureau of Soil Survey & Land Use Planning (NBSS&LUP)
+# Benchmarks from DAC&FW Soil Health Card Manual (Olsen elemental P: <10/10-25/>25 kg/ha; K: <110/110-280/>280 kg/ha)
 REGIONAL_SOIL_HEALTH_CARDS = {
     "Maharashtra & Vidarbha (Deccan)": {
         "soil_order": "Deep Black Vertisol (Regur Soil)",
         "texture": "Heavy Clay (Montmorillonite)",
         "parameters": {
             "Nitrogen (N)": {"val": 138, "unit": "kg/ha", "benchmark": "280 - 560", "status": "Deficient", "alert": "Low available N"},
-            "Phosphorus (P)": {"val": 16.4, "unit": "kg/ha", "benchmark": "23 - 56", "status": "Deficient", "alert": "High fixation in clay"},
-            "Potassium (K)": {"val": 345, "unit": "kg/ha", "benchmark": "145 - 336", "status": "Sufficient", "alert": "Adequate natural K"},
+            "Phosphorus (P)": {"val": 16.4, "unit": "kg/ha", "benchmark": "10 - 25 (Olsen P)", "status": "Medium", "alert": "Medium Olsen P; monitor clay P fixation"},
+            "Potassium (K)": {"val": 345, "unit": "kg/ha", "benchmark": "110 - 280", "status": "High", "alert": "High smectitic clay K reserve"},
             "Sulphur (S)": {"val": 9.2, "unit": "ppm", "benchmark": "10 - 20", "status": "Deficient", "alert": "Deficient in oilseed tract"},
             "Calcium (Ca)": {"val": 28.5, "unit": "meq/100g", "benchmark": "15 - 35", "status": "Sufficient", "alert": "High calcareous reserve"},
             "Magnesium (Mg)": {"val": 11.2, "unit": "meq/100g", "benchmark": "5 - 15", "status": "Sufficient", "alert": "Well supplied"},
@@ -308,19 +307,19 @@ REGIONAL_SOIL_HEALTH_CARDS = {
             "Copper (Cu)": {"val": 0.85, "unit": "ppm", "benchmark": "0.20 - 0.60", "status": "Sufficient", "alert": "Adequate"},
             "Manganese (Mn)": {"val": 5.4, "unit": "ppm", "benchmark": "2.0 - 5.0", "status": "Sufficient", "alert": "Adequate"},
             "Boron (B)": {"val": 0.38, "unit": "ppm", "benchmark": "0.50 - 1.00", "status": "Deficient", "alert": "Flower drop trigger in cotton"},
-            "Organic Carbon (OC)": {"val": 5.2, "unit": "g/kg", "benchmark": "7.5 - 12.0", "status": "Low", "alert": "Soil organic depletion"},
+            "Organic Carbon (OC)": {"val": 5.2, "unit": "g/kg", "benchmark": "5.0 - 7.5", "status": "Medium", "alert": "Borderline SOC (0.52%)"},
             "Soil pH": {"val": 7.8, "unit": "pH", "benchmark": "6.5 - 7.8", "status": "Normal / Alkaline", "alert": "Slightly alkaline"},
             "Electrical Cond. (EC)": {"val": 0.35, "unit": "dS/m", "benchmark": "< 1.0", "status": "Normal", "alert": "Non-saline"}
         },
-        "biological_synergy_prescription": "High Zinc & Boron deficiency with low organic carbon. Foliar Syngenta Isabion / Quantis chelates micronutrients, enhancing zinc bioavailability by 38% and reducing flower drop."
+        "biological_synergy_prescription": "High Zinc & Boron deficiency with marginal organic carbon. Apply soil/foliar Zinc and Boron per SHC limits alongside biostimulant spray during flowering to mitigate thermal flower drop."
     },
     "Punjab & Haryana (Indo-Gangetic)": {
         "soil_order": "Alluvial Entisol / Inceptisol",
         "texture": "Sandy Loam to Silt Loam",
         "parameters": {
             "Nitrogen (N)": {"val": 165, "unit": "kg/ha", "benchmark": "280 - 560", "status": "Deficient", "alert": "Intensive cropping depletion"},
-            "Phosphorus (P)": {"val": 32.0, "unit": "kg/ha", "benchmark": "23 - 56", "status": "Medium", "alert": "Adequate residual P"},
-            "Potassium (K)": {"val": 180, "unit": "kg/ha", "benchmark": "145 - 336", "status": "Medium", "alert": "Moderate"},
+            "Phosphorus (P)": {"val": 32.0, "unit": "kg/ha", "benchmark": "10 - 25 (Olsen P)", "status": "High", "alert": "Above 25 kg/ha Olsen P cutoff"},
+            "Potassium (K)": {"val": 180, "unit": "kg/ha", "benchmark": "110 - 280", "status": "Medium", "alert": "Moderate"},
             "Sulphur (S)": {"val": 14.5, "unit": "ppm", "benchmark": "10 - 20", "status": "Medium", "alert": "Satisfactory"},
             "Calcium (Ca)": {"val": 16.2, "unit": "meq/100g", "benchmark": "15 - 35", "status": "Normal", "alert": "Adequate"},
             "Magnesium (Mg)": {"val": 6.8, "unit": "meq/100g", "benchmark": "5 - 15", "status": "Normal", "alert": "Adequate"},
@@ -329,19 +328,19 @@ REGIONAL_SOIL_HEALTH_CARDS = {
             "Copper (Cu)": {"val": 0.42, "unit": "ppm", "benchmark": "0.20 - 0.60", "status": "Sufficient", "alert": "Adequate"},
             "Manganese (Mn)": {"val": 3.8, "unit": "ppm", "benchmark": "2.0 - 5.0", "status": "Sufficient", "alert": "Adequate"},
             "Boron (B)": {"val": 0.55, "unit": "ppm", "benchmark": "0.50 - 1.00", "status": "Normal", "alert": "Adequate"},
-            "Organic Carbon (OC)": {"val": 4.5, "unit": "g/kg", "benchmark": "7.5 - 12.0", "status": "Low", "alert": "Low due to burning/tillage"},
+            "Organic Carbon (OC)": {"val": 4.5, "unit": "g/kg", "benchmark": "5.0 - 7.5", "status": "Low", "alert": "Low due to residue burning/tillage"},
             "Soil pH": {"val": 7.4, "unit": "pH", "benchmark": "6.5 - 7.8", "status": "Optimal", "alert": "Neutral to mildly alkaline"},
             "Electrical Cond. (EC)": {"val": 0.28, "unit": "dS/m", "benchmark": "< 1.0", "status": "Normal", "alert": "Safe"}
         },
-        "biological_synergy_prescription": "Depleted organic carbon and sub-optimal zinc. Applying Syngenta Quantis improves thermal resilience during wheat grain fill and facilitates 15% synthetic urea reduction."
+        "biological_synergy_prescription": "Depleted organic carbon and sub-optimal zinc. Applying Syngenta Quantis during flag-leaf / grain-filling stress periods supports thermal tolerance alongside Zinc Sulfate basal correction."
     },
     "Andhra Pradesh & Telangana": {
         "soil_order": "Red Sandy Loam (Alfisol) & Black Soil Complex",
         "texture": "Sandy Clay Loam",
         "parameters": {
             "Nitrogen (N)": {"val": 142, "unit": "kg/ha", "benchmark": "280 - 560", "status": "Deficient", "alert": "Low reserve"},
-            "Phosphorus (P)": {"val": 24.5, "unit": "kg/ha", "benchmark": "23 - 56", "status": "Medium", "alert": "Medium"},
-            "Potassium (K)": {"val": 210, "unit": "kg/ha", "benchmark": "145 - 336", "status": "Medium", "alert": "Sufficient"},
+            "Phosphorus (P)": {"val": 24.5, "unit": "kg/ha", "benchmark": "10 - 25 (Olsen P)", "status": "Medium", "alert": "Adequate Olsen P"},
+            "Potassium (K)": {"val": 210, "unit": "kg/ha", "benchmark": "110 - 280", "status": "Medium", "alert": "Sufficient"},
             "Sulphur (S)": {"val": 8.4, "unit": "ppm", "benchmark": "10 - 20", "status": "Deficient", "alert": "Widespread deficiency"},
             "Calcium (Ca)": {"val": 14.8, "unit": "meq/100g", "benchmark": "15 - 35", "status": "Low", "alert": "Low in red alfisols"},
             "Magnesium (Mg)": {"val": 5.4, "unit": "meq/100g", "benchmark": "5 - 15", "status": "Normal", "alert": "Adequate"},
@@ -350,19 +349,19 @@ REGIONAL_SOIL_HEALTH_CARDS = {
             "Copper (Cu)": {"val": 0.50, "unit": "ppm", "benchmark": "0.20 - 0.60", "status": "Sufficient", "alert": "Adequate"},
             "Manganese (Mn)": {"val": 6.2, "unit": "ppm", "benchmark": "2.0 - 5.0", "status": "High", "alert": "Well supplied"},
             "Boron (B)": {"val": 0.42, "unit": "ppm", "benchmark": "0.50 - 1.00", "status": "Deficient", "alert": "Low in upland soils"},
-            "Organic Carbon (OC)": {"val": 4.8, "unit": "g/kg", "benchmark": "7.5 - 12.0", "status": "Low", "alert": "Low organic reserve"},
+            "Organic Carbon (OC)": {"val": 4.8, "unit": "g/kg", "benchmark": "5.0 - 7.5", "status": "Low", "alert": "Low organic reserve"},
             "Soil pH": {"val": 6.8, "unit": "pH", "benchmark": "6.5 - 7.8", "status": "Optimal", "alert": "Ideal for nutrient uptake"},
             "Electrical Cond. (EC)": {"val": 0.22, "unit": "dS/m", "benchmark": "< 1.0", "status": "Normal", "alert": "Safe"}
         },
-        "biological_synergy_prescription": "Sulphur, Zinc, and Calcium deficits restrict rice tillering and cotton boll retention. Syngenta Isabion provides free amino-acids for rapid root activation."
+        "biological_synergy_prescription": "Sulphur, Zinc, and Calcium deficits restrict rice tillering and cotton boll retention. Pair recommended soil amendments with Syngenta Isabion / Quantis foliar sprays."
     },
     "Uttar Pradesh & Bihar": {
         "soil_order": "Gangetic Alluvial Inceptisol",
         "texture": "Clay Loam to Silt Loam",
         "parameters": {
             "Nitrogen (N)": {"val": 150, "unit": "kg/ha", "benchmark": "280 - 560", "status": "Deficient", "alert": "High seasonal loss"},
-            "Phosphorus (P)": {"val": 19.5, "unit": "kg/ha", "benchmark": "23 - 56", "status": "Low", "alert": "Low to medium"},
-            "Potassium (K)": {"val": 195, "unit": "kg/ha", "benchmark": "145 - 336", "status": "Medium", "alert": "Moderate"},
+            "Phosphorus (P)": {"val": 19.5, "unit": "kg/ha", "benchmark": "10 - 25 (Olsen P)", "status": "Medium", "alert": "Medium Olsen P"},
+            "Potassium (K)": {"val": 195, "unit": "kg/ha", "benchmark": "110 - 280", "status": "Medium", "alert": "Moderate"},
             "Sulphur (S)": {"val": 11.0, "unit": "ppm", "benchmark": "10 - 20", "status": "Medium", "alert": "Marginal"},
             "Calcium (Ca)": {"val": 19.5, "unit": "meq/100g", "benchmark": "15 - 35", "status": "Normal", "alert": "Adequate"},
             "Magnesium (Mg)": {"val": 7.2, "unit": "meq/100g", "benchmark": "5 - 15", "status": "Normal", "alert": "Adequate"},
@@ -371,19 +370,19 @@ REGIONAL_SOIL_HEALTH_CARDS = {
             "Copper (Cu)": {"val": 0.60, "unit": "ppm", "benchmark": "0.20 - 0.60", "status": "Sufficient", "alert": "Adequate"},
             "Manganese (Mn)": {"val": 4.2, "unit": "ppm", "benchmark": "2.0 - 5.0", "status": "Sufficient", "alert": "Adequate"},
             "Boron (B)": {"val": 0.44, "unit": "ppm", "benchmark": "0.50 - 1.00", "status": "Deficient", "alert": "Low in sugarcane ratoon"},
-            "Organic Carbon (OC)": {"val": 5.0, "unit": "g/kg", "benchmark": "7.5 - 12.0", "status": "Low", "alert": "Depleted"},
+            "Organic Carbon (OC)": {"val": 5.0, "unit": "g/kg", "benchmark": "5.0 - 7.5", "status": "Medium", "alert": "Borderline SOC"},
             "Soil pH": {"val": 7.6, "unit": "pH", "benchmark": "6.5 - 7.8", "status": "Normal", "alert": "Normal"},
             "Electrical Cond. (EC)": {"val": 0.30, "unit": "dS/m", "benchmark": "< 1.0", "status": "Normal", "alert": "Safe"}
         },
-        "biological_synergy_prescription": "Sub-optimal Phosphorus and Zinc in sugarcane & wheat tracts. Syngenta CropBio+ enhances rhizospheric phosphorus solubilization and root biomass."
+        "biological_synergy_prescription": "Sub-optimal Zinc and borderline Boron in sugarcane & wheat tracts. Apply basal micronutrients per SHC and Syngenta Quantis during vegetative/thermal stress."
     },
     "Karnataka & Tamil Nadu": {
         "soil_order": "Red Sandy Clay (Alfisol) & Laterite Complex",
         "texture": "Coarse to Medium Loam",
         "parameters": {
             "Nitrogen (N)": {"val": 145, "unit": "kg/ha", "benchmark": "280 - 560", "status": "Deficient", "alert": "Low organic reserve"},
-            "Phosphorus (P)": {"val": 22.0, "unit": "kg/ha", "benchmark": "23 - 56", "status": "Medium", "alert": "Iron fixation risk"},
-            "Potassium (K)": {"val": 175, "unit": "kg/ha", "benchmark": "145 - 336", "status": "Medium", "alert": "Moderate"},
+            "Phosphorus (P)": {"val": 22.0, "unit": "kg/ha", "benchmark": "10 - 25 (Olsen P)", "status": "Medium", "alert": "Adequate Olsen P; watch Fe fixation"},
+            "Potassium (K)": {"val": 175, "unit": "kg/ha", "benchmark": "110 - 280", "status": "Medium", "alert": "Moderate"},
             "Sulphur (S)": {"val": 9.5, "unit": "ppm", "benchmark": "10 - 20", "status": "Deficient", "alert": "Deficient in laterite soils"},
             "Calcium (Ca)": {"val": 12.5, "unit": "meq/100g", "benchmark": "15 - 35", "status": "Deficient", "alert": "Leached in high rain belts"},
             "Magnesium (Mg)": {"val": 4.8, "unit": "meq/100g", "benchmark": "5 - 15", "status": "Low", "alert": "Marginal"},
@@ -392,11 +391,11 @@ REGIONAL_SOIL_HEALTH_CARDS = {
             "Copper (Cu)": {"val": 0.45, "unit": "ppm", "benchmark": "0.20 - 0.60", "status": "Sufficient", "alert": "Adequate"},
             "Manganese (Mn)": {"val": 5.8, "unit": "ppm", "benchmark": "2.0 - 5.0", "status": "High", "alert": "Adequate"},
             "Boron (B)": {"val": 0.35, "unit": "ppm", "benchmark": "0.50 - 1.00", "status": "Critical", "alert": "High deficiency in groundnut/maize"},
-            "Organic Carbon (OC)": {"val": 5.5, "unit": "g/kg", "benchmark": "7.5 - 12.0", "status": "Low", "alert": "Fast tropical oxidation"},
+            "Organic Carbon (OC)": {"val": 5.5, "unit": "g/kg", "benchmark": "5.0 - 7.5", "status": "Medium", "alert": "Borderline SOC (0.55%)"},
             "Soil pH": {"val": 6.4, "unit": "pH", "benchmark": "6.5 - 7.8", "status": "Slightly Acidic", "alert": "Mildly acidic in laterite"},
             "Electrical Cond. (EC)": {"val": 0.18, "unit": "dS/m", "benchmark": "< 1.0", "status": "Normal", "alert": "Non-saline"}
         },
-        "biological_synergy_prescription": "Severe Boron, Calcium, and Zinc deficiencies limit groundnut pod formation. Syngenta Isabion improves cell wall elasticity and prevents blossom end rot."
+        "biological_synergy_prescription": "Severe Boron, Calcium, and Zinc deficiencies limit groundnut pegging and maize cob fill. Combine gypsum/borax basal correction per SHC with foliar Isabion during flowering."
     }
 }
 
@@ -433,15 +432,15 @@ def get_regional_soil_health_card(region_name: str, lat: float = None, lon: floa
         params["Nitrogen (N)"]["val"] = n_val
         params["Nitrogen (N)"]["status"] = "Deficient" if n_val < 280 else ("Medium" if n_val <= 560 else "High")
         
-        # Phosphorus (P)
+        # Phosphorus (Olsen Available P, DAC&FW standard: <10 Low, 10-25 Medium, >25 High)
         p_val = round(params["Phosphorus (P)"]["val"] * (1.0 + 0.12 * dy), 1)
         params["Phosphorus (P)"]["val"] = p_val
-        params["Phosphorus (P)"]["status"] = "Deficient" if p_val < 23 else ("Medium" if p_val <= 56 else "High")
+        params["Phosphorus (P)"]["status"] = "Deficient" if p_val < 10.0 else ("Medium" if p_val <= 25.0 else "High")
         
-        # Potassium (K)
+        # Potassium (Available NH4OAc K, DAC&FW standard: <110 Low, 110-280 Medium, >280 High)
         k_val = round(params["Potassium (K)"]["val"] * (1.0 + 0.06 * (dx + dy) / 2), 1)
         params["Potassium (K)"]["val"] = k_val
-        params["Potassium (K)"]["status"] = "Deficient" if k_val < 145 else ("Sufficient" if k_val <= 336 else "High")
+        params["Potassium (K)"]["status"] = "Deficient" if k_val < 110.0 else ("Medium" if k_val <= 280.0 else "High")
         
         # Sulphur (S)
         s_val = round(params["Sulphur (S)"]["val"] * (1.0 + 0.10 * dx), 1)
@@ -463,10 +462,10 @@ def get_regional_soil_health_card(region_name: str, lat: float = None, lon: floa
         params["Boron (B)"]["val"] = b_val
         params["Boron (B)"]["status"] = "Deficient" if b_val < 0.50 else ("Normal" if b_val <= 1.00 else "High")
         
-        # Organic Carbon (OC)
+        # Organic Carbon (OC in g/kg: <5.0 g/kg Low, 5.0-7.5 g/kg Medium, >7.5 g/kg High)
         oc_val = round(max(2.5, params["Organic Carbon (OC)"]["val"] * (1.0 + 0.07 * dx)), 1)
         params["Organic Carbon (OC)"]["val"] = oc_val
-        params["Organic Carbon (OC)"]["status"] = "Very Low" if oc_val < 5.0 else ("Low" if oc_val < 7.5 else "Medium")
+        params["Organic Carbon (OC)"]["status"] = "Low (<0.5%)" if oc_val < 5.0 else ("Medium (0.5-0.75%)" if oc_val <= 7.5 else "High (>0.75%)")
         
         # Soil pH
         ph_val = round(base_card["parameters"]["Soil pH"]["val"] + 0.20 * dy, 1)
@@ -478,11 +477,12 @@ def get_regional_soil_health_card(region_name: str, lat: float = None, lon: floa
         params["Electrical Cond. (EC)"]["val"] = ec_val
         params["Electrical Cond. (EC)"]["status"] = "Normal" if ec_val < 1.0 else "Saline"
 
-        # District testing laboratory and sample registry code
+        # Regional simulated interpolation label (distinct from a physical farmer soil lab report)
         dist_hash = abs(int(lat * 100 + lon * 100)) % 8999 + 1000
         clean_loc = location_name.split()[0].replace(',', '').strip()
-        base_card["testing_lab"] = f"District Soil Testing Laboratory (STL) - {clean_loc} Agromet Division"
-        base_card["sample_id"] = f"SHC/2026/{clean_loc[:3].upper()}-{dist_hash}"
+        base_card["is_estimated_regional_baseline"] = True
+        base_card["testing_lab"] = f"Regional SHC Baseline Profile - {clean_loc} Zone (Upload Physical STL Report for Exact Values)"
+        base_card["sample_id"] = f"SHC-BASE-{clean_loc[:3].upper()}-{dist_hash}"
     else:
         base_card["testing_lab"] = f"Regional Agromet Soil Testing Lab ({region_name})"
         base_card["sample_id"] = "SHC/2026/REG-4091"
@@ -624,6 +624,7 @@ def render_shc_donut_html(cfg: dict) -> str:
     Renders official government Soil Health Card parameter card matching soilhealth.dac.gov.in.
     Returns a clean, compact HTML string without blank lines or markdown-breaking indentation.
     """
+    n_legs = max(1, len(cfg["legend_items"]))
     legend_parts = []
     for leg in cfg["legend_items"]:
         c = leg["color"]
@@ -631,12 +632,12 @@ def render_shc_donut_html(cfg: dict) -> str:
         p = leg["pct"]
         cnt = leg["count"]
         legend_parts.append(
-            f"<div style='flex:1; min-width:0; text-align:center; padding:0 2px;'>"
-            f"<div style='display:flex; align-items:center; justify-content:center; gap:4px; font-size:0.74rem; font-weight:700; color:#334155; white-space:nowrap;'>"
-            f"<span style='display:inline-block; width:8px; height:8px; border-radius:50%; background:{c}; flex-shrink:0;'></span>"
+            f"<div style='min-width:0; text-align:center; padding:2px;'>"
+            f"<div style='display:flex; align-items:center; justify-content:center; gap:4px; font-size:0.70rem; font-weight:700; color:#334155; line-height:1.2; flex-wrap:wrap;'>"
+            f"<span style='display:inline-block; width:7px; height:7px; border-radius:50%; background:{c}; flex-shrink:0;'></span>"
             f"<span>{lbl} {p}%</span>"
             f"</div>"
-            f"<div style='font-size:0.67rem; color:#64748b; font-weight:600; margin-top:2px; white-space:nowrap;'>{cnt}</div>"
+            f"<div style='font-size:0.65rem; color:#64748b; font-weight:600; margin-top:2px;'>{cnt}</div>"
             f"</div>"
         )
     legend_items_html = "".join(legend_parts)
@@ -653,17 +654,17 @@ def render_shc_donut_html(cfg: dict) -> str:
     bm = cfg['benchmark']
     
     html = (
-        f"<div style='background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:16px 12px; box-shadow:0 2px 8px rgba(0,0,0,0.03); margin-bottom:16px; text-align:center;'>"
-        f"<div style='font-size:0.95rem; font-weight:800; color:#0f172a; text-align:left; margin-bottom:8px;'>{t_val}</div>"
-        f"<div style='display:flex; justify-content:center; align-items:center; margin:12px 0;'>"
-        f"<div style='width:124px; height:124px; border-radius:50%; background:{conic}; display:flex; justify-content:center; align-items:center; box-shadow:0 3px 8px rgba(0,0,0,0.06);'>"
-        f"<div style='width:82px; height:82px; border-radius:50%; background:#ffffff; display:flex; justify-content:center; align-items:center; box-shadow:inset 0 1px 3px rgba(0,0,0,0.06);'>"
-        f"<span style='font-size:1.6rem; font-weight:900; color:#0f172a; line-height:1;'>{sym}</span>"
+        f"<div style='background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:14px 12px; box-shadow:0 2px 6px rgba(15,23,42,0.04); margin-bottom:14px; text-align:center;'>"
+        f"<div style='font-size:0.92rem; font-weight:800; color:#0f172a; text-align:left; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;' title='{t_val}'>{t_val}</div>"
+        f"<div style='display:flex; justify-content:center; align-items:center; margin:10px 0;'>"
+        f"<div style='width:112px; height:112px; border-radius:50%; background:{conic}; display:flex; justify-content:center; align-items:center; box-shadow:0 3px 8px rgba(0,0,0,0.06);'>"
+        f"<div style='width:74px; height:74px; border-radius:50%; background:#ffffff; display:flex; justify-content:center; align-items:center; box-shadow:inset 0 1px 3px rgba(0,0,0,0.06);'>"
+        f"<span style='font-size:1.45rem; font-weight:900; color:#0f172a; line-height:1;'>{sym}</span>"
         f"</div></div></div>"
-        f"<div style='border-top:1px solid #f1f5f9; padding-top:8px; margin-bottom:10px; display:flex; justify-content:space-around; align-items:flex-start;'>{legend_items_html}</div>"
+        f"<div style='border-top:1px solid #f1f5f9; padding-top:8px; margin-bottom:8px; display:grid; grid-template-columns:repeat({n_legs}, minmax(0, 1fr)); gap:4px; align-items:start;'>{legend_items_html}</div>"
         f"<div style='background:{s_bg}; border:1px solid {s_border}; border-radius:8px; padding:6px 8px; text-align:center;'>"
-        f"<div style='font-size:1.1rem; font-weight:900; color:#0f172a;'>{v} <span style='font-size:0.72rem; font-weight:600; color:#64748b;'>{u}</span></div>"
-        f"<div style='font-size:0.72rem; font-weight:800; color:{s_col}; margin-top:2px;'>Tested: {st_val} <span style='font-weight:500; color:#64748b;'>(Target: {bm})</span></div>"
+        f"<div style='font-size:1.05rem; font-weight:900; color:#0f172a;'>{v} <span style='font-size:0.70rem; font-weight:600; color:#64748b;'>{u}</span></div>"
+        f"<div style='font-size:0.70rem; font-weight:800; color:{s_col}; margin-top:2px;'>Tested: {st_val} <span style='font-weight:500; color:#64748b;'>(Target: {bm})</span></div>"
         f"</div>"
         f"</div>"
     )
@@ -671,72 +672,81 @@ def render_shc_donut_html(cfg: dict) -> str:
 
 def render_actionable_agronomy_cockpit(n_curr: float, p_curr: float, k_curr: float, zn_curr: float, b_curr: float, ph_curr: float, oc_curr: float, net_profit: float) -> str:
     """
-    Renders the executive 3-step Agronomic Decision Cockpit bridging soil tests with Syngenta biologicals.
+    Renders the executive 3-step Agronomic Decision Cockpit bridging soil tests with biologicals.
     """
-    ph_status = "Alkaline (Nutrient Fixation)" if ph_curr >= 7.3 else ("Acidic (P-Fixation)" if ph_curr < 6.5 else "Optimal / Neutral")
-    profit_fmt = f"{net_profit:,.0f}"
+    if ph_curr > 7.8:
+        ph_status = "Alkaline >7.8 — P/Zn Fixation Risk"
+        step1_tag = "⚠️ ALKALINE P-FIXATION"
+        step1_note = f"At <strong>pH {ph_curr:.1f}</strong> (&gt;7.8), soil phosphorus and zinc precipitate into sparingly soluble forms. Soil correction plus foliar micronutrient/biostimulant support helps buffer stress."
+    elif ph_curr < 6.5:
+        ph_status = "Acidic <6.5 — Fe/Al P-Fixation"
+        step1_tag = "⚠️ ACIDIC P-FIXATION"
+        step1_note = f"At <strong>pH {ph_curr:.1f}</strong> (&lt;6.5), iron and aluminum lock up soil phosphorus. Apply recommended agricultural lime alongside balanced NPK."
+    else:
+        ph_status = "Optimal / Neutral 6.5–7.8"
+        step1_tag = "✅ pH WITHIN SHC BAND"
+        step1_note = f"At <strong>pH {ph_curr:.1f}</strong> (within DAC&amp;FW target 6.5–7.8), root-zone nutrient solubility is stable; monitor soil Olsen P (<strong>{p_curr:.1f} kg/ha</strong>) and N (<strong>{n_curr:.0f} kg/ha</strong>) deficits."
+
+    profit_fmt = f"{'+' if net_profit >= 0 else '-'}₹{abs(net_profit):,.0f}"
     
     html = (
-        f"<div style='background:#ffffff; border:1.5px solid #10b981; border-radius:16px; padding:20px 22px; margin-top:16px; box-shadow:0 4px 20px rgba(16,185,129,0.08);'>"
+        f"<div style='background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:18px 20px; margin-top:14px; box-shadow:0 2px 10px rgba(15,23,42,0.04);'>"
         f"<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;'>"
         f"<div style='display:flex; align-items:center; gap:10px;'>"
-        f"<span style='background:#ecfdf5; color:#059669; width:36px; height:36px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; font-size:1.2rem; border:1px solid #a7f3d0;'>🎯</span>"
+        f"<span style='background:#ecfdf5; color:#059669; width:36px; height:36px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; font-size:1.15rem; border:1px solid #a7f3d0;'>🎯</span>"
         f"<div>"
-        f"<div style='font-size:1.02rem; font-weight:800; color:#065f46; letter-spacing:-0.2px;'>Why This Data Matters: Soil Chemistry Diagnosis & Syngenta Biological Prescription</div>"
-        f"<div style='font-size:0.75rem; color:#047857; font-weight:500;'>Dynamic Causal Engine • Bridging Laboratory Soil Tests with Foliar Biostimulant Efficacy</div>"
+        f"<div style='font-size:1.00rem; font-weight:800; color:#065f46;'>Soil Chemistry Diagnosis &amp; Biological Stress-Buffering Context</div>"
+        f"<div style='font-size:0.75rem; color:#475569; font-weight:500;'>Synchronized SHC Laboratory Status • Foliar Biostimulants Support Stress Tolerance Without Replacing Soil NPK</div>"
         f"</div></div>"
-        f"<span style='background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:20px;'>⚡ REAL-TIME FIELD SYNC</span>"
+        f"<span style='background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:20px;'>⚡ SHC SYNCED</span>"
         f"</div>"
-        f"<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px;'>"
+        f"<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;'>"
         
-        # Step 1: Soil Lockup
-        f"<div style='background:linear-gradient(180deg, #fff5f5 0%, #ffffff 100%); border:1.5px solid #fecdd3; border-radius:12px; padding:14px 16px; box-shadow:0 2px 6px rgba(225,29,72,0.04); display:flex; flex-direction:column; justify-content:space-between;'>"
+        # Step 1: Soil Root-Zone Context
+        f"<div style='background:#fff8f8; border:1px solid #fecdd3; border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between;'>"
         f"<div>"
-        f"<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;'>"
-        f"<span style='background:#ffe4e6; color:#be123c; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; letter-spacing:0.5px;'>STEP 1 • ROOT ZONE LOCKUP</span>"
-        f"<span style='background:#fee2e2; color:#dc2626; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:10px;'>⚠️ 60% P-Lockup</span>"
+        f"<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:4px;'>"
+        f"<span style='background:#ffe4e6; color:#be123c; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px;'>STEP 1 • ROOT ZONE SHC</span>"
+        f"<span style='background:#fee2e2; color:#dc2626; font-size:0.70rem; font-weight:800; padding:2px 8px; border-radius:10px;'>{step1_tag}</span>"
         f"</div>"
-        f"<div style='font-size:0.88rem; font-weight:800; color:#9f1239; margin-bottom:6px;'>Insoluble Nutrient Fixation</div>"
+        f"<div style='font-size:0.86rem; font-weight:800; color:#9f1239; margin-bottom:6px;'>Soil Reaction &amp; Macronutrients</div>"
         f"<div style='display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;'>"
-        f"<span style='background:#ffffff; border:1px solid #fecdd3; font-size:0.72rem; font-weight:700; color:#881337; padding:2px 6px; border-radius:4px;'>pH: {ph_curr} ({ph_status})</span>"
-        f"<span style='background:#ffffff; border:1px solid #fecdd3; font-size:0.72rem; font-weight:700; color:#881337; padding:2px 6px; border-radius:4px;'>N: {n_curr:.0f} kg/ha</span>"
-        f"<span style='background:#ffffff; border:1px solid #fecdd3; font-size:0.72rem; font-weight:700; color:#881337; padding:2px 6px; border-radius:4px;'>P: {p_curr:.1f} kg/ha</span>"
+        f"<span style='background:#ffffff; border:1px solid #fecdd3; font-size:0.71rem; font-weight:700; color:#881337; padding:2px 6px; border-radius:4px;'>pH: {ph_curr:.1f} • {ph_status}</span>"
+        f"<span style='background:#ffffff; border:1px solid #fecdd3; font-size:0.71rem; font-weight:700; color:#881337; padding:2px 6px; border-radius:4px;'>N: {n_curr:.0f} kg/ha</span>"
+        f"<span style='background:#ffffff; border:1px solid #fecdd3; font-size:0.71rem; font-weight:700; color:#881337; padding:2px 6px; border-radius:4px;'>Olsen P: {p_curr:.1f} kg/ha</span>"
         f"</div>"
-        f"<div style='font-size:0.8rem; color:#9f1239; line-height:1.45;'>"
-        f"At <strong>pH {ph_curr}</strong>, broadcast chemical phosphorus precipitates with calcium into insoluble phosphates. <strong>Over 60% of soil-applied DAP remains locked and unavailable to crop roots.</strong>"
+        f"<div style='font-size:0.79rem; color:#881337; line-height:1.45;'>{step1_note}</div>"
+        f"</div></div>"
+        
+        # Step 2: Biological Foliar Support
+        f"<div style='background:#f0fdf4; border:1px solid #a7f3d0; border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between;'>"
+        f"<div>"
+        f"<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:4px;'>"
+        f"<span style='background:#dcfce7; color:#15803d; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px;'>STEP 2 • FOLIAR SUPPORT</span>"
+        f"<span style='background:#d1fae5; color:#059669; font-size:0.70rem; font-weight:800; padding:2px 8px; border-radius:10px;'>🌿 Stress Priming</span>"
+        f"</div>"
+        f"<div style='font-size:0.86rem; font-weight:800; color:#065f46; margin-bottom:6px;'>Biostimulant + Micronutrient Pairing</div>"
+        f"<div style='display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;'>"
+        f"<span style='background:#ffffff; border:1px solid #a7f3d0; font-size:0.71rem; font-weight:700; color:#065f46; padding:2px 6px; border-radius:4px;'>Zn: {zn_curr:.2f} ppm</span>"
+        f"<span style='background:#ffffff; border:1px solid #a7f3d0; font-size:0.71rem; font-weight:700; color:#065f46; padding:2px 6px; border-radius:4px;'>B: {b_curr:.2f} ppm</span>"
+        f"</div>"
+        f"<div style='font-size:0.79rem; color:#065f46; line-height:1.45;'>"
+        f"Where DTPA Zinc (<strong>{zn_curr:.2f} ppm</strong>) or Boron (<strong>{b_curr:.2f} ppm</strong>) are low, follow basal SHC amendments and pair with amino-acid / vinasse biostimulants to buffer heat-stress spikes."
         f"</div></div></div>"
         
-        # Step 2: Biological Solution
-        f"<div style='background:linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%); border:1.5px solid #a7f3d0; border-radius:12px; padding:14px 16px; box-shadow:0 2px 6px rgba(16,185,129,0.04); display:flex; flex-direction:column; justify-content:space-between;'>"
+        # Step 3: Farmer Economics
+        f"<div style='background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between;'>"
         f"<div>"
-        f"<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;'>"
-        f"<span style='background:#dcfce7; color:#15803d; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; letter-spacing:0.5px;'>STEP 2 • FOLIAR BYPASS</span>"
-        f"<span style='background:#d1fae5; color:#059669; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:10px;'>⚡ +38% Bioavailability</span>"
+        f"<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:4px;'>"
+        f"<span style='background:#e0f2fe; color:#0369a1; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px;'>STEP 3 • FARMER ROI</span>"
+        f"<span style='background:#dbeafe; color:#1d4ed8; font-size:0.70rem; font-weight:800; padding:2px 8px; border-radius:10px;'>💰 {profit_fmt} / acre Net</span>"
         f"</div>"
-        f"<div style='font-size:0.88rem; font-weight:800; color:#065f46; margin-bottom:6px;'>Syngenta Isabion / Quantis Delivery</div>"
+        f"<div style='font-size:0.86rem; font-weight:800; color:#0369a1; margin-bottom:6px;'>Synced Economic Projection</div>"
         f"<div style='display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;'>"
-        f"<span style='background:#ffffff; border:1px solid #a7f3d0; font-size:0.72rem; font-weight:700; color:#065f46; padding:2px 6px; border-radius:4px;'>Foliar Uptake: &lt; 4 hrs</span>"
-        f"<span style='background:#ffffff; border:1px solid #a7f3d0; font-size:0.72rem; font-weight:700; color:#065f46; padding:2px 6px; border-radius:4px;'>Zn Chelation: {zn_curr:.2f} ppm</span>"
-        f"<span style='background:#ffffff; border:1px solid #a7f3d0; font-size:0.72rem; font-weight:700; color:#065f46; padding:2px 6px; border-radius:4px;'>B Chelation: {b_curr:.2f} ppm</span>"
+        f"<span style='background:#ffffff; border:1px solid #bae6fd; font-size:0.71rem; font-weight:700; color:#0284c7; padding:2px 6px; border-radius:4px;'>SOC Buffer: {oc_curr:.2f}%</span>"
         f"</div>"
-        f"<div style='font-size:0.8rem; color:#065f46; line-height:1.45;'>"
-        f"Short-chain peptides penetrate leaf cuticle in under 4 hours, bypassing root lockup. Naturally chelates deficient <strong>Zinc ({zn_curr} ppm)</strong> and <strong>Boron ({b_curr} ppm)</strong>, increasing cellular nutrient uptake by <strong>+38%</strong>."
-        f"</div></div></div>"
-        
-        # Step 3: Farmer ROI
-        f"<div style='background:linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%); border:1.5px solid #bae6fd; border-radius:12px; padding:14px 16px; box-shadow:0 2px 6px rgba(2,132,199,0.04); display:flex; flex-direction:column; justify-content:space-between;'>"
-        f"<div>"
-        f"<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;'>"
-        f"<span style='background:#e0f2fe; color:#0369a1; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; letter-spacing:0.5px;'>STEP 3 • FARMER NET ROI</span>"
-        f"<span style='background:#dbeafe; color:#1d4ed8; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:10px;'>💰 +₹{profit_fmt} / acre Net</span>"
-        f"</div>"
-        f"<div style='font-size:0.88rem; font-weight:800; color:#0369a1; margin-bottom:6px;'>Fertilizer Savings & Yield Security</div>"
-        f"<div style='display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;'>"
-        f"<span style='background:#ffffff; border:1px solid #bae6fd; font-size:0.72rem; font-weight:700; color:#0284c7; padding:2px 6px; border-radius:4px;'>Chemical Saving: 15–20%</span>"
-        f"<span style='background:#ffffff; border:1px solid #bae6fd; font-size:0.72rem; font-weight:700; color:#0284c7; padding:2px 6px; border-radius:4px;'>SOC Buffer: {oc_curr:.1f} g/kg</span>"
-        f"</div>"
-        f"<div style='font-size:0.8rem; color:#0c4a6e; line-height:1.45;'>"
-        f"Compensates for <strong>Low Organic Carbon ({oc_curr} g/kg)</strong> by priming root exudates, reducing chemical fertilizer waste by 15-20%, and protecting flowers against heat shock to secure <strong>+₹{profit_fmt} / acre Net Profit</strong>."
+        f"<div style='font-size:0.79rem; color:#0c4a6e; line-height:1.45;'>"
+        f"Pairs organic carbon maintenance (SOC <strong>{oc_curr:.2f}%</strong>) and balanced NPK with modeled biological stress protection to yield an indicative net scenario outcome of <strong>{profit_fmt} / acre</strong>."
         f"</div></div></div>"
         
         f"</div></div>"
@@ -804,10 +814,10 @@ def render_smart_npk_card(crop: str, n_curr: float, p_curr: float, k_curr: float
     Renders high-aesthetic Smart NPK Soil Health Advisor card with visual nutrient chips and deficit tracking,
     strictly synchronized with Ministry of Agriculture National Soil Health Card (soilhealth.dac.gov.in) benchmarks.
     """
-    # Official Soil Health Card benchmarks (kg/ha):
-    # Nitrogen: Deficient < 280, Medium 280-560, High > 560
-    # Phosphorus: Deficient < 23, Medium 23-56, High > 56
-    # Potassium: Deficient < 145, Sufficient 145-336, High > 336
+    # Official DAC&FW Soil Health Card benchmarks (elemental available nutrients in kg/ha):
+    # Nitrogen (KMnO4-N): Low < 280, Medium 280-560, High > 560
+    # Phosphorus (Olsen P): Low < 10, Medium 10-25, High > 25 (10-25 kg/ha P ≈ 23-57 kg/ha P2O5)
+    # Potassium (NH4OAc K): Low < 110, Medium 110-280, High > 280
     
     # N evaluation
     if n_curr < 280.0:
@@ -823,39 +833,39 @@ def render_smart_npk_card(crop: str, n_curr: float, p_curr: float, k_curr: float
         n_badge = f"<span style='color:#2563eb; font-size:0.68rem; font-weight:800; background:#eff6ff; padding:1px 6px; border-radius:4px;'>High Surplus</span>"
         n_fill = "#2563eb"
         n_pct = 100
-    n_target_lbl = "Target: 280–560"
+    n_target_lbl = "Target: 280–560 N"
 
-    # P evaluation
-    if p_curr < 23.0:
-        p_diff = 23.0 - p_curr
+    # P evaluation (Elemental Olsen Available P, DAC&FW standard)
+    if p_curr < 10.0:
+        p_diff = 10.0 - p_curr
         p_badge = f"<span style='color:#dc2626; font-size:0.68rem; font-weight:800; background:#fef2f2; padding:1px 6px; border-radius:4px;'>-{p_diff:.1f} kg Deficit</span>"
         p_fill = "#e11d48"
-        p_pct = min(100, max(12, int((p_curr / 23.0) * 100)))
-    elif p_curr <= 56.0:
+        p_pct = min(100, max(12, int((p_curr / 10.0) * 100)))
+    elif p_curr <= 25.0:
         p_badge = f"<span style='color:#16a34a; font-size:0.68rem; font-weight:800; background:#f0fdf4; padding:1px 6px; border-radius:4px;'>Optimal ({p_curr:.1f})</span>"
         p_fill = "#10b981"
         p_pct = 100
     else:
-        p_badge = f"<span style='color:#2563eb; font-size:0.68rem; font-weight:800; background:#eff6ff; padding:1px 6px; border-radius:4px;'>High Surplus</span>"
+        p_badge = f"<span style='color:#2563eb; font-size:0.68rem; font-weight:800; background:#eff6ff; padding:1px 6px; border-radius:4px;'>High ({p_curr:.1f})</span>"
         p_fill = "#2563eb"
         p_pct = 100
-    p_target_lbl = "Target: 23–56"
+    p_target_lbl = "Target: 10–25 P (≈23–57 P₂O₅)"
 
-    # K evaluation
-    if k_curr < 145.0:
-        k_diff = 145.0 - k_curr
+    # K evaluation (Elemental NH4OAc Available K, DAC&FW standard)
+    if k_curr < 110.0:
+        k_diff = 110.0 - k_curr
         k_badge = f"<span style='color:#dc2626; font-size:0.68rem; font-weight:800; background:#fef2f2; padding:1px 6px; border-radius:4px;'>-{k_diff:.0f} kg Deficit</span>"
         k_fill = "#e11d48"
-        k_pct = min(100, max(12, int((k_curr / 145.0) * 100)))
-    elif k_curr <= 336.0:
+        k_pct = min(100, max(12, int((k_curr / 110.0) * 100)))
+    elif k_curr <= 280.0:
         k_badge = f"<span style='color:#16a34a; font-size:0.68rem; font-weight:800; background:#f0fdf4; padding:1px 6px; border-radius:4px;'>Optimal ({k_curr:.0f})</span>"
         k_fill = "#10b981"
         k_pct = 100
     else:
-        k_badge = f"<span style='color:#10b981; font-size:0.68rem; font-weight:800; background:#f0fdf4; padding:1px 6px; border-radius:4px;'>Optimal (335)</span>"
-        k_fill = "#10b981"
+        k_badge = f"<span style='color:#2563eb; font-size:0.68rem; font-weight:800; background:#eff6ff; padding:1px 6px; border-radius:4px;'>High ({k_curr:.0f})</span>"
+        k_fill = "#2563eb"
         k_pct = 100
-    k_target_lbl = "Target: 145–336"
+    k_target_lbl = "Target: 110–280 K"
         
     def get_chip(symbol: str, label: str, curr_val: float, badge: str, pct: int, fill_col: str, target_lbl: str):
         val_str = f"{curr_val:.0f}" if symbol != "P" else f"{curr_val:.1f}"
@@ -872,9 +882,20 @@ def render_smart_npk_card(crop: str, n_curr: float, p_curr: float, k_curr: float
         )
         
     n_chip = get_chip("N", "Nitrogen", n_curr, n_badge, n_pct, n_fill, n_target_lbl)
-    p_chip = get_chip("P", "Phosphorus", p_curr, p_badge, p_pct, p_fill, p_target_lbl)
+    p_chip = get_chip("P", "Olsen P", p_curr, p_badge, p_pct, p_fill, p_target_lbl)
     k_chip = get_chip("K", "Potassium", k_curr, k_badge, k_pct, k_fill, k_target_lbl)
-    
+
+    if n_curr < 280.0:
+        shc_advisory = (
+            f"Available Soil N is Low ({n_curr:.0f} kg/ha &lt; 280). Apply balanced split Urea/NPK per "
+            "Soil Health Card dose and pair with foliar biostimulants during heat/moisture stress windows."
+        )
+    else:
+        shc_advisory = (
+            f"Available Soil N ({n_curr:.0f} kg/ha) meets Medium–High SHC sufficiency (&ge;280). "
+            "Maintain recommended split nutrition without blind Urea over-application."
+        )
+
     html = (
         f"<div style='background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:16px 18px; box-shadow:0 2px 8px rgba(0,0,0,0.03); display:flex; flex-direction:column; justify-content:space-between; min-height:220px;'>"
         f"<div>"
@@ -891,7 +912,7 @@ def render_smart_npk_card(crop: str, n_curr: float, p_curr: float, k_curr: float
         f"</div>"
         f"<div style='background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px; padding:8px 10px; margin-top:10px; font-size:0.74rem; color:#166534; display:flex; align-items:center; gap:6px;'>"
         f"<span>🌱</span>"
-        f"<span><strong>Regenerative Practice:</strong> Available Soil N is deficient ({n_curr:.0f} kg/ha). Apply Syngenta Biostimulants (Quantis/Isabion) to bypass root lockup, improve nutrient uptake by 38%, and reduce synthetic Urea by 15–20%.</span>"
+        f"<span><strong>SHC Balanced Practice:</strong> {shc_advisory}</span>"
         f"</div>"
         f"</div>"
     )

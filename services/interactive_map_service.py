@@ -42,23 +42,10 @@ def generate_interactive_weather_map_html(
     **kwargs
 ) -> str:
     """
-    Generates a full interactive HTML Leaflet widget with live dynamic Doppler radar,
-    high-contrast satellite clouds, wind streamlines, and instant on-map telemetry recalculation.
+    Generates a full interactive HTML Leaflet widget with live keyless RainViewer Doppler
+    radar & IR clouds, Esri satellite imagery, and keyless Open-Meteo map recalculation.
+    No third-party API keys are ever embedded into client HTML or JavaScript.
     """
-    raw_key = (
-        os.getenv("OPENWEATHER_MAPS_KEY") 
-        or os.getenv("OPENWEATHER_API_KEY") 
-        or os.getenv("OPENWEATHER_MAP_KEY") 
-        or ""
-    ).strip()
-    # The key comes only from the environment / Streamlit secrets, never from code.
-    # Without one, the OpenWeatherMap overlays fall back to empty tiles and the HUD
-    # keeps its default values; the base map and RainViewer radar still work.
-    if not raw_key or raw_key.startswith("your_") or len(raw_key) != 32:
-        api_key = ""
-    else:
-        api_key = raw_key
-
     w = weather_info or {}
     temp = w.get("temp_c", 28.5)
     humidity = w.get("humidity_pct", 62)
@@ -72,7 +59,7 @@ def generate_interactive_weather_map_html(
     labels = {
         "en": {
             "clouds": "☁️ Clouds", "radar": "🌧️ Rain Radar", "wind": "💨 Wind Stream", "satellite": "🛰️ Satellite",
-            "search_ph": "🔍 Search Village / Taluka (e.g. Pune, Akola, Baramati, Ludhiana)...",
+            "search_ph": "Search village/taluka (e.g. Pune, Akola)...",
             "search_btn": "Search", "gps_btn": "🎯 Live Location",
             "banner_sub": "🌀 IMD Cyclone Alert: NORMAL (Safe for Application)",
             "live_field": "LIVE FIELD", "cloud_lbl": "Cloud Cover:", "wind_lbl": "Wind Speed:", "rh_lbl": "Humidity:",
@@ -180,6 +167,8 @@ def generate_interactive_weather_map_html(
             height: 100%;
             width: 100%;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             user-select: none;
         }}
@@ -196,12 +185,15 @@ def generate_interactive_weather_map_html(
             flex-wrap: wrap;
             gap: 8px;
             box-sizing: border-box;
-            height: 44px;
+            min-height: 44px;
+            height: auto;
+            flex-shrink: 0;
             position: relative;
             z-index: 1002;
         }}
         #map {{
-            height: calc(100% - 44px);
+            flex: 1 1 auto;
+            min-height: 360px;
             width: 100%;
             border-radius: 0 0 14px 14px;
             position: relative;
@@ -232,34 +224,36 @@ def generate_interactive_weather_map_html(
         /* On-Map Quick Layer Switcher Toolbar (Top-Right) */
         .layer-toolbar {{
             position: absolute;
-            top: 12px;
-            right: 12px;
+            top: 10px;
+            right: 10px;
             z-index: 1001;
-            background: rgba(255, 255, 255, 0.98);
+            background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(8px);
-            padding: 6px 10px;
-            border-radius: 14px;
-            border: 1.5px solid rgba(15, 23, 42, 0.15);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            padding: 5px 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.22);
             display: flex;
-            gap: 6px;
+            gap: 5px;
             flex-wrap: wrap;
+            max-width: calc(100% - 64px);
             pointer-events: auto;
         }}
         .layer-pill {{
             background: #f1f5f9;
             color: #1e293b;
-            border: 1.5px solid #cbd5e1;
-            padding: 6px 13px;
-            border-radius: 20px;
-            font-size: 0.78rem;
+            border: 1px solid #cbd5e1;
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 0.73rem;
             font-weight: 800;
             cursor: pointer;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            white-space: nowrap;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
         }}
         .layer-pill:hover {{
             background: #e2e8f0;
@@ -343,6 +337,39 @@ def generate_interactive_weather_map_html(
         .gps-btn:active {{
             transform: translateY(1px);
         }}
+        @media (max-width: 780px) {{
+            .map-banner {{
+                height: auto;
+                padding: 6px 10px;
+                font-size: 0.76rem;
+            }}
+            .weather-hud {{
+                top: auto;
+                bottom: 74px;
+                left: 8px;
+                max-width: 225px;
+                padding: 8px 10px;
+                font-size: 0.74rem;
+            }}
+            .layer-toolbar {{
+                top: 8px;
+                right: 8px;
+                gap: 4px;
+                padding: 4px;
+                flex-wrap: wrap;
+                max-width: 78%;
+            }}
+            .layer-btn {{
+                padding: 4px 8px;
+                font-size: 0.70rem;
+            }}
+            .layer-legend {{
+                bottom: 74px;
+                right: 8px;
+                font-size: 0.66rem;
+                padding: 6px 8px;
+            }}
+        }}
     </style>
 </head>
 <body>
@@ -400,8 +427,23 @@ def generate_interactive_weather_map_html(
     </div>
 
     <script>
-        var apiKey = "{api_key}";
         var emptyTile = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
+
+        function escapeHtml(str) {{
+            return String(str || '').replace(/[&<>"']/g, function(ch) {{
+                return {{'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}}[ch];
+            }});
+        }}
+
+        function wmoWeatherLabel(code) {{
+            var c = parseInt(code, 10);
+            if (c === 0) return 'Clear sky';
+            if (c >= 1 && c <= 3) return 'Partly cloudy';
+            if (c === 45 || c === 48) return 'Fog / Haze';
+            if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return 'Rain showers';
+            if (c >= 95) return 'Thunderstorm';
+            return 'Partly cloudy';
+        }}
 
         var map = L.map('map', {{
             center: [{lat}, {lon}],
@@ -436,31 +478,17 @@ def generate_interactive_weather_map_html(
             attribution: 'Tiles &copy; Esri High-Res Satellite'
         }});
 
-        // 3. OpenWeatherMap Live Satellite Clouds (Visible by default)
-        var cloudsLayer = L.tileLayer('https://tile.openweathermap.org/map/clouds_new/{{z}}/{{x}}/{{y}}.png?appid=' + apiKey, {{
-            minZoom: 3,
-            maxZoom: 19,
-            minNativeZoom: 0,
-            maxNativeZoom: 18,
-            opacity: 0.85,
-            pane: 'weatherOverlayPane',
-            errorTileUrl: emptyTile,
-            attribution: 'Clouds &copy; OpenWeatherMap'
+        // 3. Keyless RainViewer IR Satellite Clouds & Doppler Radar Layers + Wind Overlay Placeholder
+        var cloudsLayer = L.tileLayer(emptyTile, {{
+            minZoom: 3, maxZoom: 19, maxNativeZoom: 7, opacity: 0.50, pane: 'weatherOverlayPane',
+            attribution: 'IR Clouds &copy; RainViewer'
         }}).addTo(map);
 
-        // 4. OpenWeatherMap Wind Streamlines Layer (Visible by default)
-        var windLayer = L.tileLayer('https://tile.openweathermap.org/map/wind_new/{{z}}/{{x}}/{{y}}.png?appid=' + apiKey, {{
-            minZoom: 3,
-            maxZoom: 19,
-            minNativeZoom: 0,
-            maxNativeZoom: 18,
-            opacity: 0.80,
-            pane: 'weatherOverlayPane',
-            errorTileUrl: emptyTile,
-            attribution: 'Wind &copy; OpenWeatherMap'
+        var windLayer = L.tileLayer(emptyTile, {{
+            minZoom: 3, maxZoom: 19, maxNativeZoom: 7, opacity: 0.70, pane: 'weatherOverlayPane',
+            attribution: 'Wind Telemetry &copy; Open-Meteo'
         }}).addTo(map);
 
-        // 5. Dynamic RainViewer Doppler Radar Layer + OpenWeather Fallback
         var radarLayer = null;
         fetch('https://api.rainviewer.com/public/weather-maps.json')
             .then(function(res) {{ return res.json(); }})
@@ -472,37 +500,19 @@ def generate_interactive_weather_map_html(
                         minZoom: 3,
                         maxZoom: 19,
                         minNativeZoom: 1,
-                        maxNativeZoom: 12,
-                        opacity: 0.85,
+                        maxNativeZoom: 7,
+                        opacity: 0.80,
                         pane: 'weatherOverlayPane',
                         errorTileUrl: emptyTile,
                         attribution: 'Live Doppler Radar &copy; RainViewer'
                     }}).addTo(map);
-                }} else {{
-                    radarLayer = L.tileLayer('https://tile.openweathermap.org/map/precipitation_new/{{z}}/{{x}}/{{y}}.png?appid=' + apiKey, {{
-                        minZoom: 3,
-                        maxZoom: 19,
-                        minNativeZoom: 0,
-                        maxNativeZoom: 18,
-                        opacity: 0.85,
-                        pane: 'weatherOverlayPane',
-                        errorTileUrl: emptyTile,
-                        attribution: 'Precipitation Radar &copy; OpenWeatherMap'
-                    }}).addTo(map);
+                }}
+                if (data && data.satellite && data.satellite.infrared && data.satellite.infrared.length > 0) {{
+                    var latestIr = data.satellite.infrared[data.satellite.infrared.length - 1].path;
+                    cloudsLayer.setUrl(data.host + latestIr + '/256/{{z}}/{{x}}/{{y}}/0/0_0.png');
                 }}
             }})
-            .catch(function(err) {{
-                radarLayer = L.tileLayer('https://tile.openweathermap.org/map/precipitation_new/{{z}}/{{x}}/{{y}}.png?appid=' + apiKey, {{
-                    minZoom: 3,
-                    maxZoom: 19,
-                    minNativeZoom: 0,
-                    maxNativeZoom: 18,
-                    opacity: 0.85,
-                    pane: 'weatherOverlayPane',
-                    errorTileUrl: emptyTile,
-                    attribution: 'Precipitation Radar &copy; OpenWeatherMap'
-                }}).addTo(map);
-            }});
+            .catch(function() {{}});
 
         // Ensure Leaflet recalculates tile geometry properly
         setTimeout(function() {{ map.invalidateSize(); }}, 200);
@@ -590,34 +600,40 @@ def generate_interactive_weather_map_html(
         }});
 
         var marker = L.marker([{lat}, {lon}], {{ icon: farmIcon, draggable: true }}).addTo(map);
-        marker.bindPopup("<b>📍 Active Field: {active_crop}</b><br>{region_name}<br><small>GPS: {lat:.4f}°N, {lon:.4f}°E</small><br><b>Wind:</b> {wind_kmh} km/h | <b>Cloud:</b> {clouds}%<br><span style='color:{wind_color}; font-weight:bold;'>{wind_badge}</span>").openPopup();
+        marker.bindPopup(
+            "<div style='min-width:205px; line-height:1.45;'><b>📍 Active Field: {active_crop}</b><br>{region_name}<br><small>GPS: {lat:.4f}°N, {lon:.4f}°E</small><br><b>Wind:</b> {wind_kmh} km/h | <b>Cloud:</b> {clouds}%<br><span style='color:{wind_color}; font-weight:bold;'>{wind_badge}</span></div>",
+            {{ maxWidth: 270, minWidth: 215, autoPanPadding: [24, 24] }}
+        ).openPopup();
 
-        // DYNAMIC FIELD WEATHER UPDATER FUNCTION
+        // DYNAMIC FIELD WEATHER UPDATER FUNCTION (Keyless Open-Meteo HTTPS API)
         function updateFieldWeather(targetLat, targetLon, placeName) {{
+            var safePlace = escapeHtml(placeName || "Field");
             if (placeName) {{
                 document.getElementById('hudLocationTitle').innerText = "📍 " + placeName.toUpperCase();
-                document.getElementById('mapBannerTitle').innerHTML = "🛰️ <b>Live Radar & Weather Telemetry</b> — " + placeName;
+                document.getElementById('mapBannerTitle').innerHTML = "🛰️ <b>Live Radar & Weather Telemetry</b> — " + safePlace;
             }}
             
-            var apiUrl = "https://api.openweathermap.org/data/2.5/weather?lat=" + targetLat + "&lon=" + targetLon + "&appid=" + apiKey + "&units=metric";
+            var apiUrl = "https://api.open-meteo.com/v1/forecast?latitude=" + encodeURIComponent(targetLat.toFixed(4)) + "&longitude=" + encodeURIComponent(targetLon.toFixed(4)) + "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,cloud_cover,weather_code&timezone=auto";
             fetch(apiUrl)
                 .then(function(res) {{ return res.json(); }})
                 .then(function(data) {{
-                    if (data && data.main) {{
-                        var newTemp = Math.round(data.main.temp);
-                        var newHumidity = data.main.humidity;
-                        var newWindKmh = (data.wind.speed * 3.6).toFixed(1);
-                        var newClouds = data.clouds ? data.clouds.all : 0;
-                        var newDesc = data.weather[0] ? data.weather[0].description : "Clear";
-                        var cityName = data.name || placeName || "Field";
+                    if (data && data.current) {{
+                        var cur = data.current;
+                        var newTemp = Math.round(cur.temperature_2m);
+                        var newHumidity = Math.round(cur.relative_humidity_2m);
+                        var newWindKmh = Number(cur.wind_speed_10m || 0).toFixed(1);
+                        var newClouds = cur.cloud_cover != null ? Math.round(cur.cloud_cover) : 0;
+                        var newDesc = wmoWeatherLabel(cur.weather_code);
+                        var cityName = placeName || ("GPS " + targetLat.toFixed(2) + "°N, " + targetLon.toFixed(2) + "°E");
+                        var safeCity = escapeHtml(cityName);
 
-                        // Update HUD Elements Instantly
+                        // Update HUD Elements Instantly (escaped against DOM XSS)
                         document.getElementById('hudTemp').innerText = newTemp + "°C";
-                        document.getElementById('hudClouds').innerHTML = newClouds + "% <span style='font-size:0.75rem; font-weight:normal; color:#cbd5e1;'>(" + newDesc + ")</span>";
+                        document.getElementById('hudClouds').innerHTML = newClouds + "% <span style='font-size:0.75rem; font-weight:normal; color:#cbd5e1;'>(" + escapeHtml(newDesc) + ")</span>";
                         document.getElementById('hudWind').innerText = newWindKmh + " km/h";
                         document.getElementById('hudHumidity').innerText = newHumidity + "% RH";
                         document.getElementById('hudLocationTitle').innerText = "📍 " + cityName.toUpperCase();
-                        document.getElementById('mapBannerTitle').innerHTML = "🛰️ <b>Live Radar & Weather Telemetry</b> — " + cityName;
+                        document.getElementById('mapBannerTitle').innerHTML = "🛰️ <b>Live Radar & Weather Telemetry</b> — " + safeCity;
 
                         // Update Spray Drift Badge
                         var badgeEl = document.getElementById('hudSprayBadge');
@@ -638,7 +654,7 @@ def generate_interactive_weather_map_html(
 
                         // Update marker popup with 1-tap parent sync link
                         var syncBtn = "<br><a href='?lat=" + targetLat.toFixed(4) + "&lon=" + targetLon.toFixed(4) + "&place=" + encodeURIComponent(cityName) + "' target='_parent' style='display:inline-block; margin-top:8px; padding:6px 12px; background:#059669; color:white; font-size:0.75rem; font-weight:800; border-radius:6px; text-decoration:none; box-shadow:0 2px 6px rgba(0,0,0,0.2);'>{t_ui['set_farm']}</a>";
-                        marker.setPopupContent("<b>📍 " + cityName + "</b><br><small>GPS: " + targetLat.toFixed(4) + "°N, " + targetLon.toFixed(4) + "°E</small><br><b>Temp:</b> " + newTemp + "°C | <b>Wind:</b> " + newWindKmh + " km/h | <b>Cloud:</b> " + newClouds + "%<br><span style='font-weight:bold; color:#059669;'>" + badgeEl.innerText + "</span>" + syncBtn).openPopup();
+                        marker.setPopupContent("<b>📍 " + safeCity + "</b><br><small>GPS: " + targetLat.toFixed(4) + "°N, " + targetLon.toFixed(4) + "°E</small><br><b>Temp:</b> " + newTemp + "°C | <b>Wind:</b> " + newWindKmh + " km/h | <b>Cloud:</b> " + newClouds + "%<br><span style='font-weight:bold; color:#059669;'>" + escapeHtml(badgeEl.innerText) + "</span>" + syncBtn).openPopup();
                     }}
                 }})
                 .catch(function(err) {{

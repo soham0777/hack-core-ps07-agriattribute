@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="100%" role="img" aria-label="AgriAttribute AI Causal & Decision Flow Architecture">
+  <defs>
+    <linearGradient id="flowBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#ecfdf5"/>
+    </linearGradient>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="420" rx="16" fill="url(#flowBg)" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="36" y="42" font-family="Inter,Segoe UI,sans-serif" font-size="20" font-weight="900" fill="#064e3b">End-to-End Synchronized Decision &amp; Causal Attribution Architecture (v2.2)</text>
+  <text x="36" y="64" font-family="Inter,Segoe UI,sans-serif" font-size="12.5" font-weight="600" fill="#475569">Keyless live telemetry + authoritative Govt registries converge into one FieldContext state before ML yield, AIPW causal CATE &amp; CACP ROI calculation</text>
+
+  <!-- Column 1: Data Sources -->
+  <g transform="translate(36, 92)">
+    <rect width="235" height="62" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+    <text x="14" y="25" font-family="Inter,Segoe UI,sans-serif" font-size="12.5" font-weight="800" fill="#064e3b">🌦️ Open-Meteo + RainViewer</text>
+    <text x="14" y="44" font-family="Inter,Segoe UI,sans-serif" font-size="11" fill="#475569">Keyless 5d Forecast, 45d GDD &amp; Radar</text>
+  </g>
+  <g transform="translate(36, 168)">
+    <rect width="235" height="62" rx="10" fill="#ffffff" stroke="#86efac" stroke-width="1.5"/>
+    <text x="14" y="25" font-family="Inter,Segoe UI,sans-serif" font-size="12.5" font-weight="800" fill="#064e3b">📡 ANNAM.AI MCII Network</text>
+    <text x="14" y="44" font-family="Inter,Segoe UI,sans-serif" font-size="11" fill="#475569">IIT Ropar AWS Telemetry (327 Stations)</text>
+  </g>
+  <g transform="translate(36, 244)">
+    <rect width="235" height="62" rx="10" fill="#ffffff" stroke="#93c5fd" stroke-width="1.5"/>
+    <text x="14" y="25" font-family="Inter,Segoe UI,sans-serif" font-size="12.5" font-weight="800" fill="#1e3a8a">🧪 DAC&amp;FW Soil Health Card</text>
+    <text x="14" y="44" font-family="Inter,Segoe UI,sans-serif" font-size="11" fill="#475569">14 Soil Params · Elemental Olsen P &amp; K</text>
+  </g>
+  <g transform="translate(36, 320)">
+    <rect width="235" height="62" rx="10" fill="#ffffff" stroke="#fcd34d" stroke-width="1.5"/>
+    <text x="14" y="25" font-family="Inter,Segoe UI,sans-serif" font-size="12.5" font-weight="800" fill="#92400e">🏛️ Agmarknet 2.0 &amp; CACP</text>
+    <text x="14" y="44" font-family="Inter,Segoe UI,sans-serif" font-size="11" fill="#475569">24-Commodity Snapshot + 2026-27 MSP</text>
+  </g>
+
+  <!-- Animated flow connectors Col 1 -> Col 2 -->
+  <path d="M 271 123 C 320 123, 315 215, 355 215" fill="none" stroke="#10b981" stroke-width="2" marker-end="url(#arrowHead)"/>
+  <path d="M 271 199 C 310 199, 315 225, 355 225" fill="none" stroke="#10b981" stroke-width="2" marker-end="url(#arrowHead)"/>
+  <path d="M 271 275 C 310 275, 315 245, 355 245" fill="none" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrowHead)"/>
+  <path d="M 271 351 C 320 351, 315 260, 355 260" fill="none" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrowHead)"/>
+
+  <!-- Animated pulse dots -->
+  <circle r="4" fill="#059669">
+    <animateMotion dur="2.6s" repeatCount="indefinite" path="M 271 123 C 320 123, 315 215, 355 215"/>
+  </circle>
+  <circle r="4" fill="#2563eb">
+    <animateMotion dur="2.9s" repeatCount="indefinite" path="M 271 275 C 310 275, 315 245, 355 245"/>
+  </circle>
+
+  <!-- Column 2: Central Synchronizer -->
+  <g transform="translate(358, 165)">
+    <rect width="215" height="145" rx="14" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+    <text x="107" y="34" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-size="13.5" font-weight="900" fill="#a7f3d0">CENTRAL SYNCHRONIZER</text>
+    <text x="107" y="56" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-size="15" font-weight="800" fill="#ffffff">FieldContext</text>
+    <text x="107" y="80" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-size="11.5" fill="#d1fae5">36 Zero-Leakage Features</text>
+    <text x="107" y="100" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-size="11.5" fill="#d1fae5">HA_TO_ACRE = 2.471 Scale</text>
+    <text x="107" y="120" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-size="11.5" fill="#6ee7b7">Pinned Dose · Live Hub GPS</text>
+  </g>
+
+  <!-- Connectors Col 2 -> Col 3 -->
+  <path d="M 573 200 L 642 135" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arrowHead)"/>
+  <path d="M 573 238 L 642 238" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arrowHead)"/>
+  <path d="M 573 275 L 642 338" fill="none" stroke="#059669" stroke-width="2.2" marker-end="url(#arrowHead)"/>
+
+  <!-- Column 3: Analytics Engines -->
+  <g transform="translate(646, 95)">
+    <rect width="235" height="82" rx="12" fill="#ffffff" stroke="#10b981" stroke-width="1.8"/>
+    <text x="14" y="26" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="850" fill="#064e3b">🌾 Yield ML (`yield-ml-v2.2`)</text>
+    <text x="14" y="46" font-family="Inter,Segoe UI,sans-serif" font-size="11" fill="#334155">Tuned RF + TreeSHAP Waterfall</text>
+    <text x="14" y="64" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="700" fill="#059669">Within-Crop R² = 0.3921 · Conformal q90</text>
+  </g>
+  <g transform="translate(646, 196)">
+    <rect width="235" height="84" rx="12" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+    <text x="14" y="26" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="850" fill="#0369a1">🧬 Causal Engine (`aipw-v2.2`)</text>
+    <text x="14" y="46" font-family="Inter,Segoe UI,sans-serif" font-size="11" fill="#334155">5-Fold AIPW + Log T-Learner + OOD Guard</text>
+    <text x="14" y="64" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="700" fill="#0284c7">ATE +5.194 q/ac · E-value 2.57 · 24x Boot CI</text>
+  </g>
+  <g transform="translate(646, 298)">
+    <rect width="235" height="82" rx="12" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+    <text x="14" y="26" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="850" fill="#5b21b6">🍃 Vision &amp; Domain Guard</text>
+    <text x="14" y="46" font-family="Inter,Segoe UI,sans-serif" font-size="11" fill="#334155">MobileNetV3 OOD Gate + ExG/HSV Mask</text>
+    <text x="14" y="64" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="700" fill="#6d28d9">CIBRC Safe · 18 Verified Biologicals</text>
+  </g>
+
+  <!-- Connectors Col 3 -> Col 4 -->
+  <path d="M 881 136 L 938 195" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrowHead)"/>
+  <path d="M 881 238 L 938 238" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrowHead)"/>
+  <path d="M 881 339 L 938 280" fill="none" stroke="#059669" stroke-width="2" marker-end="url(#arrowHead)"/>
+
+  <!-- Column 4: Farmer Action & Outputs -->
+  <g transform="translate(942, 118)">
+    <rect width="222" height="240" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+    <rect width="222" height="36" rx="14" fill="#059669"/>
+    <text x="111" y="23" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#ffffff">FARMER OUTPUTS</text>
+    <text x="16" y="64" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="800" fill="#064e3b">✅ Apply / Delay / Skip</text>
+    <text x="16" y="82" font-family="Inter,Segoe UI,sans-serif" font-size="10.8" fill="#475569">Honest ROI &amp; 5-Scenario Matrix</text>
+    <text x="16" y="112" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="800" fill="#064e3b">💰 CACP Break-Even Sheet</text>
+    <text x="16" y="130" font-family="Inter,Segoe UI,sans-serif" font-size="10.8" fill="#475569">A2+FL · C2 Costs in ₹/acre</text>
+    <text x="16" y="160" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="800" fill="#064e3b">🌐 9-Language Voice AI</text>
+    <text x="16" y="178" font-family="Inter,Segoe UI,sans-serif" font-size="10.8" fill="#475569">Gemini 2.5 + Escaped Web Speech</text>
+    <text x="16" y="208" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="800" fill="#064e3b">📖 Farm Memory Ledger</text>
+    <text x="16" y="226" font-family="Inter,Segoe UI,sans-serif" font-size="10.8" fill="#475569">SHA-256 KCC · Excel/CSV/WhatsApp</text>
+  </g>
+</svg>
