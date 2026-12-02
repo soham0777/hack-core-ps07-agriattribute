@@ -609,43 +609,6 @@ def main():
                 best_r = r_n
         return best_r
 
-    # URL Query Sync for Farm GPS & Location with Auto-Belt Shifting
-    qp = st.query_params
-    if "lat" in qp and "lon" in qp:
-        try:
-            q_lat = safe_float(qp["lat"], None)
-            q_lon = safe_float(qp["lon"], None)
-            if q_lat is None or q_lon is None:
-                raise ValueError("Invalid GPS in query params")
-            st.session_state.farm_lat = q_lat
-            st.session_state.farm_lon = q_lon
-            if "place" in qp:
-                st.session_state.farm_location_name = qp["place"]
-            matched_reg = get_closest_region(q_lat, q_lon)
-            if matched_reg != st.session_state.get('selected_region'):
-                st.session_state.selected_region = matched_reg
-                avail_crops = list(REGIONAL_CROP_SHARES.get(matched_reg, {}).keys())
-                if st.session_state.get('selected_crop') not in avail_crops:
-                    st.session_state.selected_crop = avail_crops[0]
-        except Exception:
-            pass
-
-    # Initialize Location & Crop in Session State
-    if 'selected_region' not in st.session_state:
-        st.session_state.selected_region = "Maharashtra & Vidarbha (Deccan)"
-    if 'selected_crop' not in st.session_state:
-        st.session_state.selected_crop = "Soybean"
-    if 'farm_location_name' not in st.session_state:
-        st.session_state.farm_location_name = "Pune"
-    if 'farm_lat' not in st.session_state:
-        st.session_state.farm_lat = 18.5204
-    if 'farm_lon' not in st.session_state:
-        st.session_state.farm_lon = 73.8567
-
-    region_crop_options = list(REGIONAL_CROP_SHARES.get(st.session_state.selected_region, {}).keys())
-    if 'selected_crop' not in st.session_state or not st.session_state.selected_crop:
-        st.session_state.selected_crop = region_crop_options[0]
-
     reg_city_map = {
         "Punjab & Haryana (Indo-Gangetic)": ("Ludhiana", 30.9010, 75.8573),
         "Maharashtra & Vidarbha (Deccan)": ("Pune", 18.5204, 73.8567),
@@ -666,79 +629,147 @@ def main():
         ("Varanasi (UP)", "Varanasi", 25.3176, 82.9739),
     ]
 
-    # First selectbox remains Global Language Selector (preserves keyboard & AppTest[0] flow)
-    ctrl_lang_col, ctrl_belt_col, ctrl_hub_col = st.columns([1.2, 1.5, 1.3])
-    with ctrl_lang_col:
-        st.caption(f"🌐 {t('sidebar_lang_title', lang)}")
-        new_lang = st.selectbox("Select Language", lang_options, index=cur_lang_idx, label_visibility="collapsed", key="global_top_lang_selector", help=t("help_lang", lang))
-        if new_lang != st.session_state.selected_lang:
-            st.session_state.selected_lang = new_lang
-            st.rerun()
+    def _hub_label_for_city(city_name: str) -> str:
+        for lbl, c_name, _, _ in _agri_hubs:
+            if c_name.lower() == str(city_name).lower():
+                return lbl
+        return f"Custom Pin ({city_name})"
 
-    reg_options = list(REGION_COORDS.keys())
-    reg_idx = reg_options.index(st.session_state.selected_region) if st.session_state.selected_region in reg_options else 0
-    with ctrl_belt_col:
-        st.caption(f"📍 {t('loc_change_belt', lang)}")
-        chosen_region = st.selectbox(
-            "Agro-Climatic Belt",
-            options=reg_options,
-            index=reg_idx,
-            format_func=lambda r: t_region(r, lang),
-            label_visibility="collapsed",
-            key="global_region_selector",
-            help=t("help_belt", lang),
+    # Initialize Location & Crop in Session State
+    if 'selected_region' not in st.session_state:
+        st.session_state.selected_region = "Maharashtra & Vidarbha (Deccan)"
+    if 'selected_crop' not in st.session_state:
+        st.session_state.selected_crop = "Soybean"
+    if 'farm_location_name' not in st.session_state:
+        st.session_state.farm_location_name = "Pune"
+    if 'farm_lat' not in st.session_state:
+        st.session_state.farm_lat = 18.5204
+    if 'farm_lon' not in st.session_state:
+        st.session_state.farm_lon = 73.8567
+
+    # URL Query Sync for Farm GPS & Location with Auto-Belt Shifting (apply only on new URL params)
+    qp = st.query_params
+    if "lat" in qp and "lon" in qp:
+        qp_sig = (str(qp.get("lat", "")), str(qp.get("lon", "")), str(qp.get("place", "")))
+        if qp_sig != st.session_state.get("_last_applied_qp"):
+            try:
+                q_lat = safe_float(qp["lat"], None)
+                q_lon = safe_float(qp["lon"], None)
+                if q_lat is None or q_lon is None:
+                    raise ValueError("Invalid GPS in query params")
+                st.session_state.farm_lat = q_lat
+                st.session_state.farm_lon = q_lon
+                if "place" in qp:
+                    st.session_state.farm_location_name = qp["place"]
+                matched_reg = get_closest_region(q_lat, q_lon)
+                if matched_reg != st.session_state.get('selected_region'):
+                    st.session_state.selected_region = matched_reg
+                    avail_crops = list(REGIONAL_CROP_SHARES.get(matched_reg, {}).keys())
+                    if st.session_state.get('selected_crop') not in avail_crops:
+                        st.session_state.selected_crop = avail_crops[0]
+                st.session_state["global_region_selector"] = st.session_state.selected_region
+                st.session_state["global_agri_hub_selector"] = _hub_label_for_city(st.session_state.farm_location_name)
+                st.session_state["_last_applied_qp"] = qp_sig
+            except Exception:
+                pass
+
+    region_crop_options = list(REGIONAL_CROP_SHARES.get(st.session_state.selected_region, {}).keys())
+    if 'selected_crop' not in st.session_state or not st.session_state.selected_crop:
+        st.session_state.selected_crop = region_crop_options[0]
+
+    if "global_top_lang_selector" not in st.session_state:
+        st.session_state["global_top_lang_selector"] = st.session_state.selected_lang
+    if "global_region_selector" not in st.session_state:
+        st.session_state["global_region_selector"] = st.session_state.selected_region
+    if "global_agri_hub_selector" not in st.session_state:
+        st.session_state["global_agri_hub_selector"] = _hub_label_for_city(st.session_state.farm_location_name)
+
+    def _on_lang_change():
+        st.session_state.selected_lang = st.session_state["global_top_lang_selector"]
+
+    def _on_belt_change():
+        chosen_reg = st.session_state["global_region_selector"]
+        city_d, lat_d, lon_d = reg_city_map.get(
+            chosen_reg,
+            (chosen_reg.split()[0], REGION_COORDS[chosen_reg]["lat"], REGION_COORDS[chosen_reg]["lon"]),
         )
-        if chosen_region != st.session_state.selected_region:
-            city_d, lat_d, lon_d = reg_city_map.get(
-                chosen_region,
-                (chosen_region.split()[0], REGION_COORDS[chosen_region]["lat"], REGION_COORDS[chosen_region]["lon"]),
-            )
-            st.session_state.selected_region = chosen_region
-            st.session_state.selected_crop = list(REGIONAL_CROP_SHARES[chosen_region].keys())[0]
-            st.session_state.farm_lat = lat_d
-            st.session_state.farm_lon = lon_d
-            st.session_state.farm_location_name = city_d
-            st.session_state.live_gps_active = False
-            st.query_params["lat"] = f"{lat_d:.4f}"
-            st.query_params["lon"] = f"{lon_d:.4f}"
-            st.query_params["place"] = city_d
-            st.rerun()
+        st.session_state.selected_region = chosen_reg
+        st.session_state.selected_crop = list(REGIONAL_CROP_SHARES[chosen_reg].keys())[0]
+        st.session_state.farm_lat = lat_d
+        st.session_state.farm_lon = lon_d
+        st.session_state.farm_location_name = city_d
+        st.session_state.live_gps_active = False
+        st.session_state["global_agri_hub_selector"] = _hub_label_for_city(city_d)
+        st.session_state["_last_applied_qp"] = (f"{lat_d:.4f}", f"{lon_d:.4f}", city_d)
+        st.query_params["lat"] = f"{lat_d:.4f}"
+        st.query_params["lon"] = f"{lon_d:.4f}"
+        st.query_params["place"] = city_d
 
     cur_hub_name = st.session_state.get("farm_location_name", "Pune")
     matched_hub_idx = next((i for i, h in enumerate(_agri_hubs) if h[1].lower() == str(cur_hub_name).lower()), None)
     hub_entries = list(_agri_hubs)
     if matched_hub_idx is None:
         hub_entries.insert(0, (f"Custom Pin ({cur_hub_name})", cur_hub_name, st.session_state.farm_lat, st.session_state.farm_lon))
-        hub_idx = 0
-    else:
-        hub_idx = matched_hub_idx
     hub_labels = [h[0] for h in hub_entries]
+    hub_lookup = {h[0]: h for h in hub_entries}
+
+    def _on_hub_change():
+        chosen_lbl = st.session_state["global_agri_hub_selector"]
+        chosen_hub = hub_lookup.get(chosen_lbl)
+        if not chosen_hub:
+            return
+        _, det_city, det_lat, det_lon = chosen_hub
+        st.session_state.farm_lat = det_lat
+        st.session_state.farm_lon = det_lon
+        st.session_state.farm_location_name = det_city
+        matched_reg = get_closest_region(det_lat, det_lon)
+        st.session_state.selected_region = matched_reg
+        avail_crops = list(REGIONAL_CROP_SHARES.get(matched_reg, {}).keys())
+        if avail_crops and st.session_state.get("selected_crop") not in avail_crops:
+            st.session_state.selected_crop = avail_crops[0]
+        st.session_state.live_gps_active = True
+        st.session_state["global_region_selector"] = matched_reg
+        st.session_state["_last_applied_qp"] = (f"{det_lat:.4f}", f"{det_lon:.4f}", det_city)
+        st.query_params["lat"] = f"{det_lat:.4f}"
+        st.query_params["lon"] = f"{det_lon:.4f}"
+        st.query_params["place"] = det_city
+
+    # First selectbox remains Global Language Selector (preserves keyboard & AppTest[0] flow)
+    ctrl_lang_col, ctrl_belt_col, ctrl_hub_col = st.columns([1.2, 1.5, 1.3])
+    with ctrl_lang_col:
+        st.caption(f"🌐 {t('sidebar_lang_title', lang)}")
+        st.selectbox(
+            "Select Language",
+            lang_options,
+            label_visibility="collapsed",
+            key="global_top_lang_selector",
+            on_change=_on_lang_change,
+            help=t("help_lang", lang),
+        )
+
+    reg_options = list(REGION_COORDS.keys())
+    with ctrl_belt_col:
+        st.caption(f"📍 {t('loc_change_belt', lang)}")
+        st.selectbox(
+            "Agro-Climatic Belt",
+            options=reg_options,
+            format_func=lambda r: t_region(r, lang),
+            label_visibility="collapsed",
+            key="global_region_selector",
+            on_change=_on_belt_change,
+            help=t("help_belt", lang),
+        )
+
     with ctrl_hub_col:
         st.caption("🛰️ Agri Hub / Weather Sync")
-        chosen_hub_lbl = st.selectbox(
+        st.selectbox(
             "Agri Hub GPS Preset",
             options=hub_labels,
-            index=hub_idx,
             label_visibility="collapsed",
             key="global_agri_hub_selector",
+            on_change=_on_hub_change,
             help="Select district weather hub for Open-Meteo & ANNAM MCII sync (or drop pin on Weather radar map).",
         )
-        chosen_hub = next((h for h in hub_entries if h[0] == chosen_hub_lbl), hub_entries[0])
-        if chosen_hub[1] != cur_hub_name:
-            _, det_city, det_lat, det_lon = chosen_hub
-            st.session_state.farm_lat = det_lat
-            st.session_state.farm_lon = det_lon
-            st.session_state.farm_location_name = det_city
-            matched_reg = get_closest_region(det_lat, det_lon)
-            st.session_state.selected_region = matched_reg
-            avail_crops = list(REGIONAL_CROP_SHARES.get(matched_reg, {}).keys())
-            if avail_crops and st.session_state.get("selected_crop") not in avail_crops:
-                st.session_state.selected_crop = avail_crops[0]
-            st.session_state.live_gps_active = True
-            st.query_params["lat"] = f"{det_lat:.4f}"
-            st.query_params["lon"] = f"{det_lon:.4f}"
-            st.query_params["place"] = det_city
-            st.rerun()
 
     # Location & Region Context
     localized_reg = t_region(st.session_state.selected_region, lang)

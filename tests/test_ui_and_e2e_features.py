@@ -206,9 +206,17 @@ def test_apptest_controls_switch_cleanly_without_copy_defects():
     for forbidden in ["Arrival::", "72h::", "Syngenta Syngenta", "9,000 to ₹18,000", "📚 📚", "19 Products", "🌾 🌱"]:
         assert forbidden not in rendered_text
 
-    # Switch Belt selectbox (index 1) -> Punjab & Haryana
+    # Switch Belt selectbox (index 1) -> Punjab & Haryana (verifies zero rerun ping-pong with Hub selector)
     at.selectbox[1].set_value("Punjab & Haryana (Indo-Gangetic)").run()
     assert len(at.exception) == 0
+    assert at.session_state["selected_region"] == "Punjab & Haryana (Indo-Gangetic)"
+    assert at.session_state["farm_location_name"] == "Ludhiana"
+
+    # Switch Agri Hub selectbox (index 2) -> Coimbatore (shifts Belt automatically without loop)
+    at.selectbox[2].set_value("Coimbatore (TN)").run()
+    assert len(at.exception) == 0
+    assert at.session_state["farm_location_name"] == "Coimbatore"
+    assert at.session_state["selected_region"] == "Karnataka & Tamil Nadu"
 
     # Switch Language selectbox (index 0) -> Marathi
     at.selectbox[0].set_value("Marathi (मराठी)").run()

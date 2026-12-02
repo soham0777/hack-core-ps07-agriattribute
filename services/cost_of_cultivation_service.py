@@ -463,10 +463,10 @@ def render_cost_of_cultivation_tab(
     with ctrl_col4:
         sel_price = st.number_input(
             "Selling Price (₹/q)",
-            min_value=500.0,
+            min_value=100.0,
             max_value=25000.0,
-            value=safe_float(round(mandi_price_val, 1), 5499.0),
-            step=50.0,
+            value=max(100.0, min(25000.0, safe_float(round(mandi_price_val, 1), 5499.0))),
+            step=25.0,
             help="Synchronized from Agmarknet 2.0 live APMC spot rate or statutory MSP baseline."
         )
 
