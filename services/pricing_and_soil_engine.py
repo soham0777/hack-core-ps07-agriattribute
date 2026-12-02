@@ -624,6 +624,7 @@ def render_shc_donut_html(cfg: dict) -> str:
     Renders official government Soil Health Card parameter card matching soilhealth.dac.gov.in.
     Returns a clean, compact HTML string without blank lines or markdown-breaking indentation.
     """
+    n_legs = max(1, len(cfg["legend_items"]))
     legend_parts = []
     for leg in cfg["legend_items"]:
         c = leg["color"]
@@ -631,12 +632,12 @@ def render_shc_donut_html(cfg: dict) -> str:
         p = leg["pct"]
         cnt = leg["count"]
         legend_parts.append(
-            f"<div style='flex:1; min-width:0; text-align:center; padding:0 2px;'>"
-            f"<div style='display:flex; align-items:center; justify-content:center; gap:4px; font-size:0.74rem; font-weight:700; color:#334155; white-space:nowrap;'>"
-            f"<span style='display:inline-block; width:8px; height:8px; border-radius:50%; background:{c}; flex-shrink:0;'></span>"
+            f"<div style='min-width:0; text-align:center; padding:2px;'>"
+            f"<div style='display:flex; align-items:center; justify-content:center; gap:4px; font-size:0.70rem; font-weight:700; color:#334155; line-height:1.2; flex-wrap:wrap;'>"
+            f"<span style='display:inline-block; width:7px; height:7px; border-radius:50%; background:{c}; flex-shrink:0;'></span>"
             f"<span>{lbl} {p}%</span>"
             f"</div>"
-            f"<div style='font-size:0.67rem; color:#64748b; font-weight:600; margin-top:2px; white-space:nowrap;'>{cnt}</div>"
+            f"<div style='font-size:0.65rem; color:#64748b; font-weight:600; margin-top:2px;'>{cnt}</div>"
             f"</div>"
         )
     legend_items_html = "".join(legend_parts)
@@ -653,17 +654,17 @@ def render_shc_donut_html(cfg: dict) -> str:
     bm = cfg['benchmark']
     
     html = (
-        f"<div style='background:#ffffff; border:1.5px solid #e2e8f0; border-radius:14px; padding:16px 12px; box-shadow:0 2px 8px rgba(0,0,0,0.03); margin-bottom:16px; text-align:center;'>"
-        f"<div style='font-size:0.95rem; font-weight:800; color:#0f172a; text-align:left; margin-bottom:8px;'>{t_val}</div>"
-        f"<div style='display:flex; justify-content:center; align-items:center; margin:12px 0;'>"
-        f"<div style='width:124px; height:124px; border-radius:50%; background:{conic}; display:flex; justify-content:center; align-items:center; box-shadow:0 3px 8px rgba(0,0,0,0.06);'>"
-        f"<div style='width:82px; height:82px; border-radius:50%; background:#ffffff; display:flex; justify-content:center; align-items:center; box-shadow:inset 0 1px 3px rgba(0,0,0,0.06);'>"
-        f"<span style='font-size:1.6rem; font-weight:900; color:#0f172a; line-height:1;'>{sym}</span>"
+        f"<div style='background:#ffffff; border:1px solid #e2e8f0; border-radius:14px; padding:14px 12px; box-shadow:0 2px 6px rgba(15,23,42,0.04); margin-bottom:14px; text-align:center;'>"
+        f"<div style='font-size:0.92rem; font-weight:800; color:#0f172a; text-align:left; margin-bottom:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;' title='{t_val}'>{t_val}</div>"
+        f"<div style='display:flex; justify-content:center; align-items:center; margin:10px 0;'>"
+        f"<div style='width:112px; height:112px; border-radius:50%; background:{conic}; display:flex; justify-content:center; align-items:center; box-shadow:0 3px 8px rgba(0,0,0,0.06);'>"
+        f"<div style='width:74px; height:74px; border-radius:50%; background:#ffffff; display:flex; justify-content:center; align-items:center; box-shadow:inset 0 1px 3px rgba(0,0,0,0.06);'>"
+        f"<span style='font-size:1.45rem; font-weight:900; color:#0f172a; line-height:1;'>{sym}</span>"
         f"</div></div></div>"
-        f"<div style='border-top:1px solid #f1f5f9; padding-top:8px; margin-bottom:10px; display:flex; justify-content:space-around; align-items:flex-start;'>{legend_items_html}</div>"
+        f"<div style='border-top:1px solid #f1f5f9; padding-top:8px; margin-bottom:8px; display:grid; grid-template-columns:repeat({n_legs}, minmax(0, 1fr)); gap:4px; align-items:start;'>{legend_items_html}</div>"
         f"<div style='background:{s_bg}; border:1px solid {s_border}; border-radius:8px; padding:6px 8px; text-align:center;'>"
-        f"<div style='font-size:1.1rem; font-weight:900; color:#0f172a;'>{v} <span style='font-size:0.72rem; font-weight:600; color:#64748b;'>{u}</span></div>"
-        f"<div style='font-size:0.72rem; font-weight:800; color:{s_col}; margin-top:2px;'>Tested: {st_val} <span style='font-weight:500; color:#64748b;'>(Target: {bm})</span></div>"
+        f"<div style='font-size:1.05rem; font-weight:900; color:#0f172a;'>{v} <span style='font-size:0.70rem; font-weight:600; color:#64748b;'>{u}</span></div>"
+        f"<div style='font-size:0.70rem; font-weight:800; color:{s_col}; margin-top:2px;'>Tested: {st_val} <span style='font-weight:500; color:#64748b;'>(Target: {bm})</span></div>"
         f"</div>"
         f"</div>"
     )
@@ -671,72 +672,81 @@ def render_shc_donut_html(cfg: dict) -> str:
 
 def render_actionable_agronomy_cockpit(n_curr: float, p_curr: float, k_curr: float, zn_curr: float, b_curr: float, ph_curr: float, oc_curr: float, net_profit: float) -> str:
     """
-    Renders the executive 3-step Agronomic Decision Cockpit bridging soil tests with Syngenta biologicals.
+    Renders the executive 3-step Agronomic Decision Cockpit bridging soil tests with biologicals.
     """
-    ph_status = "Alkaline (Nutrient Fixation)" if ph_curr >= 7.3 else ("Acidic (P-Fixation)" if ph_curr < 6.5 else "Optimal / Neutral")
-    profit_fmt = f"{net_profit:,.0f}"
+    if ph_curr > 7.8:
+        ph_status = "Alkaline >7.8 — P/Zn Fixation Risk"
+        step1_tag = "⚠️ ALKALINE P-FIXATION"
+        step1_note = f"At <strong>pH {ph_curr:.1f}</strong> (&gt;7.8), soil phosphorus and zinc precipitate into sparingly soluble forms. Soil correction plus foliar micronutrient/biostimulant support helps buffer stress."
+    elif ph_curr < 6.5:
+        ph_status = "Acidic <6.5 — Fe/Al P-Fixation"
+        step1_tag = "⚠️ ACIDIC P-FIXATION"
+        step1_note = f"At <strong>pH {ph_curr:.1f}</strong> (&lt;6.5), iron and aluminum lock up soil phosphorus. Apply recommended agricultural lime alongside balanced NPK."
+    else:
+        ph_status = "Optimal / Neutral 6.5–7.8"
+        step1_tag = "✅ pH WITHIN SHC BAND"
+        step1_note = f"At <strong>pH {ph_curr:.1f}</strong> (within DAC&amp;FW target 6.5–7.8), root-zone nutrient solubility is stable; monitor soil Olsen P (<strong>{p_curr:.1f} kg/ha</strong>) and N (<strong>{n_curr:.0f} kg/ha</strong>) deficits."
+
+    profit_fmt = f"{'+' if net_profit >= 0 else '-'}₹{abs(net_profit):,.0f}"
     
     html = (
-        f"<div style='background:#ffffff; border:1.5px solid #10b981; border-radius:16px; padding:20px 22px; margin-top:16px; box-shadow:0 4px 20px rgba(16,185,129,0.08);'>"
+        f"<div style='background:#ffffff; border:1px solid #cbd5e1; border-radius:14px; padding:18px 20px; margin-top:14px; box-shadow:0 2px 10px rgba(15,23,42,0.04);'>"
         f"<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;'>"
         f"<div style='display:flex; align-items:center; gap:10px;'>"
-        f"<span style='background:#ecfdf5; color:#059669; width:36px; height:36px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; font-size:1.2rem; border:1px solid #a7f3d0;'>🎯</span>"
+        f"<span style='background:#ecfdf5; color:#059669; width:36px; height:36px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; font-size:1.15rem; border:1px solid #a7f3d0;'>🎯</span>"
         f"<div>"
-        f"<div style='font-size:1.02rem; font-weight:800; color:#065f46; letter-spacing:-0.2px;'>Why This Data Matters: Soil Chemistry Diagnosis & Syngenta Biological Prescription</div>"
-        f"<div style='font-size:0.75rem; color:#047857; font-weight:500;'>Dynamic Causal Engine • Bridging Laboratory Soil Tests with Foliar Biostimulant Efficacy</div>"
+        f"<div style='font-size:1.00rem; font-weight:800; color:#065f46;'>Soil Chemistry Diagnosis &amp; Biological Stress-Buffering Context</div>"
+        f"<div style='font-size:0.75rem; color:#475569; font-weight:500;'>Synchronized SHC Laboratory Status • Foliar Biostimulants Support Stress Tolerance Without Replacing Soil NPK</div>"
         f"</div></div>"
-        f"<span style='background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:20px;'>⚡ REAL-TIME FIELD SYNC</span>"
+        f"<span style='background:#f0fdf4; border:1px solid #bbf7d0; color:#166534; font-size:0.72rem; font-weight:800; padding:4px 10px; border-radius:20px;'>⚡ SHC SYNCED</span>"
         f"</div>"
-        f"<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:14px;'>"
+        f"<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px;'>"
         
-        # Step 1: Soil Lockup
-        f"<div style='background:linear-gradient(180deg, #fff5f5 0%, #ffffff 100%); border:1.5px solid #fecdd3; border-radius:12px; padding:14px 16px; box-shadow:0 2px 6px rgba(225,29,72,0.04); display:flex; flex-direction:column; justify-content:space-between;'>"
+        # Step 1: Soil Root-Zone Context
+        f"<div style='background:#fff8f8; border:1px solid #fecdd3; border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between;'>"
         f"<div>"
-        f"<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;'>"
-        f"<span style='background:#ffe4e6; color:#be123c; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; letter-spacing:0.5px;'>STEP 1 • ROOT ZONE LOCKUP</span>"
-        f"<span style='background:#fee2e2; color:#dc2626; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:10px;'>⚠️ 60% P-Lockup</span>"
+        f"<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:4px;'>"
+        f"<span style='background:#ffe4e6; color:#be123c; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px;'>STEP 1 • ROOT ZONE SHC</span>"
+        f"<span style='background:#fee2e2; color:#dc2626; font-size:0.70rem; font-weight:800; padding:2px 8px; border-radius:10px;'>{step1_tag}</span>"
         f"</div>"
-        f"<div style='font-size:0.88rem; font-weight:800; color:#9f1239; margin-bottom:6px;'>Insoluble Nutrient Fixation</div>"
+        f"<div style='font-size:0.86rem; font-weight:800; color:#9f1239; margin-bottom:6px;'>Soil Reaction &amp; Macronutrients</div>"
         f"<div style='display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;'>"
-        f"<span style='background:#ffffff; border:1px solid #fecdd3; font-size:0.72rem; font-weight:700; color:#881337; padding:2px 6px; border-radius:4px;'>pH: {ph_curr} ({ph_status})</span>"
-        f"<span style='background:#ffffff; border:1px solid #fecdd3; font-size:0.72rem; font-weight:700; color:#881337; padding:2px 6px; border-radius:4px;'>N: {n_curr:.0f} kg/ha</span>"
-        f"<span style='background:#ffffff; border:1px solid #fecdd3; font-size:0.72rem; font-weight:700; color:#881337; padding:2px 6px; border-radius:4px;'>P: {p_curr:.1f} kg/ha</span>"
+        f"<span style='background:#ffffff; border:1px solid #fecdd3; font-size:0.71rem; font-weight:700; color:#881337; padding:2px 6px; border-radius:4px;'>pH: {ph_curr:.1f} • {ph_status}</span>"
+        f"<span style='background:#ffffff; border:1px solid #fecdd3; font-size:0.71rem; font-weight:700; color:#881337; padding:2px 6px; border-radius:4px;'>N: {n_curr:.0f} kg/ha</span>"
+        f"<span style='background:#ffffff; border:1px solid #fecdd3; font-size:0.71rem; font-weight:700; color:#881337; padding:2px 6px; border-radius:4px;'>Olsen P: {p_curr:.1f} kg/ha</span>"
         f"</div>"
-        f"<div style='font-size:0.8rem; color:#9f1239; line-height:1.45;'>"
-        f"At <strong>pH {ph_curr}</strong>, broadcast chemical phosphorus precipitates with calcium into insoluble phosphates. <strong>Over 60% of soil-applied DAP remains locked and unavailable to crop roots.</strong>"
+        f"<div style='font-size:0.79rem; color:#881337; line-height:1.45;'>{step1_note}</div>"
+        f"</div></div>"
+        
+        # Step 2: Biological Foliar Support
+        f"<div style='background:#f0fdf4; border:1px solid #a7f3d0; border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between;'>"
+        f"<div>"
+        f"<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:4px;'>"
+        f"<span style='background:#dcfce7; color:#15803d; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px;'>STEP 2 • FOLIAR SUPPORT</span>"
+        f"<span style='background:#d1fae5; color:#059669; font-size:0.70rem; font-weight:800; padding:2px 8px; border-radius:10px;'>🌿 Stress Priming</span>"
+        f"</div>"
+        f"<div style='font-size:0.86rem; font-weight:800; color:#065f46; margin-bottom:6px;'>Biostimulant + Micronutrient Pairing</div>"
+        f"<div style='display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;'>"
+        f"<span style='background:#ffffff; border:1px solid #a7f3d0; font-size:0.71rem; font-weight:700; color:#065f46; padding:2px 6px; border-radius:4px;'>Zn: {zn_curr:.2f} ppm</span>"
+        f"<span style='background:#ffffff; border:1px solid #a7f3d0; font-size:0.71rem; font-weight:700; color:#065f46; padding:2px 6px; border-radius:4px;'>B: {b_curr:.2f} ppm</span>"
+        f"</div>"
+        f"<div style='font-size:0.79rem; color:#065f46; line-height:1.45;'>"
+        f"Where DTPA Zinc (<strong>{zn_curr:.2f} ppm</strong>) or Boron (<strong>{b_curr:.2f} ppm</strong>) are low, follow basal SHC amendments and pair with amino-acid / vinasse biostimulants to buffer heat-stress spikes."
         f"</div></div></div>"
         
-        # Step 2: Biological Solution
-        f"<div style='background:linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%); border:1.5px solid #a7f3d0; border-radius:12px; padding:14px 16px; box-shadow:0 2px 6px rgba(16,185,129,0.04); display:flex; flex-direction:column; justify-content:space-between;'>"
+        # Step 3: Farmer Economics
+        f"<div style='background:#f0f9ff; border:1px solid #bae6fd; border-radius:12px; padding:14px; display:flex; flex-direction:column; justify-content:space-between;'>"
         f"<div>"
-        f"<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;'>"
-        f"<span style='background:#dcfce7; color:#15803d; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; letter-spacing:0.5px;'>STEP 2 • FOLIAR BYPASS</span>"
-        f"<span style='background:#d1fae5; color:#059669; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:10px;'>⚡ +38% Bioavailability</span>"
+        f"<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:4px;'>"
+        f"<span style='background:#e0f2fe; color:#0369a1; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px;'>STEP 3 • FARMER ROI</span>"
+        f"<span style='background:#dbeafe; color:#1d4ed8; font-size:0.70rem; font-weight:800; padding:2px 8px; border-radius:10px;'>💰 {profit_fmt} / acre Net</span>"
         f"</div>"
-        f"<div style='font-size:0.88rem; font-weight:800; color:#065f46; margin-bottom:6px;'>Syngenta Isabion / Quantis Delivery</div>"
+        f"<div style='font-size:0.86rem; font-weight:800; color:#0369a1; margin-bottom:6px;'>Synced Economic Projection</div>"
         f"<div style='display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;'>"
-        f"<span style='background:#ffffff; border:1px solid #a7f3d0; font-size:0.72rem; font-weight:700; color:#065f46; padding:2px 6px; border-radius:4px;'>Foliar Uptake: &lt; 4 hrs</span>"
-        f"<span style='background:#ffffff; border:1px solid #a7f3d0; font-size:0.72rem; font-weight:700; color:#065f46; padding:2px 6px; border-radius:4px;'>Zn Chelation: {zn_curr:.2f} ppm</span>"
-        f"<span style='background:#ffffff; border:1px solid #a7f3d0; font-size:0.72rem; font-weight:700; color:#065f46; padding:2px 6px; border-radius:4px;'>B Chelation: {b_curr:.2f} ppm</span>"
+        f"<span style='background:#ffffff; border:1px solid #bae6fd; font-size:0.71rem; font-weight:700; color:#0284c7; padding:2px 6px; border-radius:4px;'>SOC Buffer: {oc_curr:.2f}%</span>"
         f"</div>"
-        f"<div style='font-size:0.8rem; color:#065f46; line-height:1.45;'>"
-        f"Short-chain peptides penetrate leaf cuticle in under 4 hours, bypassing root lockup. Naturally chelates deficient <strong>Zinc ({zn_curr} ppm)</strong> and <strong>Boron ({b_curr} ppm)</strong>, increasing cellular nutrient uptake by <strong>+38%</strong>."
-        f"</div></div></div>"
-        
-        # Step 3: Farmer ROI
-        f"<div style='background:linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%); border:1.5px solid #bae6fd; border-radius:12px; padding:14px 16px; box-shadow:0 2px 6px rgba(2,132,199,0.04); display:flex; flex-direction:column; justify-content:space-between;'>"
-        f"<div>"
-        f"<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;'>"
-        f"<span style='background:#e0f2fe; color:#0369a1; font-size:0.68rem; font-weight:800; padding:3px 8px; border-radius:6px; letter-spacing:0.5px;'>STEP 3 • FARMER NET ROI</span>"
-        f"<span style='background:#dbeafe; color:#1d4ed8; font-size:0.72rem; font-weight:800; padding:2px 8px; border-radius:10px;'>💰 +₹{profit_fmt} / acre Net</span>"
-        f"</div>"
-        f"<div style='font-size:0.88rem; font-weight:800; color:#0369a1; margin-bottom:6px;'>Fertilizer Savings & Yield Security</div>"
-        f"<div style='display:flex; gap:6px; flex-wrap:wrap; margin-bottom:8px;'>"
-        f"<span style='background:#ffffff; border:1px solid #bae6fd; font-size:0.72rem; font-weight:700; color:#0284c7; padding:2px 6px; border-radius:4px;'>Chemical Saving: 15–20%</span>"
-        f"<span style='background:#ffffff; border:1px solid #bae6fd; font-size:0.72rem; font-weight:700; color:#0284c7; padding:2px 6px; border-radius:4px;'>SOC Buffer: {oc_curr:.1f} g/kg</span>"
-        f"</div>"
-        f"<div style='font-size:0.8rem; color:#0c4a6e; line-height:1.45;'>"
-        f"Compensates for <strong>Low Organic Carbon ({oc_curr} g/kg)</strong> by priming root exudates, reducing chemical fertilizer waste by 15-20%, and protecting flowers against heat shock to secure <strong>+₹{profit_fmt} / acre Net Profit</strong>."
+        f"<div style='font-size:0.79rem; color:#0c4a6e; line-height:1.45;'>"
+        f"Pairs organic carbon maintenance (SOC <strong>{oc_curr:.2f}%</strong>) and balanced NPK with modeled biological stress protection to yield an indicative net scenario outcome of <strong>{profit_fmt} / acre</strong>."
         f"</div></div></div>"
         
         f"</div></div>"

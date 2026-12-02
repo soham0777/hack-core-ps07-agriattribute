@@ -24,7 +24,8 @@ from services.biological_catalog_service import (
     get_all_products,
     get_product_by_id,
     get_verified_image_path,
-    get_base64_image
+    get_base64_image,
+    get_packshot_thumbnail_data_uri,
 )
 
 
@@ -108,9 +109,11 @@ def evaluate_product_match(
 
     if crop_matched:
         score += 40
+        if "india" in (product.country or "").lower():
+            score += 5
         crop_fit = True
-        crop_fit_reason = f"Documented for {crop_name} in official technical label."
-        reasons.append(f"🌾 <b>Crop Alignment:</b> Officially documented and validated for <b>{crop_name}</b>.")
+        crop_fit_reason = f"Documented for {crop_name} in technical product sheet."
+        reasons.append(f"🌾 <b>Crop Alignment:</b> Listed for <b>{crop_name}</b> ({product.country}).")
     else:
         crop_fit = False
         crop_fit_reason = f"Primary label documentation is for {', '.join(product.target_crops[:3])}."
@@ -344,7 +347,17 @@ def render_biologicals_section_ui(
                 st.markdown(f"**:{'green' if match_res.compatibility_score >= 75 else 'orange'}[{match_res.compatibility_badge}]**")
                 
                 img_path = get_verified_image_path(p)
-                if os.path.exists(img_path):
+                b64_img = get_packshot_thumbnail_data_uri(img_path, max_px=240) if os.path.exists(img_path) else ""
+                if b64_img:
+                    mime = "image/jpeg" if img_path.lower().endswith((".jpg", ".jpeg")) else "image/png"
+                    img_src = b64_img if b64_img.startswith("data:") else f"data:{mime};base64,{b64_img}"
+                    st.markdown(
+                        f"<div style='height:150px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; display:flex; align-items:center; justify-content:center; padding:8px; margin-bottom:10px; overflow:hidden;'>"
+                        f"<img src='{img_src}' alt='{p.product_name}' style='max-height:132px; max-width:100%; width:auto; object-fit:contain;'/>"
+                        f"</div>",
+                        unsafe_allow_html=True,
+                    )
+                elif os.path.exists(img_path):
                     st.image(img_path, caption=f"Packshot: {p.product_name}", use_container_width=True)
                 
                 st.markdown(f"### {p.product_name}")
@@ -356,7 +369,8 @@ def render_biologicals_section_ui(
                 for r in match_res.reasons[:2]:
                     st.markdown(f"- {r}", unsafe_allow_html=True)
                     
-                st.caption(f"**Source:** {p.source_document} ({p.source_page})")
+                ref_note = " (Reference Sheet)" if "potato" in p.source_document.lower() and "potato" not in crop_name.lower() else ""
+                st.caption(f"**Source:** {p.source_document}{ref_note} ({p.source_page})")
                 
                 # Action button to select for decision & sync
                 if st.button(f"🎯 Select {p.product_name.split()[0]} as Active Treatment", key=f"btn_sel_bio_{p.product_id}", use_container_width=True, type="primary" if idx == 0 else "secondary"):
@@ -370,8 +384,10 @@ def render_biologicals_section_ui(
 
     st.markdown("---")
 
+    all_matches = match_all_products(field_ctx, ow_live, disease_risk_pct)
+
     # 3. INTERACTIVE SEARCH & FULL PRODUCT CATALOGUE WITH FILTERING
-    st.subheader("📚 Complete Verified Biologicals Product Catalogue (19 Products)")
+    st.subheader(f"📚 Complete Verified Biologicals Product Catalogue ({len(all_matches)} Products)")
     st.caption("Filter by Organization, Biological Class, or Crop Compatibility. Every product features authentic technical documentation and packshots:")
 
     col_flt1, col_flt2, col_flt3 = st.columns([1.2, 1.2, 1.4])
@@ -391,7 +407,6 @@ def render_biologicals_section_ui(
         search_query = st.text_input("🔍 Search by Product Name, Ingredient, or Crop", placeholder="e.g. Megafol, YieldON, Azotobacter, Wheat, Heat...")
 
     # Filter product list
-    all_matches = match_all_products(field_ctx, ow_live, disease_risk_pct)
     filtered_matches = []
     
     for m in all_matches:
@@ -496,19 +511,31 @@ def _render_detailed_product_card(match_res: ProductMatchResult, lang: str, t: A
         st.markdown(f"### {p.product_name}")
         st.caption(f"{p.product_category} • {p.biological_class}")
         
-        col_card_img, col_card_info = st.columns([1, 1.4])
-        with col_card_img:
-            if os.path.exists(img_path):
-                st.image(img_path, caption=f"Packshot: {p.product_name}", use_container_width=True)
-            else:
-                st.info("Product Packshot Loading...")
-                
-        with col_card_info:
-            st.markdown(f"**Active Components:**  \n{p.active_components}")
-            st.markdown(f"**Documented Rate:** :green[{p.application_rate}]")
-            st.markdown(f"**Application Timing:** {p.application_stage}")
-            st.markdown(f"**Target Crops:** {', '.join(p.target_crops[:4])}")
-            st.markdown(f"**Target Stress:** {', '.join(p.target_stress[:2])}")
+        img_b64 = get_packshot_thumbnail_data_uri(img_path, max_px=240) if os.path.exists(img_path) else ""
+        if img_b64:
+            mime = "image/jpeg" if img_path.lower().endswith((".jpg", ".jpeg")) else "image/png"
+            img_src = img_b64 if img_b64.startswith("data:") else f"data:{mime};base64,{img_b64}"
+            st.markdown(
+                f"<div style='height:130px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; display:flex; align-items:center; justify-content:center; padding:8px; margin-bottom:10px; overflow:hidden;'>"
+                f"<img src='{img_src}' alt='{p.product_name}' style='max-height:114px; max-width:100%; width:auto; object-fit:contain;'/>"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
+        elif os.path.exists(img_path):
+            st.image(img_path, caption=f"Packshot: {p.product_name}", use_container_width=True)
+        else:
+            st.info("Product Packshot Loading...")
+
+        st.markdown(
+            f"<div style='font-size:0.86rem; color:#1e293b; line-height:1.5; overflow-wrap:anywhere; word-break:break-word;'>"
+            f"<div><b>Active Components:</b> {p.active_components}</div>"
+            f"<div><b>Documented Rate:</b> <span style='color:#047857; font-weight:700;'>{p.application_rate}</span></div>"
+            f"<div><b>Application Timing:</b> {p.application_stage}</div>"
+            f"<div><b>Target Crops:</b> {', '.join(p.target_crops[:4])}</div>"
+            f"<div><b>Target Stress:</b> {', '.join(p.target_stress[:2])}</div>"
+            f"</div>",
+            unsafe_allow_html=True,
+        )
             
         with st.expander(f"📖 View Official Evidence: {p.product_name} ({p.source_document})", expanded=False):
             st.markdown(f"**Source Document:** `{p.source_document}` ({p.source_page})")

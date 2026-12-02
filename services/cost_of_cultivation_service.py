@@ -381,9 +381,11 @@ def render_cost_of_cultivation_tab(
 
     crop_name = getattr(field_ctx, 'crop', 'Soybean')
     region_name = getattr(field_ctx, 'region', 'Maharashtra & Vidarbha (Deccan)')
+    bio_prod_display = str(getattr(field_ctx, 'bio_product', 'Syngenta Quantis (Biostimulant)')).split(" (")[0]
     default_base_y = safe_float(untreated_s.get("expected_yield_q_acre"), 20.0) if untreated_s else 20.0
+    default_treated_y = safe_float(current_s.get("expected_yield_q_acre"), default_base_y) if current_s else default_base_y
     pred_yield_val = safe_float(
-        getattr(field_ctx, 'predicted_yield_baseline', getattr(field_ctx, 'predicted_yield', default_base_y)),
+        getattr(field_ctx, 'predicted_yield_baseline', default_base_y),
         default_base_y,
     )
     mandi_price_val = safe_float(
@@ -394,9 +396,12 @@ def render_cost_of_cultivation_tab(
         default_bio_cost = safe_float(field_ctx.product_cost_per_acre(), 950.0)
     else:
         default_bio_cost = safe_float(getattr(field_ctx, 'product_cost_per_ha', 1200.0), 1200.0) / HA_TO_ACRE
+    if current_s is not None:
+        default_bio_cost = safe_float(current_s.get("biological_cost_inr"), default_bio_cost)
     bio_cost_val = safe_float(getattr(field_ctx, 'treatment_cost', default_bio_cost), default_bio_cost)
-    default_bio_delta = safe_float(current_s.get("incremental_yield_q_acre"), 1.2) if current_s else 1.2
+    default_bio_delta = safe_float(current_s.get("incremental_yield_q_acre"), 0.0) if current_s else 0.0
     bio_delta_val = safe_float(getattr(field_ctx, 'biological_yield_lift', default_bio_delta), default_bio_delta)
+    treated_yield_val = round(pred_yield_val + bio_delta_val, 2) if abs(pred_yield_val - default_treated_y) > 0.01 else default_treated_y
 
     from services.localization import t
 
@@ -575,7 +580,12 @@ def render_cost_of_cultivation_tab(
     with t_col4:
         tot_diff = farmer_concepts['cost_c2'] - bench_concepts['cost_c2']
         tot_pct = ((tot_diff / bench_concepts['cost_c2']) * 100.0) if bench_concepts['cost_c2'] > 0 else 0.0
-        tot_status = f"<span style='color:#dc2626; font-weight:900;'>+₹{tot_diff:,.0f} ({tot_pct:+.1f}%)</span>" if tot_diff > 0 else f"<span style='color:#16a34a; font-weight:900;'>-₹{abs(tot_diff):,.0f} ({tot_pct:+.1f}%)</span>"
+        if abs(tot_diff) < 0.5:
+            tot_status = "<span style='color:#0284c7; font-weight:900;'>₹0 (Matches CACP Benchmark)</span>"
+        elif tot_diff > 0:
+            tot_status = f"<span style='color:#dc2626; font-weight:900;'>+₹{tot_diff:,.0f} ({tot_pct:+.1f}%)</span>"
+        else:
+            tot_status = f"<span style='color:#16a34a; font-weight:900;'>-₹{abs(tot_diff):,.0f} ({tot_pct:+.1f}%)</span>"
         st.markdown(f"<div style='font-size:1.00rem;'>{tot_status}</div>", unsafe_allow_html=True)
 
     st.markdown("<br>", unsafe_allow_html=True)
@@ -590,47 +600,49 @@ def render_cost_of_cultivation_tab(
     
     total_farm_cost_all_acres = cost_per_acre * farm_acres
 
-    # Revenue & Returns calculations
+    # Revenue & Returns calculations (untreated counterfactual vs treated practice)
     gross_revenue_acre = pred_yield_val * sel_price
     gross_return_acre = gross_revenue_acre - (farmer_concepts['cost_a2_fl'] if unit_key == "acre" else farmer_concepts['cost_a2_fl'] / HA_TO_ACRE)
     net_return_acre = gross_revenue_acre - cost_per_acre
 
-    # Biological Incremental Value Add
+    # Biological Incremental Value Add (exact scenario consistency when realizable price unchanged)
     add_gross_rev_acre = bio_delta_val * sel_price
     inc_net_benefit_acre = add_gross_rev_acre - bio_cost_val
     bio_roi_pct = (inc_net_benefit_acre / bio_cost_val * 100.0) if bio_cost_val > 0 else 0.0
+    inc_net_fmt = f"+₹{inc_net_benefit_acre:,.0f}" if inc_net_benefit_acre >= 0 else f"-₹{abs(inc_net_benefit_acre):,.0f}"
+    add_rev_fmt = f"+₹{add_gross_rev_acre:,.0f}" if add_gross_rev_acre >= 0 else f"-₹{abs(add_gross_rev_acre):,.0f}"
 
     # Executive Verdict Card
     st.markdown("""
-    <div style="background: linear-gradient(135deg, #ffffff 0%, #ecfdf5 100%); border: 2px solid #059669; border-radius: 18px; padding: 22px 26px; margin-bottom: 22px; box-shadow: 0 10px 25px -5px rgba(5,150,105,0.12);">
-        <div style="font-size: 0.82rem; font-weight: 900; color: #047857; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;">
+    <div style="background: #ffffff; border: 1.5px solid #10b981; border-radius: 16px; padding: 20px 24px; margin-bottom: 18px; box-shadow: 0 4px 16px rgba(5,150,105,0.08);">
+        <div style="font-size: 0.80rem; font-weight: 900; color: #047857; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px;">
             {verdict_title}
         </div>
-        <div style="font-size: 1.30rem; font-weight: 800; color: #0f172a; line-height: 1.45; margin-bottom: 12px;">
-            Your cultivation cost is <span style="color: #047857; font-weight: 900;">₹{cost_acre:,.0f} / acre</span> (₹{cost_ha:,.0f} / ha; total ₹{total_farm:,.0f} for {acres} acres).
-            At an expected yield of <b>{yield_val:.1f} qtl/acre</b> and selling price of <b>₹{price:,.0f} / qtl</b>, your expected gross revenue is <span style="color: #0284c7; font-weight: 900;">₹{gvo:,.0f} / acre</span> 
-            and expected net return is <span style="color: #059669; font-weight: 900;">₹{net_return:,.0f} / acre</span>.
+        <div style="font-size: 1.18rem; font-weight: 800; color: #0f172a; line-height: 1.5; margin-bottom: 12px;">
+            Your C2 cultivation cost is <span style="color: #047857; font-weight: 900;">₹{cost_acre:,.0f} / acre</span> (₹{cost_ha:,.0f} / ha; total ₹{total_farm:,.0f} for {acres} acres).
+            Untreated baseline yield is <b>{yield_val:.1f} qtl/acre</b> (treated expected yield <b>{treated_yield:.1f} qtl/acre</b> at <b>₹{price:,.0f} / qtl</b>), giving untreated net return <b>₹{net_return:,.0f} / acre</b>.
         </div>
-        <div style="background: #ffffff; border: 1px solid #a7f3d0; border-radius: 12px; padding: 12px 16px; font-size: 0.95rem; color: #065f46; font-weight: 650;">
-            🔬 <b>{bio_attr_lbl}</b> Syngenta Quantis / Biostimulant is estimated to add <b>+{bio_delta:.2f} qtl/acre</b> yield boost, equivalent to <b>+₹{add_rev:,.0f}</b> additional revenue. 
-            After biological treatment cost of <b>₹{bio_cost:,.0f}</b>, estimated incremental benefit is <b>+₹{inc_net:,.0f} / acre (Biological ROI: {roi:.0f}%)</b>.
+        <div style="background: #f0fdf4; border: 1px solid #a7f3d0; border-radius: 10px; padding: 12px 16px; font-size: 0.92rem; color: #065f46; font-weight: 650;">
+            🔬 <b>{bio_attr_lbl}</b> {bio_prod} is modeled to add <b>{bio_delta:+.2f} qtl/acre</b> counterfactual lift ({add_rev_str} gross value). 
+            After treatment + application cost of <b>₹{bio_cost:,.0f}</b>, incremental benefit is <b>{inc_net_str} / acre (Marginal ROI: {roi:+.0f}%)</b>.
         </div>
     </div>
     """.format(
         verdict_title=t('cost_exec_verdict', lang),
         bio_attr_lbl=t('cost_bio_attr', lang),
+        bio_prod=bio_prod_display,
         cost_acre=cost_per_acre,
         cost_ha=cost_per_ha,
         total_farm=total_farm_cost_all_acres,
         acres=farm_acres,
         yield_val=pred_yield_val,
+        treated_yield=treated_yield_val,
         price=sel_price,
-        gvo=gross_revenue_acre,
         net_return=net_return_acre,
         bio_delta=bio_delta_val,
-        add_rev=add_gross_rev_acre,
+        add_rev_str=add_rev_fmt,
         bio_cost=bio_cost_val,
-        inc_net=inc_net_benefit_acre,
+        inc_net_str=inc_net_fmt,
         roi=bio_roi_pct
     ), unsafe_allow_html=True)
 

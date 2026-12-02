@@ -222,9 +222,13 @@ class ManagementProfile:
         return records
 
     def to_dataframe(self) -> pd.DataFrame:
-        """Converts profile into a structured pandas DataFrame."""
+        """Converts profile into a PyArrow-safe structured pandas DataFrame."""
         recs = self.to_records_list()
-        return pd.DataFrame([asdict(r) for r in recs])
+        df = pd.DataFrame([asdict(r) for r in recs])
+        if "value" in df.columns:
+            # Mixed numeric and categorical values crash PyArrow string serialization in st.dataframe
+            df["value"] = df["value"].astype(str)
+        return df
 
 
 # ============================================================================
@@ -652,12 +656,14 @@ def evaluate_management_biological_interaction(profile: ManagementProfile, quali
     attribution_confidence = "HIGH"
     confounder_risk = "LOW"
     
+    bio_label = profile.bio_product if ("syngenta" in profile.bio_product.lower() or "kribhco" in profile.bio_product.lower() or "®" in profile.bio_product) else f"Syngenta {profile.bio_product}"
+
     if water_good and nut_good and bio_good:
         attribution_confidence = "HIGH (Pure Biological Attribution)"
         confounder_risk = "MINIMAL"
         primary_statement = "Biological response observed under adequate irrigation and near-recommended nutrition. High confidence in pure biological attribution."
         statements.append("✅ Controllable background variables (water, NPK, crop protection) are operating near agronomic optimum.")
-        statements.append(f"🧬 Syngenta {profile.bio_product} dosage ({profile.bio_dosage_l_acre:.1f} L/acre) applied precisely within the recommended {profile.bio_crop_stage} window.")
+        statements.append(f"🧬 {bio_label} dosage ({profile.bio_dosage_l_acre:.1f} L/acre) applied precisely within the recommended {profile.bio_crop_stage} window.")
         statements.append("📊 Observed yield lift represents true treatment effect (tau) with minimal confounding bias.")
     elif not water_good:
         attribution_confidence = "MODERATE (Water-Confounded)"
@@ -772,23 +778,24 @@ def get_management_improvement_advisory(profile: ManagementProfile) -> List[Dict
 
     # 4. Biological Application Timing Gap
     rec_stage = b_bench["recommended_bio_stage"]
+    bio_label = profile.bio_product if ("syngenta" in profile.bio_product.lower() or "kribhco" in profile.bio_product.lower() or "®" in profile.bio_product) else f"Syngenta {profile.bio_product}"
     if not any(w.lower() in profile.bio_crop_stage.lower() for w in rec_stage.lower().split()):
         gaps.append({
             "category": "🧬 Biological Application Window",
             "current_practice": f"Applied at '{profile.bio_crop_stage}'",
-            "recommended_practice": f"Apply Syngenta {profile.bio_product} at '{rec_stage}' (Official Label Window)",
-            "model_derived_effect": "Aligning application with peak stress initiation boosts attributed yield delta by +1.2 to +2.4 q/acre",
-            "farmer_action": f"Schedule foliar application of {profile.bio_product} ({b_bench['recommended_bio_dose_l_acre']:.1f} L/acre) at {rec_stage}.",
+            "recommended_practice": f"Apply {bio_label} at '{rec_stage}' (Official Label Window)",
+            "model_derived_effect": "Aligning application timing with reproductive/heat-stress initiation improves expected biological response consistency",
+            "farmer_action": f"Schedule foliar application of {bio_label} ({b_bench['recommended_bio_dose_l_acre']:.1f} L/acre) at {rec_stage}.",
             "priority": "HIGH"
         })
 
     if not gaps:
         gaps.append({
             "category": "🏆 Management Adherence",
-            "current_practice": "Current management practices are well-aligned with ICAR/TNAU agronomic benchmarks",
+            "current_practice": "Current management practices are aligned with ICAR/TNAU agronomic benchmarks",
             "recommended_practice": "Maintain current precision management protocol",
-            "model_derived_effect": "Maximizes biological yield synergy and delivers optimal ROI (+₹9,000 to ₹18,000/acre net advantage)",
-            "farmer_action": "Continue regular field scouting and maintain 15-minute background telemetry synchronization.",
+            "model_derived_effect": "Minimizes water/NPK confounding so causal CATE reflects biological impact; review Impact & ROI tab for crop-specific ₹/acre net return",
+            "farmer_action": "Continue regular field scouting and review the Causal ROI scenario matrix before spraying.",
             "priority": "MAINTENANCE"
         })
 
@@ -1314,7 +1321,7 @@ def render_management_tab_ui(
             <b>PS-07 Causal Inference Architecture:</b><br>
             Management variables serve as essential covariates and potential confounders in the causal DAG:
             <code>Field Context + Soil + Weather/MCII + Management + Biological Treatment → Yield (tau) → ROI</code>.
-            Supported features feed directly into the 36-feature XGBoost/SHAP model, while extended operational attributes are preserved as structured records.
+            Supported features feed directly into the 36-feature Random Forest / SHAP model, while extended operational attributes are preserved as structured records.
         </div>
         """, unsafe_allow_html=True)
         

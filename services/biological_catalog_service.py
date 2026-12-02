@@ -9,7 +9,9 @@ agronomic rates, target stresses/crops, and organizational provenance (Syngenta 
 """
 
 import os
+import io
 import base64
+import functools
 from dataclasses import dataclass, field, asdict
 from typing import Dict, Any, List, Optional, Tuple
 
@@ -74,12 +76,12 @@ _CANONICAL_PRODUCTS: List[BiologicalProduct] = [
         formulation="Liquid Soluble Concentrate (SL)",
         active_components="Proline, Betaines, Plant Amino Acids (28%), Organic Nitrogen (3%), Potassium (K2O 8%), Carbon (9%)",
         mode_of_action="GeaPower technology: Supplies ready-made amino acids and osmolytes that accelerate vegetative recovery from abiotic stress (heat, cold, frost, drought) and stimulate protein synthesis.",
-        target_crops=["Potato", "Tomato", "Soybean", "Wheat", "Maize", "Cotton", "Onion", "Grapes", "Vegetables", "Rice (Paddy)"],
+        target_crops=["Soybean", "Tomato", "Wheat", "Maize", "Cotton", "Onion", "Potato", "Grapes", "Vegetables", "Rice (Paddy)"],
         target_stress=["Extreme Heat Stress (>35°C)", "Drought / Moisture Deficit", "Cold / Frost Shocks", "Vegetative Stunting", "Hail Damage"],
         target_disease=["Abiotic Foliar Damage Buffer"],
         target_pest=["Not stated"],
         application_method="Foliar Spray",
-        application_stage="Tuber initiation & bulking (Potato); Vegetative flushes / Pre-flowering; Immediately post-stress event",
+        application_stage="Vegetative flushes / Pre-flowering; Post-stress recovery; Tuber bulking (Potato)",
         application_rate="0.5 - 1.0 L/acre (1.25 - 2.5 L/ha)",
         application_rate_num=0.75,
         application_rate_unit="L/acre",
@@ -873,3 +875,31 @@ def get_base64_image(image_path: str) -> str:
     except Exception:
         pass
     return ""
+
+
+@functools.lru_cache(maxsize=64)
+def get_packshot_thumbnail_data_uri(image_path: str, max_px: int = 240) -> str:
+    """Returns a compact downscaled thumbnail Data URI to avoid WebSocket payload bloat."""
+    if not image_path or not os.path.exists(image_path):
+        return ""
+    try:
+        from PIL import Image
+
+        with Image.open(image_path) as img:
+            img.thumbnail((max_px, max_px), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            has_alpha = img.mode in ("RGBA", "LA") or (img.mode == "P" and "transparency" in img.info)
+            if has_alpha:
+                if img.mode != "RGBA":
+                    img = img.convert("RGBA")
+                img.save(buf, format="PNG", optimize=True)
+                mime = "image/png"
+            else:
+                if img.mode != "RGB":
+                    img = img.convert("RGB")
+                img.save(buf, format="JPEG", quality=84, optimize=True)
+                mime = "image/jpeg"
+            encoded = base64.b64encode(buf.getvalue()).decode("utf-8")
+            return f"data:{mime};base64,{encoded}"
+    except Exception:
+        return get_base64_image(image_path)

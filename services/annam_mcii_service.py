@@ -175,14 +175,15 @@ def normalize_device_observation(d: Dict[str, Any], default_freshness: str = "LI
     """
     Normalizes a single raw device dictionary into the standardized MCII Data Model.
     """
-    # Station Identity
-    raw_id = d.get("DeviceId") or d.get("ANNAM_ID") or d.get("deviceid#topic") or "unknown"
-    station_id = str(raw_id)
+    # Station Identity: use globally unique compound key `deviceid#topic` (DeviceId alone resets across networks)
+    device_num = str(d.get("DeviceId") or d.get("ANNAM_ID") or d.get("deviceid#topic") or "unknown").strip()
+    raw_id = d.get("deviceid#topic") or d.get("ANNAM_ID") or d.get("DeviceId") or "unknown"
+    station_id = str(raw_id).strip()
     
     city = d.get("City") or "Unknown Tehsil"
     district = d.get("District") or "Unknown District"
     state = d.get("State") or "Unknown State"
-    station_name = f"{city} AWS #{station_id}"
+    station_name = f"{city} AWS #{device_num}"
     
     # GPS Coordinates & Geo Status
     lat = _parse_float(d.get("Latitude"))
@@ -250,6 +251,7 @@ def normalize_device_observation(d: Dict[str, Any], default_freshness: str = "LI
 
     return {
         "station_id": station_id,
+        "device_number": device_num,
         "station_name": station_name,
         "city": city,
         "district": district,
@@ -322,33 +324,38 @@ def get_mcii_stations(state_filter: Optional[str] = None, status_filter: Optiona
 
 def get_station_metadata(station_id: str) -> Optional[Dict[str, Any]]:
     """Returns static metadata and hardware identifiers for a specific station."""
+    target = str(station_id).strip()
     stations = get_mcii_stations()
-    for s in stations:
-        if s["station_id"] == str(station_id):
-            return {
-                "station_id": s["station_id"],
-                "station_name": s["station_name"],
-                "city": s["city"],
-                "district": s["district"],
-                "state": s["state"],
-                "latitude": s["latitude"],
-                "longitude": s["longitude"],
-                "location_pending": s["location_pending"],
-                "firmware": s["firmware"],
-                "topic": s["topic"],
-                "data_source": s["data_source"],
-                "source_type": s["source_type"]
-            }
+    matched = next((s for s in stations if s["station_id"] == target), None)
+    if matched is None:
+        matched = next((s for s in stations if str(s.get("device_number", "")) == target), None)
+    if matched is not None:
+        return {
+            "station_id": matched["station_id"],
+            "device_number": matched.get("device_number", matched["station_id"]),
+            "station_name": matched["station_name"],
+            "city": matched["city"],
+            "district": matched["district"],
+            "state": matched["state"],
+            "latitude": matched["latitude"],
+            "longitude": matched["longitude"],
+            "location_pending": matched["location_pending"],
+            "firmware": matched["firmware"],
+            "topic": matched["topic"],
+            "data_source": matched["data_source"],
+            "source_type": matched["source_type"]
+        }
     return None
 
 
 def get_latest_observation(station_id: str) -> Optional[Dict[str, Any]]:
     """Returns the latest normalized observation for a specific station."""
+    target = str(station_id).strip()
     stations = get_mcii_stations()
-    for s in stations:
-        if s["station_id"] == str(station_id):
-            return s
-    return None
+    matched = next((s for s in stations if s["station_id"] == target), None)
+    if matched is None:
+        matched = next((s for s in stations if str(s.get("device_number", "")) == target), None)
+    return matched
 
 
 def get_station_history(station_id: str, hours: int = 24) -> List[Dict[str, Any]]:
@@ -406,6 +413,7 @@ def get_station_map_data() -> List[Dict[str, Any]]:
             continue
         map_points.append({
             "id": s["station_id"],
+            "dev_num": s.get("device_number", s["station_id"]),
             "name": s["station_name"],
             "city": s["city"],
             "state": s["state"],

@@ -90,11 +90,11 @@ def build_context_block(ctx: dict) -> str:
         lines.append(f"• Soil Nitrogen (N)  : {n_val:.0f} kg/ha [{n_st}]")
     if ctx.get("phosphorus"):
         p_val = ctx['phosphorus']
-        p_st = "DEFICIENT ⚠️ (<23 kg/ha)" if p_val < 23 else ("OPTIMAL ✅ (23-56)" if p_val <= 56 else "HIGH")
-        lines.append(f"• Soil Phosphorus (P): {p_val:.0f} kg/ha [{p_st}]")
+        p_st = "DEFICIENT ⚠️ (<10 kg/ha Olsen P)" if p_val < 10 else ("MEDIUM ✅ (10-25 Olsen P)" if p_val <= 25 else "HIGH")
+        lines.append(f"• Soil Phosphorus (Olsen P): {p_val:.1f} kg/ha [{p_st}]")
     if ctx.get("potassium"):
         k_val = ctx['potassium']
-        k_st = "DEFICIENT ⚠️ (<145 kg/ha)" if k_val < 145 else ("OPTIMAL ✅ (145-336)" if k_val <= 336 else "HIGH")
+        k_st = "DEFICIENT ⚠️ (<110 kg/ha K)" if k_val < 110 else ("MEDIUM ✅ (110-280 K)" if k_val <= 280 else "HIGH")
         lines.append(f"• Soil Potassium (K) : {k_val:.0f} kg/ha [{k_st}]")
     if ctx.get("ph"):          lines.append(f"• Soil Reaction (pH) : {ctx['ph']:.1f}")
     if ctx.get("soc"):         lines.append(f"• Organic Carbon (SOC): {ctx['soc']:.2f}% ({'Low <0.5%' if ctx['soc'] < 0.5 else 'Adequate'})")
@@ -177,17 +177,29 @@ def generate_domain_expert_fallback(user_query: str, language: str, context_info
 5. **ఆశించిన లాభం:** ఎకరానికి ₹{profit:,.0f} నికర లాభం సాధ్యమవుతుంది!
 """
     else:
+        dose_text = "label rate (see Biologicals dossier)"
+        try:
+            from services.biological_catalog_service import get_all_products
+            prod_l = str(product).lower()
+            for bp in get_all_products():
+                if bp.product_name.lower() in prod_l or prod_l in bp.product_name.lower():
+                    if getattr(bp, "dosage_rate", ""):
+                        dose_text = bp.dosage_rate
+                    break
+        except Exception:
+            pass
+
         english_briefing = f"""
 **AgriAttribute Field Intelligence Briefing ({crop}):**
 
-**Core Verdict:** Your live farm telemetry indicates {f'soil nitrogen deficiency ({n_val:.0f} kg/ha vs 280 kg/ha DAC&FW benchmark)' if n_val < 280 else 'stable soil nutrients'} and {heat_stress} days of heat stress.
+**Core Verdict:** Your live farm telemetry indicates {f'soil nitrogen deficiency ({n_val:.0f} kg/ha vs 280 kg/ha DAC&FW benchmark)' if n_val < 280 else 'balanced soil nitrogen'} and {heat_stress} days of heat stress.
 
-1. **Application Protocol:** Spray {product} at 2.0 L/acre (or 2 mL/L water) strictly between 8:00 AM – 10:30 AM or after 4:30 PM. Use 400-500 L/ha water with hollow-cone nozzles.
-2. **Heat Stress Defense:** Thermal stress (>35°C) triggers ethylene release causing flower/boll abortion. Biostimulants maintain cell turgor and restore stomatal conductance.
-3. **Soil Nutrient Synergy:** With soil N at {n_val:.0f} kg/ha, biostimulants improve root nutrient scavenging by up to 30%, enabling a 15% reduction in synthetic urea.
-4. **Agmarknet 2.0 Market Opportunity:** Today's APMC modal spot rate is Rs {mandi:,.0f}/q. Grade-A bolder grain quality fetches an additional quality auction premium.
+1. **Application Protocol:** Apply {product} at {dose_text} strictly between 8:00 AM – 10:30 AM or after 4:30 PM when wind speed is safe. Avoid midday sprays above 32°C.
+2. **Heat Stress Defense:** Thermal stress (>35°C) triggers ethylene release causing flower/pod abortion. Biostimulants help maintain cellular turgor and stomatal conductance under abiotic stress.
+3. **Soil Nutrient Synergy:** With soil N at {n_val:.0f} kg/ha, pair biological foliar support with recommended balanced nutrition anchored to your Soil Health Card limits.
+4. **Agmarknet 2.0 Market Opportunity:** Reference APMC modal spot rate is ₹{mandi:,.0f}/q. Preserving grain filling and boldness protects market grade realization.
 
-**Economic Bottom Line:** Total estimated net profit lift is Rs {profit:,.0f}/acre.
+**Economic Bottom Line:** Modeled net financial benefit is ₹{profit:,.0f}/acre (counterfactual causal estimate; inspect 95% confidence interval under Decision & ROI).
 """
         # If farmer selected an Indic language (Gujarati, Tamil, Kannada, Bengali, etc.), translate dynamically via IndicTrans2
         if lang_lower and lang_lower not in ["english", "en"]:
@@ -525,31 +537,51 @@ def render_gemini_chat_interface(
         "roi_pct": safe_float(roi_pct, 0.0)
     }
 
-    # Preset Quick Prompts
+    # Preset Quick Prompts (use on_click callbacks so st.text_input state syncs and auto-submits reliably)
     st.markdown("##### 💡 Quick Farmer Questions")
     q_cols = st.columns(3)
     p1 = f"What is the best spray time for {crop} under current weather?"
     p2 = f"How does {bio_product} buffer my field against {heat_stress} heat stress days?"
     p3 = f"Explain my net profit lift of ₹{net_profit:,.0f}/acre and ROI calculation."
 
-    if "gemini_user_query" not in st.session_state:
-        st.session_state.gemini_user_query = ""
+    if "ai_chat_text_input" not in st.session_state:
+        st.session_state["ai_chat_text_input"] = ""
+    if "gemini_auto_ask" not in st.session_state:
+        st.session_state["gemini_auto_ask"] = False
+
+    def _trigger_quick_prompt(prompt_text: str):
+        st.session_state["ai_chat_text_input"] = prompt_text
+        st.session_state["gemini_auto_ask"] = True
 
     with q_cols[0]:
-        if st.button("🌡️ Spray Timing & Safety Window", use_container_width=True, key="qp1"):
-            st.session_state.gemini_user_query = p1
+        st.button(
+            "🌡️ Spray Timing & Safety Window",
+            use_container_width=True,
+            key="qp1",
+            on_click=_trigger_quick_prompt,
+            args=(p1,),
+        )
     with q_cols[1]:
-        if st.button("🧬 Biostimulant Stress Priming", use_container_width=True, key="qp2"):
-            st.session_state.gemini_user_query = p2
+        st.button(
+            "🧬 Biostimulant Stress Priming",
+            use_container_width=True,
+            key="qp2",
+            on_click=_trigger_quick_prompt,
+            args=(p2,),
+        )
     with q_cols[2]:
-        if st.button("💰 Net Profit & ROI Breakdown", use_container_width=True, key="qp3"):
-            st.session_state.gemini_user_query = p3
+        st.button(
+            "💰 Net Profit & ROI Breakdown",
+            use_container_width=True,
+            key="qp3",
+            on_click=_trigger_quick_prompt,
+            args=(p3,),
+        )
 
     col_in1, col_in2 = st.columns([2, 1])
     with col_in1:
         user_text = st.text_input(
             "Ask your Agronomist Question (Supports English, Hindi, Marathi, Punjabi, Telugu, etc.):",
-            value=st.session_state.gemini_user_query,
             key="ai_chat_text_input",
             placeholder="e.g. My leaves have yellow spots. When should I apply biostimulant?"
         )
@@ -568,7 +600,11 @@ def render_gemini_chat_interface(
         except Exception:
             img_bytes = None
 
-    if st.button("🚀 Ask Gemini Agronomist", type="primary", use_container_width=True, key="btn_ask_gemini"):
+    manual_clicked = st.button("🚀 Ask Gemini Agronomist", type="primary", use_container_width=True, key="btn_ask_gemini")
+    auto_triggered = bool(st.session_state.pop("gemini_auto_ask", False))
+
+    if manual_clicked or auto_triggered:
+        import re as _re_mod
         query = user_text.strip() if user_text else "Provide an executive agronomy advisory for my field."
         with st.spinner("Gemini 2.5 Flash analyzing farm telemetry and formulating response..."):
             res = ask_gemini_multimodal(
@@ -582,6 +618,8 @@ def render_gemini_chat_interface(
         status_src = res.get("source", "Google Gemini 2.5 Flash")
 
         safe_resp_html = html_mod.escape(resp_text)
+        # Render **bold** emphasis safely after HTML escaping to prevent XSS while removing literal asterisks
+        safe_resp_html = _re_mod.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", safe_resp_html)
         safe_src_html = html_mod.escape(status_src)
 
         st.markdown(f"""

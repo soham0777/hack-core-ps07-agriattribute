@@ -59,7 +59,7 @@ def generate_interactive_weather_map_html(
     labels = {
         "en": {
             "clouds": "☁️ Clouds", "radar": "🌧️ Rain Radar", "wind": "💨 Wind Stream", "satellite": "🛰️ Satellite",
-            "search_ph": "🔍 Search Village / Taluka (e.g. Pune, Akola, Baramati, Ludhiana)...",
+            "search_ph": "Search village/taluka (e.g. Pune, Akola)...",
             "search_btn": "Search", "gps_btn": "🎯 Live Location",
             "banner_sub": "🌀 IMD Cyclone Alert: NORMAL (Safe for Application)",
             "live_field": "LIVE FIELD", "cloud_lbl": "Cloud Cover:", "wind_lbl": "Wind Speed:", "rh_lbl": "Humidity:",
@@ -167,6 +167,8 @@ def generate_interactive_weather_map_html(
             height: 100%;
             width: 100%;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
             user-select: none;
         }}
@@ -183,12 +185,15 @@ def generate_interactive_weather_map_html(
             flex-wrap: wrap;
             gap: 8px;
             box-sizing: border-box;
-            height: 44px;
+            min-height: 44px;
+            height: auto;
+            flex-shrink: 0;
             position: relative;
             z-index: 1002;
         }}
         #map {{
-            height: calc(100% - 44px);
+            flex: 1 1 auto;
+            min-height: 360px;
             width: 100%;
             border-radius: 0 0 14px 14px;
             position: relative;
@@ -219,34 +224,36 @@ def generate_interactive_weather_map_html(
         /* On-Map Quick Layer Switcher Toolbar (Top-Right) */
         .layer-toolbar {{
             position: absolute;
-            top: 12px;
-            right: 12px;
+            top: 10px;
+            right: 10px;
             z-index: 1001;
-            background: rgba(255, 255, 255, 0.98);
+            background: rgba(255, 255, 255, 0.96);
             backdrop-filter: blur(8px);
-            padding: 6px 10px;
-            border-radius: 14px;
-            border: 1.5px solid rgba(15, 23, 42, 0.15);
-            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+            padding: 5px 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(15, 23, 42, 0.14);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.22);
             display: flex;
-            gap: 6px;
+            gap: 5px;
             flex-wrap: wrap;
+            max-width: calc(100% - 64px);
             pointer-events: auto;
         }}
         .layer-pill {{
             background: #f1f5f9;
             color: #1e293b;
-            border: 1.5px solid #cbd5e1;
-            padding: 6px 13px;
-            border-radius: 20px;
-            font-size: 0.78rem;
+            border: 1px solid #cbd5e1;
+            padding: 5px 10px;
+            border-radius: 16px;
+            font-size: 0.73rem;
             font-weight: 800;
             cursor: pointer;
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            white-space: nowrap;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.06);
         }}
         .layer-pill:hover {{
             background: #e2e8f0;
@@ -329,6 +336,39 @@ def generate_interactive_weather_map_html(
         }}
         .gps-btn:active {{
             transform: translateY(1px);
+        }}
+        @media (max-width: 780px) {{
+            .map-banner {{
+                height: auto;
+                padding: 6px 10px;
+                font-size: 0.76rem;
+            }}
+            .weather-hud {{
+                top: auto;
+                bottom: 74px;
+                left: 8px;
+                max-width: 225px;
+                padding: 8px 10px;
+                font-size: 0.74rem;
+            }}
+            .layer-toolbar {{
+                top: 8px;
+                right: 8px;
+                gap: 4px;
+                padding: 4px;
+                flex-wrap: wrap;
+                max-width: 78%;
+            }}
+            .layer-btn {{
+                padding: 4px 8px;
+                font-size: 0.70rem;
+            }}
+            .layer-legend {{
+                bottom: 74px;
+                right: 8px;
+                font-size: 0.66rem;
+                padding: 6px 8px;
+            }}
         }}
     </style>
 </head>
@@ -560,7 +600,10 @@ def generate_interactive_weather_map_html(
         }});
 
         var marker = L.marker([{lat}, {lon}], {{ icon: farmIcon, draggable: true }}).addTo(map);
-        marker.bindPopup("<b>📍 Active Field: {active_crop}</b><br>{region_name}<br><small>GPS: {lat:.4f}°N, {lon:.4f}°E</small><br><b>Wind:</b> {wind_kmh} km/h | <b>Cloud:</b> {clouds}%<br><span style='color:{wind_color}; font-weight:bold;'>{wind_badge}</span>").openPopup();
+        marker.bindPopup(
+            "<div style='min-width:205px; line-height:1.45;'><b>📍 Active Field: {active_crop}</b><br>{region_name}<br><small>GPS: {lat:.4f}°N, {lon:.4f}°E</small><br><b>Wind:</b> {wind_kmh} km/h | <b>Cloud:</b> {clouds}%<br><span style='color:{wind_color}; font-weight:bold;'>{wind_badge}</span></div>",
+            {{ maxWidth: 270, minWidth: 215, autoPanPadding: [24, 24] }}
+        ).openPopup();
 
         // DYNAMIC FIELD WEATHER UPDATER FUNCTION (Keyless Open-Meteo HTTPS API)
         function updateFieldWeather(targetLat, targetLon, placeName) {{

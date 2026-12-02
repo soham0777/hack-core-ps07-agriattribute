@@ -383,63 +383,63 @@ def evaluate_soil_status(parameter: str, value: float, reference: Optional[Dict[
     
     if "nitrogen" in p_name.lower() or p_name.endswith("(N)"):
         if val < 280.0:
-            status = "Deficient (Low)"
+            status = "Deficient"
             gap_val = 280.0 - val
             gap_str = f"Deficient by {gap_val:.0f} kg/ha N"
             action = "Apply recommended split N doses per Soil Health Card guidelines and pair with foliar biostimulant during critical abiotic stress windows."
         elif val <= 560.0:
-            status = "Medium (Adequate)"
+            status = "Medium"
             gap_val = 0.0
             gap_str = "Sufficient N reserve"
             action = "Apply balanced split N doses according to crop target and leaf color chart; avoid uncalibrated fertilizer reductions."
         else:
-            status = "High (Rich)"
+            status = "High"
             gap_val = 0.0
             gap_str = "Abundant N reserve"
             action = "Avoid excess basal nitrogen application to prevent lodging and pest pressure."
             
     elif "phosphorus" in p_name.lower() or p_name.endswith("(P)"):
         if val < 10.0:
-            status = "Deficient (Low)"
+            status = "Deficient"
             gap_val = 10.0 - val
             gap_str = f"Deficient by {gap_val:.1f} kg/ha Olsen P"
             action = "Apply 50–60 kg/ha P₂O₅ (Single Super Phosphate / DAP basal) at sowing."
         elif val <= 25.0:
-            status = "Medium (Adequate)"
+            status = "Medium"
             gap_str = "Sufficient Olsen P reserve (10–25 kg/ha P)"
             action = "Apply maintenance 40–50 kg/ha P₂O₅ basal at sowing per SHC dose."
         else:
-            status = "High (Rich)"
+            status = "High"
             gap_str = "Abundant Olsen P reserve (>25 kg/ha P)"
             action = "Maintain conservative maintenance P application (20 kg/ha P₂O₅)."
             
     elif "potassium" in p_name.lower() or p_name.endswith("(K)"):
         if val < 110.0:
-            status = "Deficient (Low)"
+            status = "Deficient"
             gap_val = 110.0 - val
             gap_str = f"Deficient by {gap_val:.0f} kg/ha K"
             action = "Apply 50–60 kg/ha K₂O (Muriate of Potash MOP) split between basal and flowering."
         elif val <= 280.0:
-            status = "Medium (Adequate)"
+            status = "Medium"
             gap_str = "Sufficient K reserve (110–280 kg/ha K)"
             action = "Apply 30–40 kg/ha K₂O MOP basal."
         else:
-            status = "High (Rich)"
+            status = "High"
             gap_str = "Abundant K reserve (>280 kg/ha K)"
             action = "K levels optimal for osmotic defense and stalk strength."
             
     elif "organic carbon" in p_name.lower() or "(oc)" in p_name.lower():
         if val < 0.50:
-            status = "Deficient (Low OC)"
+            status = "Deficient OC"
             gap_val = 0.50 - val
             gap_str = f"Deficient by {gap_val:.2f}% OC"
             action = "Incorporate 5 tonnes/ha FYM / compost and apply Syngenta Biostimulants to activate soil microflora."
         elif val <= 0.75:
-            status = "Medium (Moderate OC)"
+            status = "Medium OC"
             gap_str = "Moderate organic carbon reserve"
             action = "Maintain organic residue recycling and green manuring."
         else:
-            status = "High (Optimal OC)"
+            status = "High OC"
             gap_str = "High organic carbon"
             action = "Excellent soil organic carbon status for root absorption."
             
@@ -448,24 +448,24 @@ def evaluate_soil_status(parameter: str, value: float, reference: Optional[Dict[
             status = "Acidic Soil"
             gap_str = f"pH below optimal neutral 6.5 ({val:.1f})"
             action = "Apply agricultural lime @ 500 kg/ha prior to sowing to correct acidity."
-        elif val <= 7.5:
-            status = "Optimal Neutral"
-            gap_str = "Optimal pH reaction"
+        elif val <= 7.8:
+            status = "Optimal / Neutral"
+            gap_str = "Optimal DAC&FW pH reaction (6.5–7.8)"
             action = "Nutrient availability in rhizosphere is maximum."
         else:
             status = "Alkaline Soil"
-            gap_str = f"pH above optimal neutral 7.5 ({val:.1f})"
+            gap_str = f"pH above optimal range 7.8 ({val:.1f})"
             action = "Apply Gypsum @ 500 kg/ha or elemental Sulphur to reduce alkalinity."
             
     elif "zinc" in p_name.lower() or "(zn)" in p_name.lower():
         crit = ref.get("critical_limit", 0.6)
         if val < crit:
-            status = "Deficient (< Critical Limit)"
+            status = "Deficient"
             gap_val = crit - val
             gap_str = f"Deficient by {gap_val:.2f} mg/kg Zn"
             action = "Apply Zinc Sulphate (ZnSO₄) @ 25 kg/ha soil application or 0.5% foliar spray."
         else:
-            status = "Sufficient (Above Critical Limit)"
+            status = "Sufficient"
             gap_str = "Sufficient Zn status"
             action = "Maintain micro-nutrient balance."
             

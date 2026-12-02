@@ -467,9 +467,9 @@ def calculate_lifetime_farm_analytics(history: list) -> dict:
     pos_rate = (sum(1 for l in lifts if l > 0) / total_seasons) * 100.0
     mean_lift_share = (sum(l / y for l, y in zip(lifts, yields)) / total_seasons) * 100.0
     calib_str = (
-        f"+{mean_lift_share:.1f}% Mean Yield Lift ({pos_rate:.0f}% Positive Seasons)"
+        f"+{mean_lift_share:.1f}% Lift ({pos_rate:.0f}% Pos)"
         if user_seasons > 0
-        else f"Demo Average +{mean_lift_share:.1f}% (Awaiting User Harvest Logs)"
+        else f"Demo +{mean_lift_share:.1f}% Avg"
     )
     rating_str = (
         f"Verified ({user_seasons} Logged)"
