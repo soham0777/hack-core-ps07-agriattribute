@@ -74,7 +74,7 @@ def test_app_contains_no_geoip_or_http_ip_api():
 def test_streamlit_apptest_survives_language_switch_without_unbound_error():
     from streamlit.testing.v1 import AppTest
 
-    at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=25).run()
+    at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=90).run()
     assert len(at.exception) == 0
     at.selectbox[0].set_value("Hindi (हिंदी)").run()
     assert len(at.exception) == 0

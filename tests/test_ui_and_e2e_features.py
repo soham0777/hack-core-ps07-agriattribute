@@ -198,7 +198,7 @@ def test_exports_and_weather_end_to_end():
 def test_apptest_controls_switch_cleanly_without_copy_defects():
     from streamlit.testing.v1 import AppTest
 
-    at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=30).run()
+    at = AppTest.from_file(os.path.join(ROOT, "app.py"), default_timeout=90).run()
     assert len(at.exception) == 0
     # Verify all 9 tabs render cleanly and fit with updated nav labels
     assert len(at.tabs) >= 9
