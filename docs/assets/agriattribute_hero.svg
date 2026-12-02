@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" role="img" aria-label="AgriAttribute AI Hero Banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#022c22"/>
+      <stop offset="55%" stop-color="#064e3b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+    <pattern id="gridPat" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="rgba(167,243,208,0.06)" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="320" rx="18" fill="url(#bgGrad)"/>
+  <rect width="1200" height="320" rx="18" fill="url(#gridPat)"/>
+
+  <!-- Animated radar pulse rings on right -->
+  <g transform="translate(1030, 160)">
+    <circle cx="0" cy="0" r="115" fill="none" stroke="rgba(52,211,153,0.16)" stroke-width="1.5"/>
+    <circle cx="0" cy="0" r="80" fill="none" stroke="rgba(56,189,248,0.22)" stroke-width="1.5" stroke-dasharray="6 5">
+      <animateTransform attributeName="transform" type="rotate" from="0" to="360" dur="26s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="0" cy="0" r="46" fill="rgba(16,185,129,0.15)" stroke="#34d399" stroke-width="2">
+      <animate attributeName="r" values="42;52;42" dur="3.5s" repeatCount="indefinite"/>
+      <animate attributeName="stroke-opacity" values="0.9;0.35;0.9" dur="3.5s" repeatCount="indefinite"/>
+    </circle>
+    <circle cx="0" cy="0" r="10" fill="#34d399"/>
+    <text x="0" y="5" text-anchor="middle" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="800" fill="#022c22">AI</text>
+  </g>
+
+  <!-- Subtle flowing connection line -->
+  <path d="M 60 225 Q 350 205, 650 225 T 960 160" fill="none" stroke="url(#accentGrad)" stroke-width="2" stroke-opacity="0.45" stroke-dasharray="8 6">
+    <animate attributeName="stroke-dashoffset" from="100" to="0" dur="4s" repeatCount="indefinite"/>
+  </path>
+
+  <!-- Top collaboration pill -->
+  <rect x="56" y="42" width="380" height="30" rx="15" fill="rgba(16,185,129,0.18)" stroke="rgba(52,211,153,0.45)"/>
+  <circle cx="76" cy="57" r="5" fill="#34d399">
+    <animate attributeName="opacity" values="1;0.25;1" dur="1.8s" repeatCount="indefinite"/>
+  </circle>
+  <text x="90" y="61" font-family="Inter,Segoe UI,sans-serif" font-size="12.5" font-weight="700" fill="#a7f3d0">SYNGENTA BIOLOGICALS × ANNAM.AI (IIT ROPAR) · PS-07</text>
+
+  <!-- Title & Tagline -->
+  <text x="56" y="122" font-family="Inter,Segoe UI,sans-serif" font-size="46" font-weight="900" fill="#ffffff" letter-spacing="-1">AgriAttribute AI</text>
+  <text x="56" y="156" font-family="Inter,Segoe UI,sans-serif" font-size="18.5" font-weight="600" fill="#cbd5e1">“Before you act, know why. After you act, know whether it worked.”</text>
+  <text x="56" y="184" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="500" fill="#94a3b8">Counterfactual Yield Attribution · Doubly Robust AIPW · Soil Health Card · Open-Meteo &amp; MCII Telemetry</text>
+
+  <!-- Bottom Highlight Metric Pills -->
+  <g transform="translate(56, 236)">
+    <rect width="205" height="46" rx="10" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)"/>
+    <text x="16" y="20" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="700" fill="#6ee7b7">CAUSAL ENGINE</text>
+    <text x="16" y="37" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="800" fill="#ffffff">AIPW + Log T-Learner</text>
+  </g>
+  <g transform="translate(275, 236)">
+    <rect width="215" height="46" rx="10" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)"/>
+    <text x="16" y="20" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="700" fill="#7dd3fc">VALIDATION STANDARD</text>
+    <text x="16" y="37" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="800" fill="#ffffff">Within-Crop + LORO CV</text>
+  </g>
+  <g transform="translate(504, 236)">
+    <rect width="205" height="46" rx="10" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)"/>
+    <text x="16" y="20" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="700" fill="#fde68a">MULTILINGUAL UX</text>
+    <text x="16" y="37" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="800" fill="#ffffff">9 Indian Languages</text>
+  </g>
+  <g transform="translate(723, 236)">
+    <rect width="205" height="46" rx="10" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.18)"/>
+    <text x="16" y="20" font-family="Inter,Segoe UI,sans-serif" font-size="11" font-weight="700" fill="#a7f3d0">PROVENANCE FIRST</text>
+    <text x="16" y="37" font-family="Inter,Segoe UI,sans-serif" font-size="14" font-weight="800" fill="#ffffff">62 Automated Tests</text>
+  </g>
+</svg>

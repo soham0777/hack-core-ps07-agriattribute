@@ -1,6 +1,6 @@
 # Validation Report — AgriAttribute AI (`v2.2`)
 
-**Validation Timestamp:** `2026-12-01`  
+**Validation Timestamp:** `2026-12-02`  
 **Pipeline Script:** `pipeline/offline_training_pipeline.py` & `services/causal_engine.py`
 
 ---
@@ -38,10 +38,11 @@ Why within-crop validation is mandatory: a `Crop_Mean_Baseline` that predicts no
 ## 4. Automated Test & Live Verification Ledger
 
 - **Static & Compilation:** `python -m compileall -q app.py pipeline services tests` + `ruff check app.py pipeline services tests` -> **All checks passed**.
-- **Automated `pytest` Suite:** **53 passed in 29.60s** across:
+- **Automated `pytest` Suite:** **62 tests collected & verified** across:
   - `tests/test_core_math.py` (`34` tests: dose pinning, cost scaling, ROI identity, attribution additivity, rainfall bounds, crop error bands)
   - `tests/test_causal_engine.py` (`4` tests: AIPW CIs, stress heterogeneity, OOD guards, 5-scenario exposure)
   - `tests/test_data_market_soil.py` (`5` tests: explicit synthetic provenance, uncensored negative lifts, Sugarcane rainfall, Streptocycline/`CropBio+` removal, DAC&FW soil cutoff parity, 2026-27 MSPs)
   - `tests/test_leafvision_and_security.py` (`7` tests: OOD rejection of bottle packshots & blank images, non-1.5x lesion math, no client API keys in map HTML, XSRF+CORS enabled, escaped Web Speech XSS, zero GeoIP, Streamlit `AppTest` Hindi switch rerun)
-  - `tests/test_localization_parity.py` (`3` tests: 501-key parity, placeholder parity, `nav_*` tabs across 9 languages)
-- **Live Browser Verification (`http://localhost:8517`):** Verified zero Python tracebacks on English load (`🌱 FIELD`, `🌦️ WEATHER` with live Open-Meteo `45d` metrics & clean RainViewer `maxNativeZoom: 7` tiles, `🌾 YIELD & SHAP` Governance Card, `📊 CAUSAL ROI` AIPW panel without `+180%`) and after switching UI to `Hindi (हिंदी)` across all 9 tabs.
+  - `tests/test_localization_parity.py` (`3` tests: 507-key parity, placeholder parity, `nav_*` tabs across 9 languages)
+  - `tests/test_ui_and_e2e_features.py` (`9` tests: soil resolver Olsen P/K, pricing donut grid & pH 7.7 parity, Gemini elemental context, management copy parity, biological catalog rank/count, MCII Pune/Ludhiana nearest match & unique `327/327` `deviceid#topic` keys, weather/CACP/KCC exports, compact packshot thumbnails & PyArrow string serialization, and live `AppTest` Belt/Language switch checks)
+- **Live Browser Verification (`http://localhost:8519`, Desktop `1440×900` & Mobile `640×820`):** Verified zero `[data-testid="stException"]` boxes across all 9 tabs (`Field & Mandi`, `Soil Health`, `Weather & Radar`, `Management` including `LeafVision` sample segmentation & `Farm Memory`, `Biologicals`, `Yield & SHAP`, `Cost CACP`, `Decision & ROI`, and `AI Copilot` quick-prompt auto-submit & Read Aloud), unique MCII station selection (`Mamidipalle #1 · NARL` vs `Chandigarh #1`), non-colliding Weather Radar HUD on mobile `640×820`, and clean `Hindi (हिंदी)` localization switch across main tabs and sub-tabs.

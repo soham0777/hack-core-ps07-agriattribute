@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 310" width="100%" role="img" aria-label="AgriAttribute AI Official Data Sources and Provenance Matrix">
+  <rect width="1200" height="310" rx="16" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="28" y="36" font-family="Inter,Segoe UI,sans-serif" font-size="18" font-weight="900" fill="#064e3b">Verified Public Data Sources, Live APIs &amp; Transparent Provenance Tiers</text>
+  <text x="28" y="56" font-family="Inter,Segoe UI,sans-serif" font-size="12" font-weight="550" fill="#475569">Every registry, telemetry endpoint, product sheet, and synthetic simulation benchmark is classified explicitly with zero hidden credentials</text>
+
+  <!-- Row 1 (4 cards) -->
+  <g transform="translate(28, 76)">
+    <rect width="272" height="96" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+    <text x="14" y="24" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#064e3b">🌦️ Open-Meteo HTTPS API</text>
+    <text x="14" y="42" font-family="Inter,Segoe UI,sans-serif" font-size="10.8" fill="#166534">api.open-meteo.com (Keyless Live)</text>
+    <text x="14" y="60" font-family="Inter,Segoe UI,sans-serif" font-size="10.5" fill="#334155">Temp, RH, Wind, 5d Rain Prob, 45d GDD &amp; ET₀</text>
+    <rect x="14" y="70" width="96" height="18" rx="9" fill="#059669"/><text x="62" y="83" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">LIVE KEYLESS API</text>
+  </g>
+
+  <g transform="translate(318, 76)">
+    <rect width="272" height="96" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+    <text x="14" y="24" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#064e3b">🌧️ RainViewer + Esri Satellite</text>
+    <text x="14" y="42" font-family="Inter,Segoe UI,sans-serif" font-size="10.8" fill="#166534">api.rainviewer.com (maxNativeZoom 7)</text>
+    <text x="14" y="60" font-family="Inter,Segoe UI,sans-serif" font-size="10.5" fill="#334155">Doppler Radar &amp; IR Cloud Tiles (0 Client Keys)</text>
+    <rect x="14" y="70" width="96" height="18" rx="9" fill="#059669"/><text x="62" y="83" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">LIVE MAP TILES</text>
+  </g>
+
+  <g transform="translate(608, 76)">
+    <rect width="272" height="96" rx="10" fill="#f0fdf4" stroke="#86efac" stroke-width="1.2"/>
+    <text x="14" y="24" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#064e3b">📡 ANNAM.AI MCII (IIT Ropar)</text>
+    <text x="14" y="42" font-family="Inter,Segoe UI,sans-serif" font-size="10.8" fill="#166534">CloudFront AWS Network (327 Stations)</text>
+    <text x="14" y="60" font-family="Inter,Segoe UI,sans-serif" font-size="10.5" fill="#334155">Nearest Station Synced to Active Hub Lat/Lon</text>
+    <rect x="14" y="70" width="96" height="18" rx="9" fill="#059669"/><text x="62" y="83" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">LIVE / CACHED AWS</text>
+  </g>
+
+  <g transform="translate(898, 76)">
+    <rect width="272" height="96" rx="10" fill="#eff6ff" stroke="#93c5fd" stroke-width="1.2"/>
+    <text x="14" y="24" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#1e3a8a">🧪 DAC&amp;FW Soil Health Card</text>
+    <text x="14" y="42" font-family="Inter,Segoe UI,sans-serif" font-size="10.8" fill="#1d4ed8">soilhealth.dac.gov.in Benchmarks</text>
+    <text x="14" y="60" font-family="Inter,Segoe UI,sans-serif" font-size="10.5" fill="#334155">14 Params · Unified Olsen P &amp; NH4OAc K</text>
+    <rect x="14" y="70" width="122" height="18" rx="9" fill="#2563eb"/><text x="75" y="83" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">REGIONAL BASELINE</text>
+  </g>
+
+  <!-- Row 2 (4 cards) -->
+  <g transform="translate(28, 190)">
+    <rect width="272" height="96" rx="10" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.2"/>
+    <text x="14" y="24" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#92400e">🏛️ Agmarknet 2.0 + CACP MSP</text>
+    <text x="14" y="42" font-family="Inter,Segoe UI,sans-serif" font-size="10.8" fill="#b45309">agmarknet.gov.in · CCEA 2026-27 MSP</text>
+    <text x="14" y="60" font-family="Inter,Segoe UI,sans-serif" font-size="10.5" fill="#334155">24-Commodity Archive (04–06 Sep 2026) + FRP</text>
+    <rect x="14" y="70" width="114" height="18" rx="9" fill="#d97706"/><text x="71" y="83" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">SNAPSHOT + 2026 MSP</text>
+  </g>
+
+  <g transform="translate(318, 190)">
+    <rect width="272" height="96" rx="10" fill="#f5f3ff" stroke="#c4b5fd" stroke-width="1.2"/>
+    <text x="14" y="24" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#5b21b6">🧬 Biological Catalog &amp; TNAU</text>
+    <text x="14" y="42" font-family="Inter,Segoe UI,sans-serif" font-size="10.8" fill="#6d28d9">Syngenta · Agrigem · KRIBHCO · TNAU</text>
+    <text x="14" y="60" font-family="Inter,Segoe UI,sans-serif" font-size="10.5" fill="#334155">18 Products · CIBRC Safe (No Streptocycline)</text>
+    <rect x="14" y="70" width="128" height="18" rx="9" fill="#7c3aed"/><text x="78" y="83" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">CIBRC / FCO VERIFIED</text>
+  </g>
+
+  <g transform="translate(608, 190)">
+    <rect width="272" height="96" rx="10" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.2"/>
+    <text x="14" y="24" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#0f172a">🔬 Field Trials Simulation</text>
+    <text x="14" y="42" font-family="Inter,Segoe UI,sans-serif" font-size="10.8" fill="#334155">data/field_trials.csv (1,200 Paired Plots)</text>
+    <text x="14" y="60" font-family="Inter,Segoe UI,sans-serif" font-size="10.5" fill="#475569">Parametric 2021–25 Model · 178 &lt;= 0 Lifts</text>
+    <rect x="14" y="70" width="142" height="18" rx="9" fill="#475569"/><text x="85" y="83" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">SYNTHETIC BENCHMARK</text>
+  </g>
+
+  <g transform="translate(898, 190)">
+    <rect width="272" height="96" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2"/>
+    <text x="14" y="24" font-family="Inter,Segoe UI,sans-serif" font-size="13" font-weight="800" fill="#0f172a">🤖 Optional Cloud Keys (.env)</text>
+    <text x="14" y="42" font-family="Inter,Segoe UI,sans-serif" font-size="10.8" fill="#334155">Gemini 2.5 · Supabase · OpenWeather</text>
+    <text x="14" y="60" font-family="Inter,Segoe UI,sans-serif" font-size="10.5" fill="#475569">Clean Local / Keyless Fallbacks Active</text>
+    <rect x="14" y="70" width="128" height="18" rx="9" fill="#0f172a"/><text x="78" y="83" text-anchor="middle" font-family="Inter,sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">OPTIONAL CREDENTIALS</text>
+  </g>
+</svg>
