@@ -2,6 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software or research workbench in your work, please cite it using the metadata below."
 title: "AgriAttribute AI: Scale-Invariant Causal Biostimulant Attribution, Conformal Uncertainty, and OOD-Gated Foliar Screening Workbench"
 version: "2.2.0"
+doi: "10.5281/zenodo.24797884"
 date-released: "2026-12-04"
 repository-code: "https://github.com/soham0777/hack-core-ps07-agriattribute"
 url: "https://annam-iitrpr-hack-core-ps07-agriattribute-app-vtodss.streamlit.app/"
