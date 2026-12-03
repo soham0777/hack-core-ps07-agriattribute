@@ -9,11 +9,11 @@ tags:
   - plant pathology
 authors:
   - name: Soham Kadu
-    # orcid: 0000-0000-0000-0000 # Populate upon ORCID registration
+    orcid: 0009-0009-2791-8755
     corresponding: true
     affiliation: 1
   - name: Bhakti Kadam
-    # orcid: 0000-0000-0000-0000 # Populate upon ORCID registration
+    orcid: 0009-0009-7418-765X
     affiliation: 2
 affiliations:
  - name: Department of Artificial Intelligence & Machine Learning, School of Engineering & Technology, Sanjivani University, Kopargaon, Maharashtra, India

@@ -10,10 +10,12 @@ authors:
   - family-names: "Kadu"
     given-names: "Soham"
     email: "kadusoham64@gmail.com"
+    orcid: "https://orcid.org/0009-0009-2791-8755"
     affiliation: "Department of Artificial Intelligence & Machine Learning, School of Engineering & Technology, Sanjivani University, Kopargaon, Maharashtra, India"
   - family-names: "Kadam"
     given-names: "Bhakti"
     email: "kadambhakti2709@gmail.com"
+    orcid: "https://orcid.org/0009-0009-7418-765X"
     affiliation: "Department of Computer Science & Engineering, School of Engineering & Technology, Sanjivani University, Kopargaon, Maharashtra, India"
 keywords:
   - precision agriculture
