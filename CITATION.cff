@@ -1,0 +1,31 @@
+cff-version: 1.2.0
+message: "If you use this software or research workbench in your work, please cite it using the metadata below."
+title: "AgriAttribute AI: Scale-Invariant Causal Biostimulant Attribution, Conformal Uncertainty, and OOD-Gated Foliar Screening Workbench"
+version: "2.2.0"
+date-released: "2026-12-04"
+repository-code: "https://github.com/soham0777/hack-core-ps07-agriattribute"
+url: "https://annam-iitrpr-hack-core-ps07-agriattribute-app-vtodss.streamlit.app/"
+license: "MIT"
+authors:
+  - family-names: "Kadu"
+    given-names: "Soham"
+    email: "kadusoham64@gmail.com"
+    affiliation: "Department of Artificial Intelligence & Machine Learning, School of Engineering & Technology, Sanjivani University, Kopargaon, Maharashtra, India"
+  - family-names: "Kadam"
+    given-names: "Bhakti"
+    email: "kadambhakti2709@gmail.com"
+    affiliation: "Department of Computer Science & Engineering, School of Engineering & Technology, Sanjivani University, Kopargaon, Maharashtra, India"
+keywords:
+  - precision agriculture
+  - causal inference
+  - doubly robust estimation
+  - conformal prediction
+  - plant biostimulants
+  - out-of-distribution detection
+abstract: >-
+  AgriAttribute AI (v2.2.0) is an open-source Python decision-support workbench pairing
+  within-crop scale-invariant Random Forest yield regression and out-of-fold split-conformal
+  q90 uncertainty bands with cross-fitted log(1+y) Augmented Inverse Probability Weighting
+  (AIPW), VanderWeele-Ding E-value sensitivity checks, p01-p99 out-of-distribution interval
+  widening, and MobileNetV3-Small + ExG foliar OOD screening over an immutable 36-feature
+  FieldContext schema.
