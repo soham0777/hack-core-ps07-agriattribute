@@ -9,8 +9,8 @@
 
 | Channel | URL / Coordinate | Status |
 |---|---|---|
-| **Public HTTPS Evaluation Portal** | [https://1bdc32dbc6091e.lhr.life](https://1bdc32dbc6091e.lhr.life) | **200 OK — Live & Accessible Worldwide** |
-| **Localhost Development URL** | [http://localhost:8505](http://localhost:8505) | **200 OK — Running Locally** |
+| **Live app (Streamlit Community Cloud)** | [hack-core-ps07-agriattribute…streamlit.app](https://hack-core-ps07-agriattribute-owurehhkah57avqs7qrjfm.streamlit.app/) | **Public; may take ~30 s to wake** (the temporary tunnel used during judging is closed) |
+| **Run it yourself** | `streamlit run app.py --server.port 8505` → http://localhost:8505 | **See the README quick start** |
 | **GitHub Source Repository** | [soham0777/hack-core-ps07-agriattribute](https://github.com/soham0777/hack-core-ps07-agriattribute) | **Branch `main` — Clean & Synced** |
 | **Execution Environment** | Python 3.14 + Streamlit 1.50+ on Windows 11 | **Fully Calibrated** |
 
