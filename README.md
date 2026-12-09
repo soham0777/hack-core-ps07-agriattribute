@@ -244,7 +244,7 @@ python -m pytest -v
 | Team Member | Role | GitHub |
 | :--- | :--- | :--- |
 | **Soham Prabhakar Kadu** | Team Lead · ML architecture (XGBoost + SHAP, counterfactual estimate) & platform integration | [@soham0777](https://github.com/soham0777) |
-| **Bhakti Ajay Kadam** | Backend, cloud & data · wrote the backend and its test suite | [@Bhakti2709](https://github.com/Bhakti2709) |
+| **Bhakti Ajay Kadam** | Backend, cloud & data · built the backend services and the original 18 tests | [@Bhakti2709](https://github.com/Bhakti2709) |
 | **Singireddy Prabhumitrareddy** | Agronomic research, product & UI | [@prabhumitra123-debug](https://github.com/prabhumitra123-debug) |
 
 **Hackathon Mentors:** *Dr. Shahbaz ([ANNAM.AI, IIT Ropar](https://annam.ai/))* · *Hana Hafer (Syngenta Biologicals)*  
