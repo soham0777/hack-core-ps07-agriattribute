@@ -27,8 +27,10 @@ from services.field_context import FieldContext, ENCODED_COLUMNS
 
 try:
     from services.management_engine import safe_float, safe_int
+    from services.causal_engine import safe_joblib_load
 except (ImportError, ModuleNotFoundError):
     from management_engine import safe_float, safe_int
+    from causal_engine import safe_joblib_load
 
 try:
     import streamlit as _st_ds
@@ -756,3 +758,35 @@ def explain_attribution(field_ctx: FieldContext, model: Any, explainer: Any = No
         })
 
     return factors
+
+
+@lru_cache(maxsize=4)
+def load_production_yield_model(
+    model_path: Optional[str] = None,
+    trials_csv: Optional[str] = None,
+) -> Any:
+    """Loads persisted yield regressor or refits deterministically if pickle/sklearn ABI mismatches."""
+    root_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    m_path = model_path or os.path.join(root_dir, "models", "model.pkl")
+    t_csv = trials_csv or os.path.join(root_dir, "data", "field_trials.csv")
+
+    loaded = safe_joblib_load(m_path)
+    if loaded is not None:
+        return loaded
+
+    from sklearn.ensemble import RandomForestRegressor
+
+    df = pd.read_csv(t_csv)
+    df_enc = pd.get_dummies(df, columns=["crop_type", "region"], drop_first=False)
+    X = df_enc.reindex(columns=ENCODED_COLUMNS, fill_value=0.0).astype(float)
+    y = df["yield"].astype(float)
+    train_mask = (df["year"] < 2025).values if "year" in df.columns else np.ones(len(df), dtype=bool)
+    model = RandomForestRegressor(
+        n_estimators=220,
+        max_depth=16,
+        min_samples_leaf=3,
+        random_state=42,
+        n_jobs=-1,
+    )
+    model.fit(X.iloc[train_mask], y.iloc[train_mask])
+    return model

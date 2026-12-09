@@ -71,9 +71,7 @@ def test_ood_warning_triggers_on_extreme_environment():
 
 
 def test_simulate_5_scenarios_exposes_causal_analysis():
-    import joblib
-
-    model = joblib.load(os.path.join(ROOT, "models", "model.pkl"))
+    model = decision_simulator.load_production_yield_model(os.path.join(ROOT, "models", "model.pkl"))
     ctx = build_field_context(
         region="Maharashtra & Vidarbha (Deccan)",
         crop="Cotton",
@@ -88,3 +86,26 @@ def test_simulate_5_scenarios_exposes_causal_analysis():
     assert "causal_analysis" in sim
     assert "cate_q_acre" in sim["causal_analysis"]
     assert isinstance(sim["ood_warnings"], list)
+
+
+def test_yield_model_loader_recovers_from_incompatible_pickle(tmp_path):
+    broken_pkl = tmp_path / "broken_model.pkl"
+    broken_pkl.write_bytes(b"corrupt-or-incompatible-sklearn-pickle")
+    model = decision_simulator.load_production_yield_model(
+        model_path=str(broken_pkl),
+        trials_csv=os.path.join(ROOT, "data", "field_trials.csv"),
+    )
+    assert hasattr(model, "predict")
+    ctx = build_field_context(
+        region="Maharashtra & Vidarbha (Deccan)",
+        crop="Soybean",
+        lat=21.15,
+        lon=79.09,
+        location_name="Nagpur",
+        ow_live={"temp_c": 30.0},
+        shc_data={},
+        mandi_info={"realizable_price": 5708.0, "msp": 5708.0},
+    )
+    X_row = ctx.to_feature_dataframe()
+    pred = float(model.predict(X_row)[0])
+    assert 5.0 < pred < 45.0

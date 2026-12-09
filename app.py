@@ -24,7 +24,6 @@ if _SERVICES_DIR not in sys.path:
 
 import io
 import json
-import joblib
 import numpy as np
 import pandas as pd
 import requests
@@ -465,7 +464,7 @@ def load_ml_pipeline():
             "Please run the offline training pipeline (pipeline/offline_training_pipeline.py) to compile validated models."
         )
 
-    model = joblib.load(m_path)
+    model = decision_simulator.load_production_yield_model(m_path)
 
     # Instant in-memory SHAP explainer compilation (6 ms, zero unpickling risk, zero numba crash)
     explainer = None

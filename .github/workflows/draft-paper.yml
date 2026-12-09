@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Build JOSS draft PDF via OpenJournals Inara
         uses: openjournals/openjournals-draft-action@master
@@ -22,7 +22,7 @@ jobs:
           paper-path: paper/paper.md
 
       - name: Upload compiled JOSS draft PDF artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: joss-paper-draft
           path: paper/paper.pdf

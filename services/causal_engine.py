@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import os
+import warnings
 from functools import lru_cache
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -160,7 +161,7 @@ def fit_causal_artifacts(
         z_tr = z[tr_idx]
 
         # Propensity model e(x) = P(T=1|X)
-        prop_clf = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=500))
+        prop_clf = make_pipeline(StandardScaler(), LogisticRegression(max_iter=500))
         prop_clf.fit(X_tr, t_tr)
         e_val = np.clip(prop_clf.predict_proba(X_val)[:, 1], 0.05, 0.95)
         e_hat[val_idx] = e_val
@@ -255,7 +256,7 @@ def fit_causal_artifacts(
     # Production full-sample log-scale T-learner + cluster bootstrap ensemble for individual CATE CIs
     full_m0 = _make_log_outcome_learner(seed).fit(X_c[t == 0], z[t == 0])
     full_m1 = _make_log_outcome_learner(seed + 1).fit(X_c[t == 1], z[t == 1])
-    full_prop = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=500)).fit(X_c, t)
+    full_prop = make_pipeline(StandardScaler(), LogisticRegression(max_iter=500)).fit(X_c, t)
 
     rng = np.random.default_rng(seed)
     unique_clusters = np.unique(groups)
@@ -319,14 +320,28 @@ def save_causal_artifacts(
     return artifacts
 
 
+def safe_joblib_load(path: str) -> Any:
+    """Loads a joblib artifact only if present and free of sklearn ABI mismatch warnings/errors."""
+    if not path or not os.path.exists(path):
+        return None
+    try:
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+            obj = joblib.load(path)
+        for w in caught:
+            if "InconsistentVersionWarning" in type(w.message).__name__:
+                return None
+        return obj
+    except Exception:
+        return None
+
+
 @lru_cache(maxsize=1)
 def load_causal_artifacts(path: str = DEFAULT_CAUSAL_PKL) -> Dict[str, Any]:
-    """Loads persisted causal engine artifacts or fits on demand if absent."""
-    if os.path.exists(path):
-        try:
-            return joblib.load(path)
-        except Exception:
-            pass
+    """Loads persisted causal engine artifacts or refits cleanly on ABI mismatch/absence."""
+    loaded = safe_joblib_load(path)
+    if loaded is not None:
+        return loaded
     return fit_causal_artifacts()
 
 
