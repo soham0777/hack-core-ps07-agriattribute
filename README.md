@@ -7,7 +7,7 @@
 [![CI Status](https://img.shields.io/github/actions/workflow/status/soham0777/hack-core-ps07-agriattribute/ci.yml?branch=main&style=for-the-badge&logo=githubactions&logoColor=white&label=CI%20Build)](https://github.com/soham0777/hack-core-ps07-agriattribute/actions/workflows/ci.yml)
 [![Live App](https://img.shields.io/badge/Live%20Platform-Launch%20Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white)](https://hack-core-ps07-agriattribute-owurehhkah57avqs7qrjfm.streamlit.app/)
 [![Causal Engine](https://img.shields.io/badge/Causal%20Engine-AIPW%20%2B%20T--Learner%20v2.2-0284c7?style=for-the-badge)](services/causal_engine.py)
-[![Tests](https://img.shields.io/badge/Automated%20Tests-62%20Passing-16a34a?style=for-the-badge&logo=pytest&logoColor=white)](tests/)
+[![Tests](https://img.shields.io/badge/Automated%20Tests-63%20Passing-16a34a?style=for-the-badge&logo=pytest&logoColor=white)](tests/)
 [![Indic UX](https://img.shields.io/badge/Languages-9%20Indian%20Scripts-d97706?style=for-the-badge)](services/localization.py)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-059669?style=for-the-badge&logo=python&logoColor=white)](pyproject.toml)
 
@@ -161,6 +161,19 @@ Every telemetry stream and label claim is explicitly classified in [`docs/DATA_P
   <img src="docs/assets/impact_metrics_card.svg" alt="AgriAttribute AI Within-Crop Validation vs Pooled R2 Illusion and AIPW Metrics" width="100%"/>
 </div>
 
+### Why we score models inside each crop
+
+<div align="center">
+  <img src="docs/assets/within_crop_r2.gif" alt="Animation: predicted versus actual 2025 yields for all 12 crops. The crop-mean baseline sits on the diagonal with pooled R² 0.994, but zooming into Mustard shows a flat line of identical predictions (R² −0.001). Switching to the shipped Random Forest spreads the predictions along the diagonal (R² +0.396)." width="100%"/>
+</div>
+
+<sub>Recomputed from the repo's own files by [`tools/within_crop_gif.py`](tools/within_crop_gif.py): the 2025 held-out plots of [`data/field_trials.csv`](data/field_trials.csv) (a **synthetic** benchmark) and the shipped [`models/model.pkl`](models/model.pkl). `--check` confirms the numbers match [`models/model_metrics.json`](models/model_metrics.json).</sub>
+
+- **Pooled R² rewards knowing which crop it is.** Yields run from about 8 q/acre (Mustard, Tur) to about 380 q/acre (Sugarcane), so simply predicting each crop's average already scores **0.994**.
+- **Inside a crop, that baseline knows nothing.** Every Mustard field gets the same number, so the within-crop R² is about zero (**−0.063** averaged over the 12 crops).
+- **The model earns its keep only within a crop.** The Random Forest lifts pooled R² by just 0.003, but within-crop R² goes from **−0.06 to +0.39**. That is why model selection uses within-crop R².
+- **There is still room to grow.** The forest's predictions sit flatter than the diagonal (it shrinks toward each crop's average), which is where the remaining 0.6 of within-crop R² is lost.
+
 <details>
 <summary><b>📈 Expand Full 6-Model Benchmark Matrix &amp; Causal Inference Diagnostics</b></summary>
 
@@ -195,7 +208,8 @@ Every telemetry stream and label claim is explicitly classified in [`docs/DATA_P
 | **Soil, Cost & Markets** | DAC&FW Olsen P/K limits, 2026–27 MSPs, CACP `A2`/`A2+FL`/`C2` economics | [`soil_reference_resolver.py`](services/soil_reference_resolver.py), [`pricing_and_soil_engine.py`](services/pricing_and_soil_engine.py), [`cost_of_cultivation_service.py`](services/cost_of_cultivation_service.py), [`agmarknet_engine.py`](services/agmarknet_engine.py) |
 | **Agromet, Vision & Catalog** | Keyless Open-Meteo & RainViewer, 327 MCII AWS, MobileNetV3 OOD, 18 biologicals | [`openweather_service.py`](services/openweather_service.py), [`interactive_map_service.py`](services/interactive_map_service.py), [`annam_mcii_service.py`](services/annam_mcii_service.py), [`leafvision_engine.py`](services/leafvision_engine.py), [`biological_catalog_service.py`](services/biological_catalog_service.py) |
 | **Multilingual, Ledger & AI** | 507-key 9-language translation matrix, Gemini 2.5 + Web Speech, Supabase/KCC | [`localization.py`](services/localization.py), [`gemini_service.py`](services/gemini_service.py), [`supabase_client.py`](services/supabase_client.py) |
-| **Quality & CI** | 62 automated tests (math, causal, OOD, security, i18n, UI/AppTest), Ruff + GitHub CI | [`tests/`](tests/), [`pyproject.toml`](pyproject.toml), [`ci.yml`](.github/workflows/ci.yml) |
+| **README Animations** | Recomputes pooled vs within-crop R² from the shipped model and draws the GIF above | [`tools/within_crop_gif.py`](tools/within_crop_gif.py) |
+| **Quality & CI** | 63 automated tests (math, causal, OOD, security, i18n, UI/AppTest), Ruff + GitHub CI | [`tests/`](tests/), [`pyproject.toml`](pyproject.toml), [`ci.yml`](.github/workflows/ci.yml) |
 
 ---
 
@@ -214,7 +228,7 @@ Optional `.env` keys *(the app operates cleanly offline/keyless if left blank �
 `OPENWEATHER_API_KEY` *(Open-Meteo keyless active)* · `GEMINI_API_KEY` *(Offline expert active)* · `SUPABASE_URL` & `SUPABASE_KEY` *(Local JSON Farm Memory + [`supabase_schema.sql`](docs/supabase_schema.sql) ready)*
 
 <details>
-<summary><b>🛠️ Re-Train Models &amp; Run All 62 Automated Checks</b></summary>
+<summary><b>🛠️ Re-Train Models &amp; Run All 63 Automated Checks</b></summary>
 
 ```bash
 # 1. Regenerate parametric benchmark dataset & re-fit yield-ml-v2.2
@@ -223,7 +237,7 @@ python pipeline/offline_training_pipeline.py
 # 2. Re-fit cross-fitted AIPW / log-scale CATE artifacts (causal-aipw-v2.2)
 python services/causal_engine.py
 
-# 3. Verify syntax, lint, and all 62 automated tests
+# 3. Verify syntax, lint, and all 63 automated tests
 pip install pytest ruff
 python -m compileall -q app.py pipeline services tests
 ruff check app.py pipeline services tests
