@@ -14,7 +14,8 @@
 <p align="center">
   <strong>“Before you act, know why. After you act, know whether it worked.”</strong><br/>
   Counterfactual Biological Attribution, Soil-Climate Diagnostics &amp; CACP Farm Economics for Indian Smallholders<br/>
-  <em>Syngenta Biologicals × ANNAM.AI (IIT Ropar) · Hack Core 2026 Problem Statement 07 · Team 15 BHOOMI</em>
+  <em>Syngenta Biologicals × ANNAM.AI (IIT Ropar) · Hack Core 2026 Problem Statement 07 · Team 15 BHOOMI</em><br/>
+  <strong>Result: Team BHOOMI, Final 6 among 556 applications, HACK CORE 2026 (ANNAM.AI, IIT Ropar), selected for the Build Sprint</strong>
 </p>
 
 **[🚀 Live Platform](https://hack-core-ps07-agriattribute-owurehhkah57avqs7qrjfm.streamlit.app/)** · **[🌱 The Problem](#-the-problem-in-four-numbers)** · **[🎬 Watch Live Tour](#-watch-the-platform-in-action)** · **[🧪 Interactive Scenarios](#-change-one-field-condition-see-what-shifts)** · **[🔄 Architecture](#-how-agriattribute-thinks)** · **[🌐 Data Sources](#-data-sources--verified-biological-assets)** · **[📊 Benchmarks](#-within-crop--aipw-validation)** · **[⚡ Quick Start](#-quick-start--reproducibility)**
@@ -242,9 +243,11 @@ python -m pytest -v
 
 | Team Member | Role | GitHub |
 | :--- | :--- | :--- |
-| **Soham Prabhakar Kadu** | Team Lead · System Architecture, Causal ML & Platform Integration | [@soham0777](https://github.com/soham0777) |
-| **Bhakti Ajay Kadam** | Agronomy, Soil Health Standards & Biological Dossiers | [@Bhakti2709](https://github.com/Bhakti2709) |
-| **Singireddy Prabhumitrareddy** | Telemetry, Agmarknet & Geospatial Engineering | [@prabhumitra123-debug](https://github.com/prabhumitra123-debug) |
+| **Soham Prabhakar Kadu** | Team Lead · ML architecture (XGBoost + SHAP, counterfactual estimate) & platform integration | [@soham0777](https://github.com/soham0777) |
+| **Bhakti Ajay Kadam** | Development Head · backend, cloud & data · built the backend services and the original 18 tests | [@Bhakti2709](https://github.com/Bhakti2709) |
+| **Singireddy Prabhumitrareddy** | Research Head · agronomic research, product & UI | [@prabhumitra123-debug](https://github.com/prabhumitra123-debug) |
+
+This is the official Team 15 roster. The commit history also has 4 commits by [@YashBhand](https://github.com/YashBhand), who was not part of Team 15.
 
 **Hackathon Mentors:** *Dr. Shahbaz ([ANNAM.AI, IIT Ropar](https://annam.ai/))* · *Hana Hafer (Syngenta Biologicals)*  
 **Live Deployment:** [hack-core-ps07-agriattribute.streamlit.app](https://hack-core-ps07-agriattribute-owurehhkah57avqs7qrjfm.streamlit.app/) · **Upstream Base:** [annam-iitrpr/hack-core-ps07-agriattribute](https://github.com/annam-iitrpr/hack-core-ps07-agriattribute)
