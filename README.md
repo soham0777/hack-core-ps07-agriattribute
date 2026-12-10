@@ -119,19 +119,18 @@ Every telemetry stream and label claim is explicitly classified in [`docs/DATA_P
 | **TNAU Agritech & CIBRC India** | [agritech.tnau.ac.in](https://agritech.tnau.ac.in/) | **Institutional KB** (Streptocycline removed per CIBRC antibiotic rule) | [`diseases.json`](data/tnau/diseases.json) |
 | **Parametric Field Trials** | [`data/field_trials.csv`](data/field_trials.csv) | **Synthetic Benchmark Simulation (`is_synthetic=True`)** (`1,200` paired plots) | [`offline_training_pipeline.py`](pipeline/offline_training_pipeline.py) |
 
-### 🧬 Product Dossier & Specimen Assets in Repository
+### 🧬 Products in the catalogue
 
 <div align="center">
 <table>
 <tr>
-<td align="center" width="16.6%"><img src="assets/biologicals/syngenta/quantis/quantis_packshot_clean.png" height="92" alt="Quantis Packshot"/><br/><b>Quantis®</b><br/><sub><code>0.4–0.8 L/ac</code> India label<br/>Syngenta Biologicals</sub></td>
-<td align="center" width="16.6%"><img src="assets/biologicals/syngenta/megafol/megafol_packshot_01.png" height="92" alt="Megafol Sheet"/><br/><b>Megafol®</b><br/><sub><code>0.5–1.0 L/ac</code> Osmoprotect<br/>Proline · Betaines 28%</sub></td>
-<td align="center" width="16.6%"><img src="assets/biologicals/syngenta/isabion/isabion_packshot_01.jpg" height="92" alt="Isabion Packshot"/><br/><b>Isabion®</b><br/><sub><code>400 mL/ac</code> Foliar Rate<br/>FCO Sched. VI noted</sub></td>
-<td align="center" width="16.6%"><img src="assets/biologicals/external/kribhco/kribhco_npk_consortia_packshot.png" height="92" alt="KRIBHCO NPK"/><br/><b>KRIBHCO NPK</b><br/><sub><code>250–500 mL/ac</code> Bio-NPK<br/>ICAR / CIBRC Aligned</sub></td>
-<td align="center" width="16.6%"><img src="assets/biologicals/external/agrigem/taegro_370g_packshot.png" height="92" alt="Taegro 370g"/><br/><b>Taegro® 370g</b><br/><sub><code>UK MAPP 19204</code><br/>*(Not CIBRC India Reg.)*</sub></td>
-<td align="center" width="16.6%"><img src="assets/leaf_samples/cotton_bacterial_blight.jpg" height="92" alt="Leaf Specimen"/><br/><b>LeafVision</b><br/><sub><code>MobileNetV3</code> OOD Gate<br/>ExG / HSV Lesion Mask</sub></td>
+<td align="center" width="33.3%"><img src="assets/biologicals/syngenta/megafol/megafol_packshot_01.png" height="92" alt="Megafol product sheet"/><br/><b>Megafol®</b><br/><sub><code>0.5–1.0 L/ac</code> Osmoprotect<br/>Proline · Betaines 28%</sub></td>
+<td align="center" width="33.3%"><img src="assets/biologicals/external/kribhco/kribhco_npk_consortia_packshot.png" height="92" alt="KRIBHCO NPK consortia bottles"/><br/><b>KRIBHCO NPK</b><br/><sub><code>250–500 mL/ac</code> Bio-NPK<br/>ICAR / CIBRC Aligned</sub></td>
+<td align="center" width="33.3%"><img src="assets/biologicals/external/agrigem/taegro_370g_packshot.png" height="92" alt="Taegro 370 g pack"/><br/><b>Taegro® 370g</b><br/><sub><code>UK MAPP 19204</code><br/>*(Not CIBRC India Reg.)*</sub></td>
 </tr>
 </table>
+
+<sub>Also in the catalogue: <b>Quantis®</b> (<code>0.4–0.8 L/ac</code>, India label) and <b>Isabion®</b> (<code>400 mL/ac</code> foliar, FCO Sched. VI noted), Syngenta Biologicals; 18 products in all.<br/>LeafVision is tested on simple drawn leaves in <code>assets/leaf_samples/</code>; it screens for symptoms and does not name the pathogen.</sub>
 </div>
 
 ---
