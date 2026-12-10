@@ -115,7 +115,7 @@ Every telemetry stream and label claim is explicitly classified in [`docs/DATA_P
 | **RainViewer + Esri / OSM** | [rainviewer.com](https://www.rainviewer.com/) | **Live Keyless Tiles** (Doppler radar & wind streamlines; 0 client keys) | [`interactive_map_service.py`](services/interactive_map_service.py) |
 | **ANNAM.AI MCII AWS Network** | [CloudFront AWS Feed](https://d1b09mxwt0ho4j.cloudfront.net/default/WS_Device_Activity) | **Live + Cached AWS Telemetry** (`327` stations, unique `deviceid#topic`) | [`annam_mcii_service.py`](services/annam_mcii_service.py) |
 | **DAC&FW Soil Health Card** | [soilhealth.dac.gov.in](https://soilhealth.dac.gov.in/) | **Govt Reference + Baseline** (14 params, Olsen $P$ & NH₄OAc $K$) | [`pricing_and_soil_engine.py`](services/pricing_and_soil_engine.py) |
-| **Agmarknet 2.0 & CCEA / CACP** | [agmarknet.gov.in](https://agmarknet.gov.in/) · [CACP](https://cacp.dacnet.nic.in/) | **Snapshot (`04–06 Sep 2026`) + 2026–27 MSP & FRP (`₹365/q` Sugarcane)** | [`agmarknet_engine.py`](services/agmarknet_engine.py) |
+| **Agmarknet 2.0 & CCEA / CACP** | [agmarknet.gov.in](https://agmarknet.gov.in/) · [CACP](https://cacp.da.gov.in/) | **Snapshot (`04–06 Sep 2026`) + 2026–27 MSP & FRP (`₹365/q` Sugarcane)** | [`agmarknet_engine.py`](services/agmarknet_engine.py) |
 | **TNAU Agritech & CIBRC India** | [agritech.tnau.ac.in](https://agritech.tnau.ac.in/) | **Institutional KB** (Streptocycline removed per CIBRC antibiotic rule) | [`diseases.json`](data/tnau/diseases.json) |
 | **Parametric Field Trials** | [`data/field_trials.csv`](data/field_trials.csv) | **Synthetic Benchmark Simulation (`is_synthetic=True`)** (`1,200` paired plots) | [`offline_training_pipeline.py`](pipeline/offline_training_pipeline.py) |
 
